@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run graph tests when a query changes",
+      "description": "When a Cypher query or schema file is saved, run the graph store and query tests.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]tracehound[\\\\/]graph[\\\\/]queries[\\\\/].*\\.cypher$",
+      "action": {
+        "type": "command",
+        "command": "python .kiro/hooks/scripts/run_tests.py graph"
+      },
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

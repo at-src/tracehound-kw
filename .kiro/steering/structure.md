@@ -1,0 +1,55 @@
+---
+inclusion: always
+---
+
+# Structure
+
+Planned layout. Keep this file in step with the real tree.
+
+```
+tracehound/
+├── src/tracehound/
+│   ├── cli.py              # entry point and subcommands
+│   ├── config.py           # run configuration: topic, window, sources
+│   ├── graph/
+│   │   ├── interface.py    # the store interface every backend implements
+│   │   ├── relate_store.py # Relate implementation
+│   │   └── queries/        # one .cypher file per query, loaded by name
+│   ├── collect/            # discovery, fetching, extraction, dedup
+│   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
+│   ├── models/             # model providers: agent batch files, HTTP, fake
+│   ├── diff.py             # changes between generations of a run
+│   ├── adapters/           # base.py (interface), registry.py, news/, papers/
+│   ├── report/
+│   │   ├── export.py       # graph → report JSON
+│   │   └── site/           # static report template
+│   └── skill/              # agent skill files shipped in the package
+├── sources/                # one profile file per source
+├── examples/               # finished example reports with their .rl graphs
+├── tests/
+│   ├── unit/               # mirrors the package layout
+│   └── properties/         # Hypothesis property tests
+├── docs/
+│   └── reviews/            # review reports written after each part
+├── scratch/                # throwaway work, gitignored
+├── runs/                   # run output, gitignored
+├── .kiro/
+│   ├── steering/           # standing rules
+│   ├── specs/              # the tracehound spec
+│   ├── agents/             # reviewer, source-builder, neutrality-checker
+│   ├── skills/             # relate-cypher, openalex-api, add-a-source
+│   └── hooks/              # hook definitions; scripts/ holds their helpers
+├── pyproject.toml
+├── README.md
+├── CONTRIBUTING.md
+└── LICENSE
+```
+
+## Conventions
+
+- **Modules depend on `graph/interface.py`, never on `relate_store.py`.**
+- **Queries** live in `src/tracehound/graph/queries/`, one per file, named after what they return (`first_reporter.cypher`, `reach.cypher`). No Cypher strings in Python code.
+- **Source profiles** are self-contained files in `sources/`, one per outlet or site. Adding a source needs no code changes elsewhere.
+- **Run output** goes to `runs/<run-name>/`: the `.rl` graph, cached pages, model inputs and outputs, and the report. Finished examples are copied into `examples/`.
+- **Tests** mirror the package under `tests/unit/`; property tests live in `tests/properties/`.
+- **Names:** modules and functions in `snake_case`, classes in `PascalCase`, CLI subcommands as single lowercase words.

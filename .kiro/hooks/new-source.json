@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check a source profile when it changes",
+      "description": "When a profile in sources/ is saved, check it and keep docs/sources.md in step.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])sources[\\\\/][^\\\\/]+\\.toml$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source profile in sources/ was just saved. Run `tracehound sources --check` on it through .venv and report every problem. If the check passes, make sure docs/sources.md lists this source in its table (key, name, region, kind, discovery methods, access notes), adding or updating only that row. Do not change the profile itself unless the check names a problem and the fix is unambiguous."
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Private notes and reference data
+.private/
+
+# Environment and secrets
+.venv/
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.hypothesis/
+
+# Run output and throwaway work
+runs/
+scratch/
+
+# Local graph stores (finished examples are kept)
+*.rl
+*.rl-wal
+!examples/**/*.rl

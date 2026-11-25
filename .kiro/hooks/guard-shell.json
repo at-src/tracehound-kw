@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard shell commands",
+      "description": "Before any tool call, block shell commands that install outside .venv, upgrade the global pip, force-push, hard-reset, delete recursively, print .env or stage .private/.",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "python .kiro/hooks/scripts/guard_shell.py"
+      },
+      "timeout": 10,
+      "enabled": true
+    }
+  ]
+}
