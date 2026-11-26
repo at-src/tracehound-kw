@@ -10,16 +10,21 @@ Planned layout. Keep this file in step with the real tree.
 tracehound/
 ├── src/tracehound/
 │   ├── cli.py              # entry point and subcommands
+│   ├── errors.py           # exit codes, exception types, exception → exit code mapping
 │   ├── config.py           # run configuration: topic, window, sources
 │   ├── graph/
 │   │   ├── interface.py    # the store interface every backend implements
 │   │   ├── relate_store.py # Relate implementation
 │   │   └── queries/        # one .cypher file per query, loaded by name
+│   │       └── schema/     # constraints and indexes, applied in file order
 │   ├── collect/            # discovery, fetching, extraction, dedup
 │   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
-│   ├── models/             # model providers: agent batch files, HTTP, fake
+│   │   └── lexicons/       # core word lists (.toml)
+│   ├── model/              # model providers: agent batch files, HTTP, fake
+│   │   └── prompts/        # prompt templates (.txt)
 │   ├── diff.py             # changes between generations of a run
 │   ├── adapters/           # base.py (interface), registry.py, news/, papers/
+│   │   └── lexicons/       # adapter word lists (.toml)
 │   ├── report/
 │   │   ├── export.py       # graph → report JSON
 │   │   └── site/           # static report template
@@ -27,8 +32,11 @@ tracehound/
 ├── sources/                # one profile file per source
 ├── examples/               # finished example reports with their .rl graphs
 ├── tests/
+│   ├── conftest.py         # blocks sockets to any host other than 127.0.0.1
 │   ├── unit/               # mirrors the package layout
-│   └── properties/         # Hypothesis property tests
+│   ├── properties/         # Hypothesis property tests
+│   ├── fakes/              # fake adapter, fetcher and model provider
+│   └── fixtures/           # small synthetic fixtures
 ├── docs/
 │   └── reviews/            # review reports written after each part
 ├── scratch/                # throwaway work, gitignored

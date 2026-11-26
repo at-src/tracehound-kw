@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracehound"
+version = "0.1.0"
+description = "Trace a claim through a set of dated documents that cite each other."
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "relate-db",
+    "trafilatura",
+    "lxml",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "hypothesis",
+    "networkx",
+]
+embeddings = []
+
+[project.scripts]
+tracehound = "tracehound.cli:main"
+
+[project.entry-points."tracehound.adapters"]
+
+[project.urls]
+Homepage = "https://github.com/at-src/tracehound"
+Repository = "https://github.com/at-src/tracehound"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tracehound = [
+    "graph/queries/**/*.cypher",
+    "model/prompts/*.txt",
+    "analyse/lexicons/*.toml",
+    "adapters/lexicons/*.toml",
+    "report/findings.toml",
+    "report/site/**",
+    "skill/**",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: uses a local HTTP test server bound to 127.0.0.1",
+]
