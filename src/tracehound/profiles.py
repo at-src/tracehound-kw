@@ -318,16 +318,18 @@ def load_profiles(directory: Path = DEFAULT_SOURCES_DIR, *,
             if check.profile is not None}
 
 
-def check_included(include: Iterable[str], run_adapter: str, checks: Mapping[str, ProfileCheck]) -> None:
+def check_included(include: Iterable[str], run_adapter: str, checks: Mapping[str, ProfileCheck], *,
+                   directory: Path = DEFAULT_SOURCES_DIR) -> None:
     """Check the keys in ``sources.include`` against checked profiles (Requirements 2.6, 2.14).
 
+    ``directory`` is the profiles folder ``checks`` came from; errors name it.
     Raises ``UsageError`` for the first key that names no profile, names a
     rejected profile, or names a profile whose adapter differs from ``run_adapter``.
     """
     for key in include:
         check = checks.get(key)
         if check is None:
-            raise UsageError(f"sources.include: no source profile named {key!r} in sources/",
+            raise UsageError(f"sources.include: no source profile named {key!r} in '{Path(directory)}'",
                              code="config.sources", field="sources.include")
         if check.adapter is not None and check.adapter != run_adapter:
             raise UsageError(

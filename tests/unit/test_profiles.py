@@ -258,6 +258,18 @@ def test_included_key_missing_or_rejected_is_named(folder, lookup):
         assert f"'{key}'" in caught.value.message
 
 
+def test_included_key_missing_names_the_profiles_folder(folder, lookup):
+    """A missing included key is reported with the run's actual profiles folder, not a fixed name (Requirement 2.14)."""
+    elsewhere = folder.rename(folder.parent / "profiles-elsewhere")
+    checks = check_profiles(elsewhere, adapters=lookup)
+
+    with pytest.raises(UsageError) as caught:
+        check_included(["absent"], "stub", checks, directory=elsewhere)
+
+    assert str(elsewhere) in caught.value.message
+    assert "sources" not in caught.value.message.replace("sources.include", "")
+
+
 # --- the `sources` subcommand -----------------------------------------------
 
 

@@ -300,7 +300,7 @@ def check_run_sources(config: RunConfig, *, adapters: AdapterLookup | None = Non
 
     folder = check_sources_dir(config.sources.dir)
     checks = profiles.check_profiles(folder, adapters=adapters)
-    profiles.check_included(config.sources.include, config.adapter, checks)
+    profiles.check_included(config.sources.include, config.adapter, checks, directory=folder)
 
 
 # ---------------------------------------------------------------------------

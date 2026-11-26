@@ -13,6 +13,7 @@ dependencies = [
     "relate-db",
     "trafilatura",
     "lxml",
+    "tzdata; sys_platform == \"win32\"",
 ]
 
 [project.optional-dependencies]
