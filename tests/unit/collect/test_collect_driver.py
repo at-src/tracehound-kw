@@ -81,7 +81,7 @@ def make_run(tmp_path):
 def run_collect(tmp_path, run_dir, records=RECORDS, **kwargs):
     clock = FakeClock()
     transport = FakeTransport(clock, {PRIMARY_URL: [response(200, b"<title>Filing</title>")]})
-    fetcher = Fetcher(CollectSettings(), run_dir / "cache", "tracehound/0 (+x)", 1, clock=clock,
+    fetcher = Fetcher(CollectSettings(), run_dir / "cache", 1, clock=clock,
                       transport=transport)
     config = kwargs.pop("config", None) or make_config(tmp_path)
     store = open_store(graph_path(run_dir))

@@ -18,7 +18,6 @@ from tracehound.adapters.news import NewsAdapter
 from tracehound.adapters.news_seeds import read_seeds
 from tracehound.collect.fetch import Fetcher, user_agent
 from tracehound.collect.records import KnownDocuments
-from tracehound.collect.wayback import reset_budgets
 from tracehound.config import CollectSettings, PrimarySettings, RelevanceSettings, SeedSettings, Subject, Window
 from tracehound.profiles import AccessNotes, SourceProfile
 
@@ -95,7 +94,6 @@ def test_property_43_access_line(answers, captures, fallback, interval, links):
             return reply
         return response(404, b"", url=url)
 
-    reset_budgets()
     clock = FakeClock()
     archived = {u: body(captures[u], titles[u]) for u in PAGES}
     transport = SiteTransport(clock, site=site, archived=archived)
@@ -108,14 +106,13 @@ def test_property_43_access_line(answers, captures, fallback, interval, links):
         profile = SourceProfile(key="src", name="Src", adapter="news", kind="newspaper", region=None,
                                 domains=(HOST,), aliases=(), access=AccessNotes("open", min_interval_seconds=interval),
                                 adapter_section={"discovery": {"rss": [FEED]}}, path=path)
-        fetcher = Fetcher(collect_settings, Path(tmp) / "cache", ua, 1, clock=clock, transport=transport)
+        fetcher = Fetcher(collect_settings, Path(tmp) / "cache", 1, clock=clock, transport=transport)
         found = adapter.discover(profile, WINDOW, SUBJECT, collect_settings,
                                  RelevanceSettings(listing_prefilter=False), {}, fetcher, KnownDocuments())
         reads = [adapter.read(c, profile, WINDOW, fetcher) for c in found.candidates]
         # The same pages again, as seeds: a second route to every page in the same run.
         docs, _, _ = read_seeds(SeedSettings(urls=PAGES), {"src": profile}, PrimarySettings(), WINDOW, fetcher,
                                 adapter)
-    reset_budgets()
 
     blocked = {u for u, a in answers.items() if a not in ("ok", "404")} | {f"{SITE}/news/5"}
     assert all(r.headers == {"User-Agent": ua} for r in transport.requests)

@@ -40,11 +40,12 @@ from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_ro
     method_dict, save_records
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
 from tracehound.collect.excerpts import clip, clip_excerpts
-from tracehound.collect.fetch import Fetcher, user_agent
+from tracehound.collect.fetch import Fetcher
 from tracehound.collect.primary import ExtractHook, collect_primary, default_extract, host_of, primary_source_for
 from tracehound.collect.records import Candidate, KnownDocuments, MethodReport, doc_id
 from tracehound.collect.relevance import relevance
 from tracehound.collect.rows import document_row, source_row
+from tracehound.collect.wayback import BudgetBook
 from tracehound.config import RunConfig, check_seed_url, count_mentions, load_run_config, write_run_config
 from tracehound.errors import ExitCode, UsageError
 from tracehound.graph.interface import GraphStore
@@ -234,6 +235,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     """
     run_dir = Path(run_dir)
     collect_dir = run_dir / COLLECT_DIR
+    fetcher.archive_budgets = BudgetBook()   # archive budgets belong to this collect call alone (Req 48.9)
     generation = int(generation if generation is not None else fetcher.generation)
     known = known or KnownDocuments()
     include = tuple(config.sources.include)
@@ -779,7 +781,7 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         if args.archive_fallback and not config.collect.archive_fallback:
             config = dataclasses.replace(config, collect=dataclasses.replace(config.collect, archive_fallback=True))
             write_run_config(config, run_dir / CONFIG_NAME)
-        fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, user_agent(), sctx.generation, offline=args.offline)
+        fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, sctx.generation, offline=args.offline)
         reader = (_seed_reader_for(sctx.adapter, seed_urls)
                   if seed_urls or (add_missing and entries is not None) else None)
         change = collect(config, sctx.adapter, sctx.store, run_dir, fetcher, profiles=profiles,

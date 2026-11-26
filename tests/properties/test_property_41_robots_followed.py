@@ -18,7 +18,6 @@ from tracehound.adapters.news import NewsAdapter
 from tracehound.adapters.news_seeds import read_seeds
 from tracehound.collect.fetch import Fetcher, TransportTimeout, user_agent
 from tracehound.collect.records import KnownDocuments
-from tracehound.collect.wayback import reset_budgets
 from tracehound.config import CollectSettings, PrimarySettings, RelevanceSettings, SeedSettings, Subject, Window
 from tracehound.profiles import AccessNotes, SourceProfile
 
@@ -103,19 +102,17 @@ def test_property_41_robots_followed(rules, fallback, page_fail, listing_fail, l
             return failing(fails[key])
         return response(200, bodies[key], url=url) if key in bodies else response(404, b"", url=url)
 
-    reset_budgets()
     clock = FakeClock()
     transport = SiteTransport(clock, site=site, archived={u: bodies[u] for u in archived})
     collect_settings = CollectSettings(archive_fallback=fallback, max_retries=1)
     adapter = NewsAdapter()
     with tempfile.TemporaryDirectory() as tmp:
-        fetcher = Fetcher(collect_settings, Path(tmp), ua, 1, clock=clock, transport=transport)
+        fetcher = Fetcher(collect_settings, Path(tmp), 1, clock=clock, transport=transport)
         found = adapter.discover(PROFILE, WINDOW, SUBJECT, collect_settings, RelevanceSettings(listing_prefilter=False),
                                  {}, fetcher, KnownDocuments())
         reads = [(c, adapter.read(c, PROFILE, WINDOW, fetcher)) for c in found.candidates]
         docs, outcomes, _ = read_seeds(SeedSettings(urls=tuple(sorted(seeds))), {"src": PROFILE}, PrimarySettings(),
                                        WINDOW, fetcher, adapter)
-    reset_budgets()
 
     for request in transport.requests:
         if urlsplit(request.url).path != "/robots.txt":

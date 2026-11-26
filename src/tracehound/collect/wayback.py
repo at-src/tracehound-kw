@@ -100,24 +100,44 @@ class RequestBudget:
             return self.used >= self.limit
 
 
-_BUDGETS: dict[tuple[str, int], RequestBudget] = {}
-_BUDGETS_LOCK = threading.Lock()
+class BudgetBook:
+    """The archive budgets of one ``collect`` run: one ``RequestBudget`` per (profile, generation).
+
+    ``collect`` creates a new book for every invocation and hangs it on the
+    fetcher as ``archive_budgets``, so two runs in one process never share a
+    budget. Requirement 48.9.
+    """
+
+    def __init__(self) -> None:
+        self._budgets: dict[tuple[str, int], RequestBudget] = {}
+        self._lock = threading.Lock()
+
+    def get(self, profile_key: str, generation: int, settings: CollectSettings) -> RequestBudget:
+        with self._lock:
+            budget = self._budgets.get((profile_key, generation))
+            if budget is None:
+                budget = RequestBudget(settings.max_archive_requests_per_source)
+                self._budgets[(profile_key, generation)] = budget
+            return budget
 
 
-def budget_for(profile_key: str, generation: int, settings: CollectSettings) -> RequestBudget:
-    """The one shared archive budget for a source in a generation. Requirement 48.9."""
-    with _BUDGETS_LOCK:
-        budget = _BUDGETS.get((profile_key, generation))
-        if budget is None:
-            budget = RequestBudget(settings.max_archive_requests_per_source)
-            _BUDGETS[(profile_key, generation)] = budget
-        return budget
+_BOOK_LOCK = threading.Lock()
 
 
-def reset_budgets() -> None:
-    """Forget every budget (for tests)."""
-    with _BUDGETS_LOCK:
-        _BUDGETS.clear()
+def budgets_of(fetcher: Any) -> BudgetBook:
+    """The fetcher's ``archive_budgets`` book, created on first use when ``collect`` did not set one."""
+    with _BOOK_LOCK:
+        book = getattr(fetcher, "archive_budgets", None)
+        if not isinstance(book, BudgetBook):
+            book = BudgetBook()
+            fetcher.archive_budgets = book
+        return book
+
+
+def budget_for(profile_key: str, fetcher: Any, settings: CollectSettings) -> RequestBudget:
+    """The one shared archive budget for a source in the fetcher's generation, within one collect run.
+    Requirement 48.9."""
+    return budgets_of(fetcher).get(profile_key, fetcher.generation, settings)
 
 
 def _bare_host(host: str) -> str:
@@ -387,7 +407,7 @@ def wayback_listing_entries(profile: SourceProfile, failures: list[FetchResult],
     request; entries for such URLs are still returned so they are counted, and
     reading them records outcome ``robots`` without a request.
     """
-    budget = budget_for(profile.key, fetcher.generation, settings)
+    budget = budget_for(profile.key, fetcher, settings)
     client = WaybackClient(fetcher, settings, budget)
     table = profile.adapter_section.get("discovery", {}) or {}
     pattern_text = table.get("article_url_pattern")
@@ -473,7 +493,7 @@ def read_with_fallback(candidate: Candidate, profile: SourceProfile, window: Win
     def missed() -> Unreadable:
         return Unreadable(candidate, direct.reason, direct.fetch_result, archive_missed=True)
 
-    budget = budget_for(profile.key, fetcher.generation, settings)
+    budget = budget_for(profile.key, fetcher, settings)
     if budget.exhausted:
         return missed()
     client = WaybackClient(fetcher, settings, budget)
@@ -493,8 +513,8 @@ def read_with_fallback(candidate: Candidate, profile: SourceProfile, window: Win
 
 
 __all__ = [
-    "ARCHIVE_ELIGIBLE_STATUSES", "ARCHIVE_INELIGIBLE_OUTCOMES", "CAP_NOTE", "Capture", "RequestBudget",
+    "ARCHIVE_ELIGIBLE_STATUSES", "ARCHIVE_INELIGIBLE_OUTCOMES", "BudgetBook", "CAP_NOTE", "Capture", "RequestBudget",
     "WaybackClient", "budget_for", "fallback_applies", "literal_prefix", "on_own_domains", "prefix_urls",
     "read_with_fallback",
-    "reset_budgets", "wayback_listing_entries",
+    "wayback_listing_entries",
 ]

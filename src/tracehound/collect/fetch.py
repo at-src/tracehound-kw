@@ -235,14 +235,20 @@ class _HostLimiter:
 
 
 class Fetcher:
-    """Fetches URLs politely and caches every result except offline misses and budget answers."""
+    """Fetches URLs politely and caches every result except offline misses and budget answers.
 
-    def __init__(self, settings: CollectSettings, cache_dir: Path, user_agent: str, generation: int, *,
+    Every request carries ``user_agent()``; the user agent cannot be changed.
+    ``archive_budgets`` holds the archive fallback's budgets for the current
+    collect run.
+    """
+
+    def __init__(self, settings: CollectSettings, cache_dir: Path, generation: int, *,
                  offline: bool = False, clock: Clock | None = None, transport: Transport | None = None) -> None:
         self.settings = settings
         self.cache_dir = Path(cache_dir)
-        self.user_agent = user_agent
+        self.user_agent = user_agent()
         self.generation = generation
+        self.archive_budgets: object | None = None
         self.offline = offline
         self.clock: Clock = clock if clock is not None else SystemClock()
         self.transport: Transport = transport if transport is not None else UrllibTransport()

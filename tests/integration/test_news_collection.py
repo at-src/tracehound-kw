@@ -25,7 +25,6 @@ from tracehound.collect import fetch as fetch_module
 from tracehound.collect import wayback as wayback_module
 from tracehound.collect.completeness import load_records
 from tracehound.collect.fetch import user_agent
-from tracehound.collect.wayback import reset_budgets
 from tracehound.config import PrimarySettings, load_run_config, write_run_config
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import open_store
@@ -176,9 +175,7 @@ def servers(monkeypatch):
         monkeypatch.setattr(wayback_module, "CAPTURE_URL", archive.base + "/web/{timestamp}id_/{original}")
         clock = FakeClock()
         monkeypatch.setattr(fetch_module, "SystemClock", lambda: clock)
-        reset_budgets()
         yield site, archive
-        reset_budgets()
 
 
 def test_news_collection_end_to_end(tmp_path, monkeypatch, capsys, servers):

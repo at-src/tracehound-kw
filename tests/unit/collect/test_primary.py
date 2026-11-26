@@ -36,7 +36,7 @@ def test_primary_documents_readable_unreadable_and_cited_source(tmp_path):
         "https://www.gov.test/filing": [response(200, b"<html><title> Filing &amp; notes </title></html>")],
         "https://board.test/statement": [response(404, b"")],
     })
-    fetcher = Fetcher(CollectSettings(), tmp_path / "cache", "tracehound/0 (+x)", 1, clock=clock,
+    fetcher = Fetcher(CollectSettings(), tmp_path / "cache", 1, clock=clock,
                       transport=transport)
     docs = {d.canonical_url: d for d in collect_primary(_config(tmp_path, urls), fetcher, 1)}
 

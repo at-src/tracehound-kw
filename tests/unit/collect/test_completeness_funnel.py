@@ -11,9 +11,8 @@ from tests.fakes.wayback import SiteTransport, article, rss
 from tracehound.adapters.news import NewsAdapter
 from tracehound.adapters.news_seeds import NewsSeedReader
 from tracehound.collect.completeness import COUNT_FIELDS, load_records
-from tracehound.collect.fetch import Fetcher, user_agent
+from tracehound.collect.fetch import Fetcher
 from tracehound.collect.run import collect
-from tracehound.collect.wayback import reset_budgets
 from tracehound.config import CollectSettings, RunConfig, SourcesSettings, Subject, Window
 from tracehound.graph.interface import open_store
 from tracehound.profiles import load_profiles
@@ -80,13 +79,6 @@ def site_replies() -> dict:
     return replies, archived
 
 
-@pytest.fixture(autouse=True)
-def _fresh_budgets():
-    reset_budgets()
-    yield
-    reset_budgets()
-
-
 @pytest.mark.parametrize("fallback", [False, True])
 def test_completeness_funnel_holds_for_every_source(tmp_path, fallback):
     """Every profile's record passes its funnel check, read_archived <= read_full + read_partial, archived
@@ -110,7 +102,7 @@ def test_completeness_funnel_holds_for_every_source(tmp_path, fallback):
     clock = FakeClock()
     transport = SiteTransport(clock, archived=archived)
     transport.replies = {url: [reply] for url, reply in replies.items()}
-    fetcher = Fetcher(settings, run_dir / "cache", user_agent(), 1, clock=clock, transport=transport)
+    fetcher = Fetcher(settings, run_dir / "cache", 1, clock=clock, transport=transport)
     adapter = NewsAdapter()
     try:
         change = collect(config, adapter, store, run_dir, fetcher, profiles=profiles,

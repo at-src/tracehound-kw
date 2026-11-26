@@ -15,7 +15,7 @@ from tracehound.adapters.base import Unreadable
 from tracehound.adapters.news import NewsAdapter
 from tracehound.collect.fetch import Fetcher, FetchResult, user_agent
 from tracehound.collect.records import Candidate, KnownDocuments
-from tracehound.collect.wayback import CAP_NOTE, fallback_applies, literal_prefix, reset_budgets
+from tracehound.collect.wayback import CAP_NOTE, BudgetBook, fallback_applies, literal_prefix
 from tracehound.config import CollectSettings, RelevanceSettings, Subject, Window
 from tracehound.profiles import load_profiles
 
@@ -28,13 +28,6 @@ ON = CollectSettings(archive_fallback=True)
 WAYBACK_HOSTS = ("web.archive.org", "archive.org")
 ROBOTS = b"User-agent: *\nDisallow: /news/2025/03/09/\nDisallow: /hidden-feed.rss\n"
 CDX_HEADER = ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest", "length"]
-
-
-@pytest.fixture(autouse=True)
-def _fresh_budgets():
-    reset_budgets()
-    yield
-    reset_budgets()
 
 
 @pytest.fixture(scope="module")
@@ -86,7 +79,7 @@ def _request(transport, url, headers, max_bytes):  # noqa: ANN001, ANN202
 def make(tmp_path, replies, settings=ON, **wayback):
     clock = FakeClock()
     transport = WaybackTransport(clock, {f"{SITE}/robots.txt": response(200, ROBOTS), **replies}, **wayback)
-    return Fetcher(settings, tmp_path / "cache", user_agent(), 1, clock=clock, transport=transport), transport
+    return Fetcher(settings, tmp_path / "cache", 1, clock=clock, transport=transport), transport
 
 
 def candidate(url, listed_date=None) -> Candidate:
@@ -259,3 +252,20 @@ def test_off_profile_pages_never_looked_up(tmp_path, profile):
     assert transport.wayback_urls() == []
     NEWS.read(candidate(own), profile, WINDOW, fetcher)
     assert transport.wayback_urls() != []
+
+
+def test_budgets_belong_to_one_collect_run(tmp_path, profile):
+    """Requirement 48.9: two collect runs in one process (same profile, same generation) never share an
+    archive budget; within a run the fetcher's book holds one budget per (profile, generation)."""
+    settings = dataclasses.replace(ON, max_archive_requests_per_source=1)
+    page = f"{SITE}/news/2025/03/02/gone"
+    used = []
+    for run in ("first", "second"):
+        fetcher, transport = make(tmp_path / run, {page: response(404, b"")}, settings=settings)
+        fetcher.archive_budgets = BudgetBook()          # what collect() does at the start of every call
+        NEWS.read(candidate(page), profile, WINDOW, fetcher)
+        used.append(len(transport.wayback_urls()))
+        book = fetcher.archive_budgets
+        assert book.get(profile.key, 1, settings) is book.get(profile.key, 1, settings)
+        assert book.get(profile.key, 1, settings).exhausted
+    assert used == [1, 1]

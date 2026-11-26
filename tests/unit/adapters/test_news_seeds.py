@@ -56,7 +56,7 @@ def walk(tmp_path, urls=(SEED,), **seed_settings):
     clock = FakeClock()
     replies = {u: [r if not isinstance(r, bytes) else response(200, r, url=u)] for u, r in site().items()}
     transport = FakeTransport(clock, replies)
-    fetcher = Fetcher(CollectSettings(), tmp_path / "cache", user_agent(), 1, clock=clock, transport=transport)
+    fetcher = Fetcher(CollectSettings(), tmp_path / "cache", 1, clock=clock, transport=transport)
     settings = SeedSettings(urls=tuple(urls), **seed_settings)
     docs, outcomes, capped = read_seeds(settings, {"daily": PROFILE}, PRIMARY, WINDOW, fetcher, NewsAdapter())
     pages = [u for u in transport.urls() if not u.endswith("/robots.txt")]

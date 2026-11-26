@@ -34,7 +34,7 @@ def fixture(name: str) -> bytes:
 def make(tmp_path, replies, settings=SETTINGS):
     clock = FakeClock()
     transport = FakeTransport(clock, {url: [r] for url, r in replies.items()})
-    return Fetcher(settings, tmp_path / "cache", user_agent(), 1, clock=clock, transport=transport), transport
+    return Fetcher(settings, tmp_path / "cache", 1, clock=clock, transport=transport), transport
 
 
 def xml(name: str):

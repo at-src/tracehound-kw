@@ -32,7 +32,7 @@ def test_property_07_polite_fetching(calls, interval, max_retries):
     transport = FakeTransport(clock)
     config = CollectSettings(default_min_interval_seconds=interval, max_retries=max_retries)
     with tempfile.TemporaryDirectory() as tmp:
-        fetcher = Fetcher(config, Path(tmp), ua, 1, clock=clock, transport=transport)
+        fetcher = Fetcher(config, Path(tmp), 1, clock=clock, transport=transport)
         for host, path, statuses in calls:
             url = f"https://{host}/{path}"
             transport.replies[url] = [response(s, b"") for s in statuses]

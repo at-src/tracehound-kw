@@ -17,15 +17,18 @@ SETTINGS = CollectSettings(default_min_interval_seconds=2.0, max_retries=3, max_
 def make(tmp_path, replies=None, *, generation=1, offline=False, settings=SETTINGS):
     clock = FakeClock()
     transport = FakeTransport(clock, dict(replies or {}))
-    fetcher = Fetcher(settings, tmp_path / "cache", UA, generation, offline=offline, clock=clock,
+    fetcher = Fetcher(settings, tmp_path / "cache", generation, offline=offline, clock=clock,
                       transport=transport)
     return fetcher, transport, clock
 
 
-def test_user_agent_names_tracehound_and_project():
-    """Requirement 7.1: an honest user agent naming tracehound and the project URL."""
+def test_user_agent_names_tracehound_and_project(tmp_path):
+    """Requirement 7.1: an honest user agent naming tracehound and the project URL; the fetcher takes no other."""
     assert UA.startswith("tracehound/")
     assert UA.endswith("(+https://github.com/at-src/tracehound)")
+    assert make(tmp_path)[0].user_agent == UA
+    with pytest.raises(TypeError):
+        Fetcher(SETTINGS, tmp_path / "cache", "Mozilla/5.0", 1)  # type: ignore[call-arg]
 
 
 def test_robots_disallow_sends_no_request_and_is_cached(tmp_path):

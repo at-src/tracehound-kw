@@ -55,7 +55,7 @@ def site_replies(robots: bytes = b"User-agent: *\nDisallow: /search?q=Fenwick\n"
 def make(tmp_path, replies=None, settings=CollectSettings()):
     clock = FakeClock()
     transport = FakeTransport(clock, {u: [r] for u, r in (replies if replies is not None else site_replies()).items()})
-    return Fetcher(settings, tmp_path / "cache", user_agent(), 1, clock=clock, transport=transport), transport
+    return Fetcher(settings, tmp_path / "cache", 1, clock=clock, transport=transport), transport
 
 
 def discover(profile, fetcher, *, settings=CollectSettings(), known=KnownDocuments(),
