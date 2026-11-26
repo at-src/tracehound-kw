@@ -850,9 +850,17 @@ def _stage_status(outcome: CommandResult) -> str:
 
 
 def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
-    """``tracehound run <run>``: every stage from ``collect`` to ``report`` in order.
+    """``tracehound run <run>``: every stage from ``collect`` to ``report`` in order, resuming where the run
+    left off.
 
-    Each stage runs through its own subcommand handler, and so through
+    A stage already finished (``ok``, ``partial`` or ``skipped`` in
+    ``manifest.json``) in the current generation is not run again; it is
+    listed with its recorded status and ``"already_finished": true``. So a
+    run stopped for model answers resumes at the stage that awaited them, and
+    a second ``run`` of a finished run changes nothing. To run one stage
+    again, use its own subcommand.
+
+    Each stage that runs goes through its own subcommand handler, and so through
     ``run_stage``, with the options given here that it takes: ``--offline``,
     ``--seed``, ``--link-list`` and ``--archive-fallback`` for ``collect``,
     ``--approve-model-calls`` for ``claims`` and ``tone``. A skipped stage
@@ -877,6 +885,20 @@ def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     stopped_at: str | None = None
     generation: int | None = None
     for stage in PIPELINE:
+        manifest = read_manifest(run_dir)
+        current = _manifest_generation(manifest)
+        if current is None:
+            current = _graph_generation(run_dir, run_dir.name)
+        record = manifest["generations"].get(str(current), {}).get("stages", {}).get(stage)
+        if isinstance(record, dict) and record.get("status") in FINISHED:
+            # Finished in this generation by an earlier run or stage command: not run again.
+            generation = current
+            entry = {"stage": stage, "exit_code": int(record.get("exit_code", 0)), "status": record["status"],
+                     "already_finished": True}
+            stages.append(entry)
+            if record["status"] == "partial":
+                exit_code = ExitCode.PARTIAL
+            continue
         command = commands[stage]
         parser = _Parser(prog=f"tracehound {stage}")
         command.configure(parser)
@@ -907,7 +929,8 @@ def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             exit_code = ExitCode.PARTIAL
     not_run = list(PIPELINE[len(stages):])
     result = {"stages": stages, "stopped_at": stopped_at, "not_run": not_run}
-    lines = [f"{e['stage']}: {e['status']} (exit {e['exit_code']})" for e in stages]
+    lines = [f"{e['stage']}: {e['status']} (exit {e['exit_code']})"
+             + (", already finished" if e.get("already_finished") else "") for e in stages]
     if stopped_at is not None:
         lines.append(f"stopped at {stopped_at}; not run: {', '.join(not_run) or 'none'}")
         if exit_code == ExitCode.AWAITING_MODEL:

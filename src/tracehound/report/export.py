@@ -215,7 +215,7 @@ def effective_analyses(store: GraphStore, run: Mapping[str, Any], stage_analyses
     """
     stored = [str(a) for a in (run.get("analyses_ran") or [])]
     if stage_analyses is None:
-        return stored
+        return _registry_order(stored)
     ran = [a for a in stored if a not in EXPORT_ANALYSES]
     for name in stage_analyses:
         if name == "event" and not run.get("event_date"):
@@ -224,7 +224,14 @@ def effective_analyses(store: GraphStore, run: Mapping[str, Any], stage_analyses
             continue
         if name not in ran:
             ran.append(name)
-    return ran
+    return _registry_order(ran)
+
+
+def _registry_order(names: Sequence[str]) -> list[str]:
+    """``names`` in the order of the analysis registry (unknown names last, in their order), so the report does
+    not depend on the order in which stages last ran."""
+    rank = {spec.name: i for i, spec in enumerate(ANALYSES)}
+    return sorted(dict.fromkeys(names), key=lambda n: rank.get(n, len(rank)))
 
 
 def _param_values(names: Sequence[str], run: Mapping[str, Any], settings: ReportSettings) -> dict[str, Any]:

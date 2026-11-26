@@ -602,6 +602,14 @@ def test_run_runs_every_stage_in_order(workspace, capsys, fake_adapter, tmp_path
     manifest = read_manifest(workspace / "demo")["generations"]["1"]["stages"]
     assert all(manifest[s]["status"] in ("ok", "skipped") for s in PIPELINE)
     assert (workspace / "demo" / "report" / "index.html").is_file()
+    # A second run resumes: every stage finished in this generation is listed and not run again.
+    graph_before = graph_path(workspace / "demo").read_bytes()
+    got, envelope = _cli(capsys, workspace, "run", "demo", "--offline")
+    assert got == ExitCode.OK, envelope
+    again = envelope["result"]["stages"]
+    assert [s["stage"] for s in again] == list(PIPELINE) and all(s["already_finished"] for s in again)
+    assert {s["stage"]: s["status"] for s in again} == statuses
+    assert graph_path(workspace / "demo").read_bytes() == graph_before
 
 
 @pytest.mark.parametrize("code", [ExitCode.AWAITING_MODEL, ExitCode.NOT_APPROVED, ExitCode.USAGE])
