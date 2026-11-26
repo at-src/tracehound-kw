@@ -43,20 +43,39 @@ import datetime
 import re
 import string
 import tomllib
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 from tracehound.adapters.base import CitationContext, CitedDocument, DocumentType, Nouns, Unreadable
 from tracehound.analyse.registry import ANALYSES
-from tracehound.collect.dedup import MEDIA_TYPES
+from tracehound.analyse.sentences import split_sentences
+from tracehound.collect.dedup import MEDIA_TYPES, canonicalise_url
+from tracehound.collect.extract_html import HtmlExtraction, extract_html
 from tracehound.collect.fetch import AccessMarkers
-from tracehound.collect.records import Candidate, DiscoveryResult, ExtractedDocument
+from tracehound.collect.listings import (
+    expand_archive_template,
+    expand_site_search,
+    read_html_listing,
+    read_news_sitemap,
+    read_rss,
+    read_sitemap_index,
+    to_local_date,
+)
+from tracehound.collect.records import (
+    Candidate,
+    DiscoveryResult,
+    ExtractedDocument,
+    Link,
+    ListingEntry,
+    MethodReport,
+    doc_id,
+)
 from tracehound.config import Subject, count_mentions
 
 if TYPE_CHECKING:
-    from tracehound.collect.fetch import Fetcher
+    from tracehound.collect.fetch import Fetcher, FetchResult
     from tracehound.collect.records import KnownDocuments
     from tracehound.config import CollectSettings, RelevanceSettings, Window
     from tracehound.profiles import SourceProfile
@@ -322,16 +341,67 @@ class NewsAdapter:
         return [f"{key}: not a news adapter setting; the news adapter takes no [adapter] settings"
                 for key in sorted(raw)]
 
-    # -- discovery and reading ----------------------------------------------
+    # -- discovery ---------------------------------------------------------
 
     def discover(self, profile: SourceProfile, window: Window, subject: Subject, settings: CollectSettings,
-                 relevance: RelevanceSettings, adapter_settings: Mapping[str, Any], fetcher: Fetcher,
+                 relevance: RelevanceSettings, adapter_settings: Mapping[str, Any], fetcher: Fetcher,  # noqa: ARG002
                  known: KnownDocuments) -> DiscoveryResult:
-        raise NotImplementedError("news discovery is not built yet")
+        """Candidates from the profile's own listings and site search. Requirements 15.1-15.11, 8.3, 8.7."""
+        return _Discovery(profile, window, subject, settings, relevance, fetcher, known).run()
+
+    # -- reading -----------------------------------------------------------
 
     def read(self, candidate: Candidate, profile: SourceProfile, window: Window,
              fetcher: Fetcher) -> ExtractedDocument | Unreadable:
-        raise NotImplementedError("news reading is not built yet")
+        """Fetch and extract one story. Requirements 16.1-16.8, 10.5, 48.7."""
+        markers = _profile_markers(profile)
+        result = fetcher.fetch(candidate.url, kind="page", host_interval=profile.access.min_interval_seconds,
+                               markers=markers)
+        if result.outcome != "ok":
+            return Unreadable(candidate, result.outcome, None if result.outcome == "robots" else result)
+        extraction_table = profile.adapter_section.get("extraction", {}) or {}
+        notes: list[str] = []
+        extracted = extract_html(result, window, notes, markers=markers,
+                                 favor_precision=bool(extraction_table.get("favor_precision", False)),
+                                 drop_selectors=tuple(extraction_table.get("drop_selectors", ())))
+        if isinstance(extracted, Unreadable):
+            return Unreadable(candidate, extracted.reason)
+        return self._document(candidate, profile, extracted, fetcher.settings.min_full_text_chars)
+
+    @staticmethod
+    def _document(candidate: Candidate, profile: SourceProfile, page: HtmlExtraction,
+                  min_full_text_chars: int) -> ExtractedDocument:
+        canonical = candidate.canonical_url
+        if page.canonical_url and on_domains(page.canonical_url, profile.domains):
+            canonical = canonicalise_url(page.canonical_url, profile)
+
+        date_estimated = False
+        date = page.date
+        if date is None:
+            fallback = candidate.listed_date or _url_date(candidate.url)
+            if fallback is not None:
+                date, date_estimated = fallback, True
+
+        if page.title:
+            headline, rebuilt = page.title, False
+        else:
+            headline, rebuilt = rebuild_headline(candidate.url), True
+
+        text_sentences = split_sentences(page.text)
+        summary = page.description or (text_sentences[0] if text_sentences else "")
+        links = tuple(Link(link.href, link.anchor_text,
+                           None if link.sentence_index is None else link.sentence_index + 1)
+                      for link in page.links)
+        partial = len(page.text) < min_full_text_chars or profile.access.status == "partial"
+        return ExtractedDocument(
+            id=doc_id(canonical), source=profile.key, profile=profile.key, url=candidate.url,
+            canonical_url=canonical, external_ids=(), headline=headline, headline_rebuilt=rebuilt,
+            summary=summary, authors=page.authors, venue=None, published_at=page.published_at,
+            date=date.isoformat() if date is not None else None, date_estimated=date_estimated,
+            type=document_type(candidate.url, profile), found_by=candidate.found_by, access=candidate.access,
+            text=page.text, sentences=(headline, *text_sentences), links=links, references=(),
+            text_status="partial" if partial else "full",
+        )
 
     # -- sources, copies, citations -----------------------------------------
 
@@ -360,6 +430,158 @@ def document_type(url: str, profile: SourceProfile) -> str:
         if name in _TYPE_NAMES and any(s and s in url for s in substrings):
             return name
     return "story"
+
+
+# ---------------------------------------------------------------------------
+# Discovery
+# ---------------------------------------------------------------------------
+
+
+class _Discovery:
+    def __init__(self, profile: SourceProfile, window: Window, subject: Subject, settings: CollectSettings,
+                 relevance: RelevanceSettings, fetcher: Fetcher, known: KnownDocuments) -> None:
+        self.profile = profile
+        self.window = window
+        self.subject = subject
+        self.settings = settings
+        self.relevance = relevance
+        self.fetcher = fetcher
+        self.known = known
+        self.table: Mapping[str, Any] = profile.adapter_section.get("discovery", {}) or {}
+        pattern = self.table.get("article_url_pattern")
+        self.pattern = re.compile(pattern) if pattern else None
+        self.result = DiscoveryResult()
+        self.failures: list[FetchResult] = []
+        self.seen: set[str] = set()
+        self.listing_fetches = 0
+        self.search_fetches = 0
+        self.cap_noted = False
+        self.search_cap_noted = False
+        self.interval = profile.access.min_interval_seconds
+
+    # -- caps --------------------------------------------------------------
+
+    def _listing_allowed(self, report: MethodReport) -> bool:
+        if self.listing_fetches >= self.settings.max_listing_pages_per_source:
+            if not self.cap_noted:
+                report.notes.append(LISTING_CAP_NOTE)
+                self.cap_noted = True
+            return False
+        self.listing_fetches += 1
+        return True
+
+    def _search_allowed(self, report: MethodReport) -> bool:
+        if self.search_fetches >= self.settings.max_search_pages_per_source:
+            if not self.search_cap_noted:
+                report.notes.append(SEARCH_CAP_NOTE)
+                self.search_cap_noted = True
+            return False
+        if not self._listing_allowed(report):
+            return False
+        self.search_fetches += 1
+        return True
+
+    # -- entries -----------------------------------------------------------
+
+    def _consider(self, entry: ListingEntry, method: str, report: MethodReport) -> bool:
+        """Decide one entry; True when it is a new on-domain URL (a candidate or a counted skip)."""
+        canonical = canonicalise_url(entry.url, self.profile)
+        if canonical in self.seen or not on_domains(canonical, self.profile.domains):
+            return False
+        self.seen.add(canonical)
+        report.entries_seen += 1
+        result = self.result
+        listed = to_local_date(entry.date, self.window.timezone) if entry.date is not None else None
+        if listed is not None and not self.window.contains(listed):
+            result.skipped_window += 1
+            return True
+        if canonical in self.known.canonical_urls and doc_id(canonical) not in self.known.retry_ids:
+            result.skipped_known += 1
+            return True
+        if (self.relevance.listing_prefilter and method not in PREFILTER_EXEMPT
+                and not mentions_subject(entry.title, self.subject, self.relevance.keywords_any)
+                and not mentions_subject(_slug_text(canonical), self.subject, self.relevance.keywords_any)):
+            result.skipped_prefilter += 1
+            return True
+        if len(result.candidates) >= self.settings.max_pages_per_source:
+            result.skipped_cap += 1
+            return True
+        result.candidates.append(Candidate(
+            source=self.profile.key, url=entry.url, canonical_url=canonical, listed_date=listed,
+            listed_title=entry.title, method=method, listing_url=entry.listing_url, payload_path=None,
+            found_by="search" if method == SEARCH_METHOD else "listing", access="direct"))
+        report.candidates_added += 1
+        return True
+
+    def _entries(self, method: str, url: str, report: MethodReport) -> Iterator[ListingEntry]:
+        common = {"can_fetch": lambda: self._listing_allowed(report), "host_interval": self.interval}
+        if method == "news_sitemap":
+            return read_news_sitemap(self.fetcher, url, self.settings, report, self.failures, **common)
+        if method == "sitemap_index":
+            return read_sitemap_index(self.fetcher, url, self.window, self.settings, report, self.failures,
+                                      **common)
+        if method == "rss":
+            return read_rss(self.fetcher, url, self.settings, report, self.failures, **common)
+        assert self.pattern is not None
+        return read_html_listing(self.fetcher, url, self.pattern, self.settings, report, self.failures, **common)
+
+    def _method_order(self) -> list[str]:
+        order = [k for k in self.table if k in LISTING_METHODS and self.table[k]]
+        if self.table.get(SEARCH_METHOD):
+            order.append(SEARCH_METHOD)
+        return order
+
+    def _run_listing(self, method: str, report: MethodReport) -> None:
+        urls = list(self.table[method])
+        if method == "archive_pages":
+            urls = [u for template in urls for u in expand_archive_template(template, self.window)]
+        if method in HTML_METHODS and self.pattern is None:
+            report.notes.append("no article_url_pattern; HTML listings not read")
+            return
+        for url in urls:
+            for entry in self._entries(method, url, report):
+                self._consider(entry, method, report)
+
+    def _run_search(self, report: MethodReport) -> None:
+        if self.pattern is None:
+            report.notes.append("no article_url_pattern; site search not read")
+            return
+        for template in self.table[SEARCH_METHOD]:
+            if not on_domains(template.replace("{query}", "q").replace("{page}", "1"), self.profile.domains):
+                report.notes.append(f"{template}: not on the source's own domains; not read")
+                continue
+            current_term: str | None = None
+            stopped = False
+            for term, _page, url in expand_site_search(template, self.subject,
+                                                       self.settings.max_search_pages_per_source):
+                if term != current_term:
+                    current_term, stopped = term, False
+                if stopped:
+                    continue
+                if self.fetcher.disallowed(url):
+                    report.notes.append(f"robots.txt disallows {url}; not requested")
+                    stopped = True
+                    continue
+                added = 0
+                for entry in read_html_listing(self.fetcher, url, self.pattern, self.settings, report,
+                                               self.failures, can_fetch=lambda: self._search_allowed(report),
+                                               host_interval=self.interval):
+                    if self._consider(entry, SEARCH_METHOD, report):
+                        added += 1
+                if added == 0:
+                    stopped = True
+
+    def run(self) -> DiscoveryResult:
+        for method in self._method_order():
+            report = MethodReport(method)
+            self.result.methods.append(report)
+            if method == SEARCH_METHOD:
+                self._run_search(report)
+            else:
+                self._run_listing(method, report)
+        self.result.candidates.sort(key=lambda c: (c.listed_date or datetime.date.max, c.canonical_url))
+        self.result.listing_failures = list(self.failures)  # type: ignore[attr-defined]
+        return self.result
 
 
 __all__ = [

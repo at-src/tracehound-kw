@@ -135,6 +135,155 @@ def test_media_rule_collapses_into_same_source_story(profile):
                    "in_corpus": True, "access_status": "open", "access_note": "synthetic test outlet"}
 
 
+# ---------------------------------------------------------------------------
+# Discovery
+# ---------------------------------------------------------------------------
+
+
+def test_discovery_methods_window_prefilter_and_counts(tmp_path, profile):
+    """Requirements 15.1-15.9, 8.3, 8.7: profile order, strict window, prefilter with topic and search exempt,
+    off-domain entries ignored, robots-disallowed search pages not requested, counts add up."""
+    fetcher, transport = make(tmp_path)
+    result = discover(profile, fetcher)
+    assert [m.method for m in result.methods] == ["news_sitemap", "sitemap_index", "rss", "topic_pages",
+                                                  "archive_pages", "site_search"]
+    by_slug = {slug(c.canonical_url): c for c in result.candidates}
+    assert set(by_slug) == {"fenwick-opens-bridge", "council-backs-plan", "fenwick-answers-questions",
+                            "fenwick-visits-harbour", "harbour-dredging-begins", "fenwick-sworn-in",
+                            "budget-vote-delayed", "ferry-timetable-changes"}
+    assert (result.skipped_window, result.skipped_prefilter, result.skipped_known, result.skipped_cap) == (1, 3, 0, 0)
+    unique = sum(m.entries_seen for m in result.methods)
+    assert unique == 12 == len(result.candidates) + 1 + 3
+    assert by_slug["council-backs-plan"].canonical_url == f"{SITE}/news/2025/03/04/council-backs-plan"
+    assert by_slug["council-backs-plan"].listed_date is None
+    assert by_slug["fenwick-visits-harbour"].listed_date == datetime.date(2025, 3, 7)
+    assert {by_slug[s].found_by for s in ("budget-vote-delayed", "ferry-timetable-changes")} == {"search"}
+    assert by_slug["harbour-dredging-begins"].found_by == "listing"
+    dated = [c.listed_date is not None for c in result.candidates]
+    assert dated == sorted(dated, reverse=True)  # undated candidates sort last
+    keys = [(c.listed_date or datetime.date.max, c.canonical_url) for c in result.candidates]
+    assert keys == sorted(keys)
+    urls = transport.urls()
+    assert f"{SITE}/search?q=Orlo+Fenwick&page=2" in urls and f"{SITE}/search?q=Orlo+Fenwick&page=3" not in urls
+    assert not any("q=Fenwick" in u for u in urls)
+    assert all(u.startswith(SITE) for u in urls)
+    assert result.listing_failures == []
+
+
+def test_discovery_known_caps_and_window_timezone(tmp_path, profile):
+    """Requirements 15.7-15.10: known documents skipped unless retried, per-source caps, local dates."""
+    known_url = f"{SITE}/news/2025/03/02/fenwick-opens-bridge"
+    retry_url = f"{SITE}/news/2025/03/05/fenwick-answers-questions"
+    known = KnownDocuments(canonical_urls=frozenset({known_url, retry_url}), retry_ids=frozenset({doc_id(retry_url)}))
+    fetcher, _ = make(tmp_path)
+    result = discover(profile, fetcher, known=known, settings=CollectSettings(max_pages_per_source=3))
+    slugs = [slug(c.canonical_url) for c in result.candidates]
+    assert "fenwick-opens-bridge" not in slugs and result.skipped_known == 1 and len(slugs) == 3
+    assert result.skipped_cap == 12 - 1 - 3 - 1 - 3
+    assert sum(m.entries_seen for m in result.methods) == (len(slugs) + result.skipped_window + result.skipped_prefilter
+                                                           + result.skipped_known + result.skipped_cap)
+
+    fetcher, transport = make(tmp_path / "b")
+    capped = discover(profile, fetcher, settings=CollectSettings(max_listing_pages_per_source=1))
+    assert [u for u in transport.urls() if not u.endswith("robots.txt")] == [f"{SITE}/news-sitemap.xml"]
+    assert any(n == "listing cap reached" for m in capped.methods for n in m.notes)
+
+    fetcher, _ = make(tmp_path / "c")
+    eastern = NEWS.discover(profile, dataclasses.replace(WINDOW, timezone="America/New_York"), SUBJECT,
+                            CollectSettings(), RelevanceSettings(listing_prefilter=False), {}, fetcher, KnownDocuments())
+    dates = {slug(c.canonical_url): c.listed_date for c in eastern.candidates}
+    assert dates["fenwick-visits-harbour"] == datetime.date(2025, 3, 6)
+    assert "weather-turns-cold" in dates
+
+
+def test_site_search_cap_own_domain_and_failures(tmp_path, profile):
+    """Requirements 15.6, 15.11, 8.7: search pages capped, only on the source's domains; failed listings kept."""
+    section = {"discovery": {"rss": [f"{SITE}/missing.rss"],
+                             "site_search": [f"{SITE}/search?q={{query}}&page={{page}}",
+                                             "https://engine.test/?q={query}"],
+                             "article_url_pattern": profile.adapter_section["discovery"]["article_url_pattern"]}}
+    narrow = dataclasses.replace(profile, adapter_section=section)
+    replies = site_replies(robots=b"")
+    replies[f"{SITE}/missing.rss"] = response(404, b"")
+    replies[f"{SITE}/search?q=Orlo+Fenwick&page=2"] = response(200, fixture("topic.html"))
+    fetcher, transport = make(tmp_path, replies)
+    result = discover(profile=narrow, fetcher=fetcher, settings=CollectSettings(max_search_pages_per_source=2))
+    searched = [u for u in transport.urls() if "search" in u]
+    assert searched == [f"{SITE}/search?q=Orlo+Fenwick&page=1", f"{SITE}/search?q=Orlo+Fenwick&page=2"]
+    assert not any("engine.test" in u for u in transport.urls())
+    assert [m.method for m in result.methods] == ["rss", "site_search"]
+    assert any("search page cap reached" in n for n in result.methods[1].notes)
+    assert [f.url for f in result.listing_failures] == [f"{SITE}/missing.rss"]
+    assert result.methods[0].listings_failed == 1
+
+
+# ---------------------------------------------------------------------------
+# Reading
+# ---------------------------------------------------------------------------
+
+
+def candidate(url: str, listed_date=None, found_by="listing") -> Candidate:
+    return Candidate(source="exampledaily", url=url, canonical_url=url, listed_date=listed_date, listed_title=None,
+                     method="news_sitemap", listing_url=f"{SITE}/news-sitemap.xml", payload_path=None,
+                     found_by=found_by)
+
+
+def test_read_full_article(tmp_path, profile):
+    """Requirements 16.1-16.4, 16.7: metadata, links with sentence index, bylines as printed, no script text."""
+    url = f"{SITE}/news/2025/03/02/fenwick-opens-bridge"
+    fetcher, _ = make(tmp_path, {url: response(200, fixture("article-full.html"))})
+    doc = NEWS.read(candidate(url), profile, WINDOW, fetcher)
+    assert doc.headline == "Fenwick opens bridge" and not doc.headline_rebuilt
+    assert doc.summary == "Mayor Orlo Fenwick opened the new river bridge on Sunday."
+    assert doc.authors == ("Pat Example", "Sam Sample")
+    assert (doc.published_at, doc.date, doc.date_estimated) == ("2025-03-02T23:30:00Z", "2025-03-02", False)
+    assert doc.canonical_url == url and doc.id == doc_id(url)
+    assert doc.type == "story" and doc.text_status == "partial"  # shorter than 600 characters
+    assert "document.write" not in doc.text and "newsletter" not in doc.text
+    assert doc.sentences[0] == doc.headline
+    wire = next(link for link in doc.links if link.href == "https://wire.test/stories/bridge-opening")
+    assert wire.anchor_text == "Test Wire" and "Test Wire" in doc.sentences[wire.sentence_index]
+    assert f"{SITE}/news/2025/02/20/fenwick-plans-bridge" in {link.href for link in doc.links}
+
+    eastern = NEWS.read(candidate(url), profile, dataclasses.replace(WINDOW, timezone="Asia/Tokyo"), fetcher)
+    assert eastern.date == "2025-03-03"
+
+
+def test_read_bare_article_fallbacks(tmp_path, profile):
+    """Requirements 16.5, 16.6, 10.5: estimated date, rebuilt headline, type from URL, full text by length."""
+    url = f"{SITE}/video/2025/03/05/fenwick-names-deputy"
+    fetcher, _ = make(tmp_path, {url: response(200, fixture("article-bare.html"))},
+                      settings=CollectSettings(min_full_text_chars=100))
+    doc = NEWS.read(candidate(url), profile, WINDOW, fetcher)
+    assert (doc.headline, doc.headline_rebuilt) == ("Fenwick Names Deputy", True)
+    assert (doc.date, doc.date_estimated, doc.published_at) == ("2025-03-05", True, None)
+    assert doc.type == "video" and doc.text_status == "full"
+    assert doc.summary.startswith("Orlo Fenwick named a new deputy")
+    listed = NEWS.read(candidate(url, datetime.date(2025, 3, 4)), profile, WINDOW, fetcher)
+    assert listed.date == "2025-03-04" and listed.date_estimated
+    partial = dataclasses.replace(profile, access=dataclasses.replace(profile.access, status="partial"))
+    assert NEWS.read(candidate(url), partial, WINDOW, fetcher).text_status == "partial"
+
+
+def test_read_unreadable(tmp_path, profile):
+    """Requirements 16.8, 48.7: fetch failures, access markers and empty text give Unreadable with the reason."""
+    base = f"{SITE}/news/2025/03/0"
+    replies = {
+        f"{SITE}/robots.txt": response(200, b"User-agent: *\nDisallow: /news/2025/03/09/\n"),
+        f"{base}1/empty": response(200, b"<html><body><script>alert('x')</script><div></div></body></html>"),
+        f"{base}2/paywalled": response(200, b"<html><body><p>Subscribe to keep reading.</p></body></html>"),
+        f"{base}3/gone": response(404, b""),
+    }
+    fetcher, transport = make(tmp_path, replies)
+    cases = {f"{base}1/empty": "empty_text", f"{base}2/paywalled": "paywall", f"{base}3/gone": "http_error",
+             f"{SITE}/news/2025/03/09/blocked": "robots"}
+    for url, reason in cases.items():
+        result = NEWS.read(candidate(url), profile, WINDOW, fetcher)
+        assert isinstance(result, Unreadable) and result.reason == reason, (url, result)
+        assert (result.fetch_result is None) == (reason in ("robots", "empty_text"))
+    assert f"{SITE}/news/2025/03/09/blocked" not in transport.urls()
+
+
 _DOC = None
 
 
