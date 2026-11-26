@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Daily</title>
+  <entry>
+    <title>Fenwick names deputy</title>
+    <link rel="alternate" href="https://exampledaily.test/news/2025/03/05/fenwick-names-deputy"/>
+    <published>2025-03-05T10:00:00Z</published>
+  </entry>
+  <entry>
+    <title>Fenwick video interview</title>
+    <link href="https://exampledaily.test/video/2025/03/05/fenwick-interview"/>
+    <updated>2025-03-05T12:00:00Z</updated>
+  </entry>
+</feed>

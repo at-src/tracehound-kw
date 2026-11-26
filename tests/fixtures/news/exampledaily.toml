@@ -1,0 +1,31 @@
+# Synthetic news profile for tests. Every name and domain is invented.
+key = "exampledaily"
+name = "Example Daily"
+adapter = "news"
+kind = "newspaper"
+region = "Testland"
+domains = ["exampledaily.test", "m.exampledaily.test"]
+aliases = ["The Example Daily"]
+
+[access]
+status = "open"
+note = "synthetic test outlet"
+min_interval_seconds = 1.0
+paywall_markers = ["subscribe to keep reading"]
+
+[discovery]
+news_sitemap = ["https://exampledaily.test/news-sitemap.xml"]
+sitemap_index = ["https://exampledaily.test/sitemap-index.xml"]
+rss = ["https://exampledaily.test/feed.rss"]
+topic_pages = ["https://exampledaily.test/topics/fenwick"]
+archive_pages = ["https://exampledaily.test/archive/{yyyy}/{mm}/{dd}"]
+site_search = ["https://exampledaily.test/search?q={query}&page={page}"]
+article_url_pattern = "^https://exampledaily\\.test/(news|video)/\\d{4}/"
+
+[types]
+video = ["/video/"]
+opinion = ["/opinion/"]
+
+[extraction]
+favor_precision = false
+drop_selectors = [".newsletter"]

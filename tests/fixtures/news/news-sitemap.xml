@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  <url>
+    <loc>https://exampledaily.test/news/2025/03/02/fenwick-opens-bridge</loc>
+    <news:news>
+      <news:publication><news:name>Example Daily</news:name><news:language>en</news:language></news:publication>
+      <news:publication_date>2025-03-02T09:00:00+00:00</news:publication_date>
+      <news:title>Fenwick opens bridge</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://exampledaily.test/news/2025/02/20/fenwick-plans-bridge</loc>
+    <news:news>
+      <news:publication_date>2025-02-20</news:publication_date>
+      <news:title>Fenwick plans bridge</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://exampledaily.test/news/2025/03/03/weather-turns-cold</loc>
+    <news:news>
+      <news:publication_date>2025-03-03</news:publication_date>
+      <news:title>Weather turns cold</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://www.exampledaily.test/news/2025/03/04/council-backs-plan?utm_source=feed</loc>
+    <news:news>
+      <news:title>Council backs Fenwick plan</news:title>
+    </news:news>
+  </url>
+  <url>
+    <loc>https://elsewhere.test/news/2025/03/02/fenwick-elsewhere</loc>
+    <news:news>
+      <news:publication_date>2025-03-02</news:publication_date>
+      <news:title>Fenwick elsewhere</news:title>
+    </news:news>
+  </url>
+</urlset>

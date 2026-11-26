@@ -1,7 +1,12 @@
-"""The core imports no module under ``tracehound.adapters`` other than ``base``."""
+"""The core imports no module under ``tracehound.adapters`` other than ``base``.
+
+Adapter modules may still be loaded, but only through the ``tracehound.adapters``
+entry-point group, never by a static import in the core.
+"""
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
 import subprocess
 import sys
@@ -24,7 +29,15 @@ def _adapter_modules_after(command: str) -> list[str]:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
+def _entry_point_modules() -> set[str]:
+    return {point.module for point in importlib.metadata.entry_points(group="tracehound.adapters")}
+
+
 def test_cli_imports_only_the_adapter_base_module():
-    """Importing the CLI and running a subcommand imports only ``tracehound.adapters.base`` (Requirements 5.6, 5.8)."""
+    """Importing the CLI and running a subcommand imports only ``tracehound.adapters.base`` and the
+    adapter modules named by registered entry points (Requirements 5.6, 5.8)."""
+    allowed = {"tracehound.adapters", "tracehound.adapters.base"} | _entry_point_modules()
     for command in ("adapters", "sources"):
-        assert _adapter_modules_after(command) == ["tracehound.adapters", "tracehound.adapters.base"], command
+        modules = _adapter_modules_after(command)
+        assert {"tracehound.adapters", "tracehound.adapters.base"} <= set(modules), command
+        assert set(modules) <= allowed, command

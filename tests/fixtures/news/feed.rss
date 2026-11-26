@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example Daily</title>
+    <link>https://exampledaily.test/</link>
+    <item>
+      <title>Fenwick visits harbour</title>
+      <link>https://exampledaily.test/news/2025/03/06/fenwick-visits-harbour</link>
+      <pubDate>Thu, 06 Mar 2025 23:30:00 -0500</pubDate>
+    </item>
+    <item>
+      <title>Market report</title>
+      <link>https://exampledaily.test/news/2025/03/06/market-report</link>
+      <pubDate>Thu, 06 Mar 2025 08:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

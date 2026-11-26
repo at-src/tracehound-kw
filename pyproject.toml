@@ -30,6 +30,7 @@ embeddings = []
 tracehound = "tracehound.cli:main"
 
 [project.entry-points."tracehound.adapters"]
+news = "tracehound.adapters.news:NewsAdapter"
 
 [project.urls]
 Homepage = "https://github.com/at-src/tracehound"
