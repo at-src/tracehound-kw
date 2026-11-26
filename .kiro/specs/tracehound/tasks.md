@@ -10,8 +10,8 @@ Every test task is required, as the design's testing rules state. Each property 
 
 ## Tasks
 
-- [ ] 1. Part 1: Foundation
-  - [ ] 1.1 Set up the project, the environment and the package layout
+- [x] 1. Part 1: Foundation
+  - [x] 1.1 Set up the project, the environment and the package layout
     - Create the single virtual environment `.venv/` once; run every later Python, pip and pytest command through it (`.venv/Scripts/python -m …` on Windows)
     - Write `pyproject.toml`: name `tracehound`, `requires-python = ">=3.11"`, runtime dependencies `relate-db`, `trafilatura`, `lxml`, a `test` extra with `pytest`, `hypothesis`, `networkx`, an `embeddings` extra, the `tracehound` console script, the `tracehound.adapters` entry-point group, package data (`graph/queries/**/*.cypher`, `model/prompts/*.txt`, `analyse/lexicons/*.toml`, `adapters/lexicons/*.toml`, `report/findings.toml`, `report/site/**`, `skill/**`) and `project.urls` naming `https://github.com/at-src/tracehound`; no `==` pins and no upper bounds
     - Install the dependencies with `python -m pip install -U <package>` through `.venv`, and the package itself in editable mode
@@ -21,106 +21,106 @@ Every test task is required, as the design's testing rules state. Each property 
     - Keep `structure.md` in step with the real tree as files are created, adding the files listed in design open question Q13 (`model/`, `runs.py`, `update.py`, `errors.py`, `report/diff.py`, `adapters/lexicons/`, `tests/fakes/`, `compare.py`, `collect/wayback.py`, `collect/link_list.py`, `adapters/news_seeds.py`, `analyse/statements.py`, `analyse/review.py`, `report/findings.py`, `report/findings.toml`, `report/layout.py`) when each one is created
     - _Requirements: 1.14, 37.1, 37.4, 37.5, 37.6, 37.7_
 
-  - [ ] 1.2 Implement exit codes, the JSON envelope and the CLI skeleton
+  - [x] 1.2 Implement exit codes, the JSON envelope and the CLI skeleton
     - `errors.py`: `ExitCode` (OK 0, ERROR 1, USAGE 2, AWAITING_MODEL 3, PARTIAL 4, LOCKED 5, NOT_APPROVED 6), the exception types and one mapping from exceptions to exit codes
     - `cli.py`: `main(argv)` on `argparse` with global options `--json`, `--runs-dir`, `--quiet`, `--version`; the `Envelope` printed as exactly one JSON object under `--json`; logs and progress on stderr in every mode; no read from standard input
     - Register each subcommand in the task that implements it, so no subcommand exists without its behaviour
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 1.3 Write unit tests for the CLI skeleton
+  - [x] 1.3 Write unit tests for the CLI skeleton
     - `--json` prints exactly one JSON object with the envelope fields; stderr carries logs; closed stdin never blocks; exceptions map to the documented exit codes
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6_
 
-  - [ ] 1.4 Implement the run configuration in `config.py`
+  - [x] 1.4 Implement the run configuration in `config.py`
     - Dataclasses `Subject`, `Window` (`contains`, `side`), `CollectSettings`, `SeedSettings`, `LinkListSettings`, `StatementSpec`, `ReportSettings`, `RelevanceSettings`, `PrimarySettings`, `CitedSourceName`, `ExcerptSettings`, `LanguageSettings`, `ModelSettings`, `HttpProviderSettings`, `RunConfig`; `Subject.patterns()` and `count_mentions`
     - `load_run_config` with `tomllib` and every validation rule of Component 1.2: window and event date, subject and aliases, unknown keys in every table, adapter name, cited-source keys, literal keys refused without echoing them, seeds, link-list path and format, `[[statements]]`, `archive_fallback` and archive limits, `[report]`, relevance and excerpt values; the first invalid value raises a usage error naming the field before any write
     - `write_run_config` from template text, no TOML writer dependency
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.7, 2.8, 2.9, 2.10, 2.12, 2.13, 10.7, 13.8, 41.5, 43.6, 46.6_
 
-  - [ ] 1.5 Write property test for the run configuration round trip
+  - [x] 1.5 Write property test for the run configuration round trip
     - **Property 1: Run configuration round trip**
     - Tag: `# tracehound-v1 Property 1: Run configuration round trip`
     - **Validates: Requirements 2.10, 2.11**
 
-  - [ ] 1.6 Write unit tests for configuration validation
+  - [x] 1.6 Write unit tests for configuration validation
     - Each rule fails with USAGE and names its field; a key-like value is refused and never echoed; seeds, link list and statements rules
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.8, 2.9, 2.13, 41.5, 43.6, 46.6_
 
-  - [ ] 1.7 Implement the source profile loader and the `sources` subcommand
+  - [x] 1.7 Implement the source profile loader and the `sources` subcommand
     - Load `sources/*.toml`; shared checks (required fields, credential-like key names refused, `min_interval_seconds` default); pass the adapter-specific part to the named adapter's `check_profile`; reject a profile whose `adapter` differs from `run.adapter`, naming the profile and both adapters
     - `tracehound sources` lists profiles; `--check [<key>]` validates one or all and exits USAGE on problems
     - _Requirements: 1.13, 2.6, 2.14, 14.2, 14.4, 14.5, 14.6, 14.7_
 
-  - [ ] 1.8 Implement the graph store interface in `graph/interface.py`
+  - [x] 1.8 Implement the graph store interface in `graph/interface.py`
     - `GraphStore` protocol, `WriteStats`, `StoreLocked`, `StoreError`, `open_store`, `snapshot_store`
     - `load_query` from package resources, `list_queries`; header parsing (`returns:` or `does:`, `params:`, `mode:`); parameter-set check before running; write queries refused by `read`; unknown names raise `KeyError`
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.16, 3.17_
 
-  - [ ] 1.9 Check the Relate behaviour the design depends on
+  - [x] 1.9 Check the Relate behaviour the design depends on
     - With scratch stores in `scratch/`, as the design's "Checking Relate behaviour" section describes: `EXPLAIN` of each query form, quantified path patterns and `SHORTEST`, `CALL` and `DELETE` forms, `percentileDisc` over nulls, vector and full-text index syntax, the files that make up a `.rl` store and how a snapshot must copy them, and whether a read-only open blocks a writer (open question Q4)
     - Record the results in `docs/reviews/relate-checks.md`; if a result contradicts the design, stop and report it before continuing
     - _Requirements: 3.13, 3.15_
 
-  - [ ] 1.10 Implement `RelateStore` in `graph/relate_store.py`
+  - [x] 1.10 Implement `RelateStore` in `graph/relate_store.py`
     - Open one `.rl` file per run with `relate.connect`; batches of at most 500 rows per transaction with rollback on failure; one retry on a retryable write conflict; cursors consumed into lists; locked store raised as `StoreLocked`; `relate_snapshot` following the checked storage behaviour
     - Relate is imported only in this module
     - _Requirements: 3.7, 3.8, 3.9, 3.11, 3.12, 3.13, 3.15, 1.17_
 
-  - [ ] 1.11 Write the schema and Part 1 query files
+  - [x] 1.11 Write the schema and Part 1 query files
     - `queries/schema/01_…` to `09_…` (constraints, indexes, full-text and vector indexes) applied by `ensure_schema`
     - `upsert_run`, `run_info`, `runs_list`, `upsert_sources`, `upsert_documents`, `upsert_published`, `document_keys`, `document_by_url`, `graph_nodes`, `graph_relationships`; each with its header, parameters only, `ORDER BY` where many rows can return, bounded paths
     - _Requirements: 3.10, 3.14, 4.1, 4.2, 4.7, 4.11_
 
-  - [ ] 1.12 Write property test for idempotent loading
+  - [x] 1.12 Write property test for idempotent loading
     - **Property 2: Idempotent loading**
     - Tag: `# tracehound-v1 Property 2: Idempotent loading`; uses the store, `deadline=None`
     - **Validates: Requirements 3.7**
 
-  - [ ] 1.13 Write property test for save, snapshot and reopen
+  - [x] 1.13 Write property test for save, snapshot and reopen
     - **Property 3: Save, snapshot and reopen**
     - Tag: `# tracehound-v1 Property 3: Save, snapshot and reopen`; uses the store, `deadline=None`
     - **Validates: Requirements 3.13, 32.1**
 
-  - [ ] 1.14 Write property test for query headers and bodies
+  - [x] 1.14 Write property test for query headers and bodies
     - **Property 4: Query headers match bodies**
     - Tag: `# tracehound-v1 Property 4: Query headers match bodies`; also scans every Python module for Cypher text
     - **Validates: Requirements 3.3, 3.5**
 
-  - [ ] 1.15 Write unit tests for the store
+  - [x] 1.15 Write unit tests for the store
     - Unknown query name; parameter mismatch; write query on `read`; batch rollback; locked store maps to LOCKED; `snapshot_store` gives a store that reopens; schema is safe to apply twice
     - _Requirements: 3.4, 3.9, 3.10, 3.11, 3.16, 3.17_
 
-  - [ ] 1.16 Implement the adapter interface, the registry and the `adapters` subcommand
+  - [x] 1.16 Implement the adapter interface, the registry and the `adapters` subcommand
     - `adapters/base.py`: `DocumentType`, `Nouns`, `CitationContext`, `CitedDocument`, `Unreadable`, `SourceAdapter` protocol, `get_adapter`, `check_adapter`; registry filled only from the `tracehound.adapters` entry-point group; adapters failing a check are left out with the reason
     - `tracehound adapters` lists every registered adapter with its domain, document types, citation kinds and analyses
     - Document the adapter interface for adapter authors in `CONTRIBUTING.md` and in the module docstrings
     - _Requirements: 1.12, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.9, 5.10_
 
-  - [ ] 1.17 Implement the analysis registry and stage gating
+  - [x] 1.17 Implement the analysis registry and stage gating
     - `analyse/registry.py`: `AnalysisSpec`, `ANALYSES`, `applies`
     - A shared stage runner used by every stage subcommand: checks `applies`, records `skipped` with the reason in `manifest.json` and on the latest `Run` node, prints `"skipped": true` and exits OK; adds finished analyses to `analyses_ran`; leaves `analyses_ran` unchanged on any other exit code; refuses a stage whose prerequisite stage has not finished with USAGE
     - _Requirements: 1.7, 1.15, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7_
 
-  - [ ] 1.18 Implement the fake adapter for tests
+  - [x] 1.18 Implement the fake adapter for tests
     - `tests/fakes/adapter.py`: domain `fake`, its own document types (including `primary`), one citation kind, its own analyses list, documents from in-memory synthetic records; registered for tests only
     - _Requirements: 5.6, 5.8_
 
-  - [ ] 1.19 Implement the run folder, `init`, `status` and `query`
+  - [x] 1.19 Implement the run folder, `init`, `status` and `query`
     - `tracehound init <run>`: create `runs/<run>/`, write `run.toml` (from arguments or `--from-config`), create the graph and its schema, write the generation 1 `Run` node and `manifest.json`; on a rejected configuration write nothing
     - `tracehound status <run>`: generation, stage status, counts, pending model requests, analyses that apply
     - `tracehound query <run> <name>`: run one named read query with `--param` and `--limit`; unknown name exits USAGE
     - _Requirements: 1.9, 1.11, 1.16, 2.1, 2.15, 3.15, 4.7_
 
-  - [ ] 1.20 Write property test for profiles checked by their own adapter
+  - [x] 1.20 Write property test for profiles checked by their own adapter
     - **Property 34: Profiles are checked by their own adapter**
     - Tag: `# tracehound-v1 Property 34: Profiles are checked by their own adapter`
     - **Validates: Requirements 2.6, 14.5**
 
-  - [ ] 1.21 Write unit tests for adapters, the analysis registry and the run commands
+  - [x] 1.21 Write unit tests for adapters, the analysis registry and the run commands
     - Registration checks and rejection reasons; `applies` for each analysis and the fake adapter; skipped stage output and manifest record; stage out of order; `init` writes nothing on invalid input; `status` and `query` output under `--json`
     - _Requirements: 1.7, 1.9, 1.11, 1.15, 2.15, 5.4, 5.5, 6.2, 6.3, 6.6_
 
-  - [ ] 1.22 Checkpoint: Part 1
+  - [x] 1.22 Checkpoint: Part 1
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 1, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-1.md`
     - Ensure all tests pass, ask the user if questions arise.
@@ -337,6 +337,7 @@ Every test task is required, as the design's testing rules state. Each property 
 
   - [ ] 3.12 Write property test for PageRank against networkx
     - **Property 13: PageRank matches networkx**
+    - Install `numpy` and `scipy` with `python -m pip install -U numpy scipy` through `.venv`, and add both to the `test` extra in `pyproject.toml` without pins; the networkx reference `networkx.pagerank` needs them
     - Tag: `# tracehound-v1 Property 13: PageRank matches networkx`; uses the store, `deadline=None`
     - **Validates: Requirements 19.1, 19.3**
 
