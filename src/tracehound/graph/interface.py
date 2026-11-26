@@ -299,8 +299,12 @@ def open_store(path: Path, *, read_only: bool = False, backend: str = DEFAULT_BA
 
 
 def snapshot_store(source: Path, target: Path, *, backend: str = DEFAULT_BACKEND) -> None:
-    """Write a complete, consistent copy of a closed store to target. The backend decides how
-    (for Relate: every file the store consists of, after any pending log is checkpointed)."""
+    """Write a complete, consistent copy of a closed store to target. The backend decides how.
+
+    For Relate the store is the single ``.rl`` file, which also holds its
+    write-ahead log; no side file exists. The file is copied to ``target``
+    after the writing connection has closed. Never call this while any
+    connection holds the store."""
     if backend == "relate":
         from tracehound.graph.relate_store import relate_snapshot
 
