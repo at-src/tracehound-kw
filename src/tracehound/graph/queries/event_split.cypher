@@ -1,4 +1,4 @@
-// returns: one row per Source and side of the event date $event ('before' when dated earlier, 'after' when dated on or later, 'undated'), so every counted Document falls on exactly one side: source, side, documents (the base), estimated, rated, median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label, citations_made and first_carriers (distinct claims for which one of these documents is among the first carriers); ordered by source, then side, at most $limit rows
+// returns: one row per Source and side of the event date $event ('before' when dated earlier, 'after' when dated on or later, 'undated'), so every counted Document falls on exactly one side: source, side, documents (the base), estimated, rated, median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label, citations_made and first_carriers (distinct claims for which one of these documents is among the first carriers: dated the claim's earliest carrier date, with the earliest timestamp among the carriers of that date); ordered by source, then side, at most $limit rows
 // params: $event, $limit
 // mode: read
 MATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})
@@ -20,8 +20,12 @@ CALL (d) {
   MATCH (d)-[:CARRIES]->(c:Claim)
   MATCH (c)<-[:CARRIES]-(o:Document {counted: true})
   WHERE d.date IS NOT NULL AND o.date IS NOT NULL
-  WITH d, c, min(coalesce(o.published_at, o.date + 'T23:59:59Z')) AS first_ts
-  WHERE coalesce(d.published_at, d.date + 'T23:59:59Z') = first_ts
+  WITH d, c, min(o.date) AS first_date,
+       collect({date: o.date, ts: coalesce(o.published_at, o.date + 'T23:59:59Z')}) AS carriers
+  WITH d, c, first_date,
+       reduce(m = null, x IN carriers |
+              CASE WHEN x.date = first_date AND (m IS NULL OR x.ts < m) THEN x.ts ELSE m END) AS first_ts
+  WHERE d.date = first_date AND coalesce(d.published_at, d.date + 'T23:59:59Z') = first_ts
   RETURN collect(c.key) AS firsts
 }
 WITH s, side,

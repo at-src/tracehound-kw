@@ -1,8 +1,8 @@
-// returns: one row per region (the publishing Source's region, 'unknown' when it has none) with counted Documents: region, sources (distinct publishing sources), documents (dated and undated, the base), rated (the base of median_tone), median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label and citing_primary (documents citing at least one primary document); ordered by region, at most $limit rows
+// returns: one row per region (the publishing Source's region, 'unknown' when it has none or it is empty) with counted Documents: region, sources (distinct publishing sources), documents (dated and undated, the base), rated (the base of median_tone), median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label and citing_primary (documents citing at least one primary document); ordered by region, at most $limit rows
 // params: $limit
 // mode: read
 MATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})
-WITH coalesce(s.region, 'unknown') AS region, s, d
+WITH CASE WHEN s.region IS NULL OR s.region = '' THEN 'unknown' ELSE s.region END AS region, s, d
 CALL (d) {
   OPTIONAL MATCH (d)-[k:CARRIES]->(:Claim)
   RETURN count(k) AS edges,
