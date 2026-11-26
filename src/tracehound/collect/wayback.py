@@ -53,7 +53,7 @@ if TYPE_CHECKING:
     from tracehound.config import CollectSettings, Window
     from tracehound.profiles import SourceProfile
 
-ARCHIVE_ELIGIBLE_STATUSES = frozenset({403, 404, 410})   # plus every 5xx
+ARCHIVE_ELIGIBLE_STATUSES = frozenset({404, 410})   # plus every 5xx after back-off; 403 is an access control
 ARCHIVE_INELIGIBLE_OUTCOMES = frozenset({"paywall", "login", "bot_check", "robots", "too_large",
                                          "too_many_redirects", "budget", "network", "offline_miss"})
 ACCESS_OUTCOMES = frozenset({"paywall", "login", "bot_check"})
@@ -120,12 +120,33 @@ def reset_budgets() -> None:
         _BUDGETS.clear()
 
 
+def _bare_host(host: str) -> str:
+    host = host.strip().lower().rstrip(".")
+    for prefix in ("www.", "m."):
+        if host.startswith(prefix) and "." in host[len(prefix):]:
+            return host[len(prefix):]
+    return host
+
+
+def on_own_domains(url: str, profile: SourceProfile) -> bool:
+    """True when ``url``'s host (``www.`` or ``m.`` stripped, port ignored) is one of the profile's own domains.
+
+    A profile with no domains (the seeds profile) owns no host. Requirement 48.4.
+    """
+    try:
+        host = urlsplit(url).hostname
+    except ValueError:
+        return False
+    return bool(host) and _bare_host(host) in {_bare_host(d) for d in profile.domains if d.strip()}
+
+
 def fallback_applies(result: FetchResult, settings: CollectSettings) -> bool:
     """True when a failed direct read may be looked up in the archive. Requirements 48.2, 48.4, 48.5.
 
-    Only a timeout, or an HTTP error with status 403, 404, 410 or any 5xx, is
-    eligible; access controls, robots, caps, network errors and offline misses
-    never are, and a result that already came from the archive is not looked up again.
+    Only a timeout, or an HTTP error with status 404, 410 or any 5xx (after
+    back-off), is eligible; a 403 and the other access controls, robots, caps,
+    network errors and offline misses never are, and a result that already
+    came from the archive is not looked up again.
     """
     if not settings.archive_fallback or result.via_archive:
         return False
@@ -437,14 +458,16 @@ def read_with_fallback(candidate: Candidate, profile: SourceProfile, window: Win
     already fetched capture. A document read directly has access ``direct``;
     one read from a capture has access ``archived`` and keeps the original URL
     and canonical URL, with its date from page metadata, never from the capture
-    timestamp. Requirements 7.15, 48.2-48.10.
+    timestamp. A page whose host is not one of the profile's own domains is
+    never looked up. Requirements 7.15, 48.2-48.10.
     """
     if fetcher.disallowed(candidate.url):
         return Unreadable(candidate, "robots")
     direct = direct_read(candidate, profile, window, fetcher)
     if not isinstance(direct, Unreadable):
         return dataclasses.replace(direct, access="direct") if direct.access == ARCHIVED else direct
-    if direct.fetch_result is None or not fallback_applies(direct.fetch_result, settings):
+    if (direct.fetch_result is None or not fallback_applies(direct.fetch_result, settings)
+            or not on_own_domains(candidate.url, profile)):
         return direct
 
     def missed() -> Unreadable:
@@ -471,6 +494,7 @@ def read_with_fallback(candidate: Candidate, profile: SourceProfile, window: Win
 
 __all__ = [
     "ARCHIVE_ELIGIBLE_STATUSES", "ARCHIVE_INELIGIBLE_OUTCOMES", "CAP_NOTE", "Capture", "RequestBudget",
-    "WaybackClient", "budget_for", "fallback_applies", "literal_prefix", "prefix_urls", "read_with_fallback",
+    "WaybackClient", "budget_for", "fallback_applies", "literal_prefix", "on_own_domains", "prefix_urls",
+    "read_with_fallback",
     "reset_budgets", "wayback_listing_entries",
 ]

@@ -118,7 +118,7 @@ def _fr(outcome, status=None, via_archive=False):
 
 
 @pytest.mark.parametrize("result, settings, expected", [
-    (_fr("http_error", 404), ON, True), (_fr("http_error", 410), ON, True), (_fr("http_error", 403), ON, True),
+    (_fr("http_error", 404), ON, True), (_fr("http_error", 410), ON, True), (_fr("http_error", 403), ON, False),
     (_fr("http_error", 500), ON, True), (_fr("http_error", 599), ON, True), (_fr("timeout"), ON, True),
     (_fr("http_error", 400), ON, False), (_fr("http_error", 429), ON, False),
     *[(_fr(o, 200), ON, False) for o in ("paywall", "login", "bot_check", "robots", "too_large",
@@ -126,7 +126,8 @@ def _fr(outcome, status=None, via_archive=False):
     (_fr("http_error", 404), CollectSettings(), False), (_fr("http_error", 404, via_archive=True), ON, False),
 ])
 def test_fallback_applies(result, settings, expected):
-    """Requirements 48.2, 48.4, 48.5: only timeouts and 403, 404, 410 or 5xx, never access controls or when off."""
+    """Requirements 48.2, 48.4, 48.5: only timeouts and 404, 410 or 5xx; never 403 or another access control,
+    and never when off."""
     assert fallback_applies(result, settings) is expected
 
 
@@ -240,3 +241,21 @@ def test_budget_cap(tmp_path, profile):
         read = NEWS.read(candidate(page), profile, WINDOW, fetcher)
         assert (read.reason, read.archive_missed) == ("http_error", True)
     assert len(transport.wayback_urls()) == 1
+
+
+def test_off_profile_pages_never_looked_up(tmp_path, profile):
+    """Requirement 48.4: a page whose host is not one of the profile's own domains (a seed or upstream page,
+    or one under the domain-less seeds profile) is never looked up, even with a 404 and the fallback on;
+    a www. variant of the profile's own domain still is."""
+    from tracehound.adapters.news_seeds import SEEDS_PROFILE  # noqa: PLC0415
+
+    elsewhere = "https://elsewhere.test/news/2025/03/02/fenwick"
+    own = "https://www.exampledaily.test:8443/news/2025/03/02/own"
+    fetcher, transport = make(tmp_path, {elsewhere: response(404, b""), own: response(404, b"")},
+                              available={elsewhere: "20250303000000", own: "20250303000000"})
+    for page_profile in (profile, SEEDS_PROFILE):
+        read = NEWS.read(candidate(elsewhere), page_profile, WINDOW, fetcher)
+        assert isinstance(read, Unreadable) and (read.reason, read.archive_missed) == ("http_error", False)
+    assert transport.wayback_urls() == []
+    NEWS.read(candidate(own), profile, WINDOW, fetcher)
+    assert transport.wayback_urls() != []
