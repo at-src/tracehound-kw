@@ -77,7 +77,7 @@ def test_run_block_and_title_quote_the_topic(store):
     assert run["graph_sha256"] == "abc" and run["window"]["start"] == "2025-03-01"
     assert run["statements"] == [{"key": "st", "label": "Board statement", "date": "2025-03-02"}]
     assert report["sections"]["covers"]["title"] == 'What the run covers for "the so-called campaign"'
-    assert report["graph_view"] is None
+    assert {n["id"] for n in report["graph_view"]["nodes"]} == {"a", "b", "c"}
 
 
 def test_summaries_are_trimmed_and_readable_documents_get_reader_paths(store):

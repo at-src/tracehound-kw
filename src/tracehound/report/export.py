@@ -48,6 +48,7 @@ from tracehound.config import ReportSettings
 from tracehound.errors import ExitCode, UsageError
 from tracehound.graph.interface import GraphStore
 from tracehound.report import findings as fnd
+from tracehound.report import layout
 
 if TYPE_CHECKING:
     from tracehound.adapters.base import Nouns, SourceAdapter
@@ -481,9 +482,10 @@ def build_limits(store: GraphStore, run: Mapping[str, Any], ran: Sequence[str], 
 # ---------------------------------------------------------------------------
 
 
-def build_graph_view(store: GraphStore, seed: str | None) -> dict[str, Any] | None:  # noqa: ARG001
-    """The precomputed graph view around ``seed``; ``None`` until a layout is added (Requirement 27.9)."""
-    return None
+def build_graph_view(store: GraphStore, seed: str | None) -> dict[str, Any] | None:
+    """The precomputed source view of the citation graph, laid out from ``seed`` (Requirements 27.9, 28.5,
+    40.1-40.9); built in ``report/layout.py``."""
+    return _normal(layout.build_graph_view(store, seed))
 
 
 def file_sha256(path: Path | None) -> str | None:
@@ -557,7 +559,7 @@ def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, rul
     chosen = fnd.choose_findings(sections, block, rules, settings, text) if "findings" in ran else []
     seed = sections.get("citation_graph", {}).get("seed")
     report = {"schema_version": SCHEMA_VERSION, "run": block, "findings": _normal(chosen),
-              "section_order": order, "sections": sections, "graph_view": build_graph_view(store, seed),
+              "section_order": order, "sections": sections, "graph_view": build_graph_view(store, seed) if "citation_graph" in sections else None,
               "limits": limits}
     return report, ran
 

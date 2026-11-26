@@ -64,8 +64,9 @@ tracehound/
 │   │   ├── export.py       # the `export` subcommand: sections, limits and run block → report.json, graph.json, excerpt copies
 │   │   ├── findings.py     # headline findings chosen by rules, figure wording and rule-file checks
 │   │   ├── findings.toml   # shipped finding rules
+│   │   ├── layout.py       # citation graph view: seeded force layout, edge widths, legend → report.json graph_view
 │   │   ├── diff.py         # changes between generations of a run
-│   │   └── site/           # static report template; text.json holds report wording templates
+│   │   └── site/           # static report template; text.json holds report wording templates; graph.js draws the source and document views
 │   └── skill/              # agent skill files shipped in the package
 ├── sources/                # one profile file per source (default profiles folder; `--sources-dir` names another)
 ├── examples/               # finished example reports with their .rl graphs
