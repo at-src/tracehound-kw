@@ -159,6 +159,8 @@ def _params(name: str, documents: list[dict], source_keys: list[str]) -> list[di
         return [{"limit": LIMIT}]
     if info_params == {"id"}:
         return [{"id": i} for i in ids]
+    if info_params == {"ids"}:
+        return [{"ids": None}, {"ids": ids}, {"ids": ids[:1]}, {"ids": []}]
     if info_params == {"id", "limit"}:
         return [{"id": i, "limit": LIMIT} for i in ids]
     if info_params == {"from", "to"}:
@@ -174,7 +176,8 @@ def _results(store, documents: list[dict], source_keys: list[str]) -> dict:
         if info.mode != "read":
             continue
         for params in _params(info.name, documents, source_keys):
-            key = (info.name, tuple(sorted((params or {}).items())))
+            key = (info.name, tuple(sorted((k, tuple(v) if isinstance(v, list) else v)
+                                           for k, v in (params or {}).items())))
             out[key] = store.read(info.name, params)
     return out
 
