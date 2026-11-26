@@ -182,10 +182,10 @@ graph LR
 | tone | `tracehound tone` | headline and summary | tone properties on `Document` | yes, three raters | news, posts |
 | language | `tracehound language` | subject sentences, text | framing on `CARRIES`, counts on `Document` | no | news, posts |
 | rank | `tracehound rank` | graph | `pagerank` and the three sensitivity variants on `Document` and `Source`; rank agreement on `Run` | no | all |
-| export | `tracehound export` | graph | nothing; writes `report.json` (with headline findings and the graph layout) and `graph.json` | no | all |
-| report | `tracehound report` | `report.json` | nothing; writes the static site | no | all |
+| export | `tracehound export` | graph, opened read-only | nothing; writes `report.json` (with headline findings and the graph layout) and `graph.json`; records its analyses in `manifest.json` | no | all |
+| report | `tracehound report` | `report.json`, graph opened read-only for reader text | nothing; writes the static site | no | all |
 
-`tracehound run` executes every stage in order and stops early when a model stage is waiting for an agent (exit code 3, see the CLI section). `tracehound update` takes a snapshot of the graph, starts a new generation, collects only new documents and runs the later stages for what changed (Algorithm A10). `tracehound diff` compares the current graph with the snapshot of the previous generation (Algorithm A11) and writes nothing to the graph. `tracehound compare` reads two or more finished runs and writes a comparison outside every run folder (Algorithm A19).
+`tracehound run` executes the stages `collect` through `report` in order and resumes safely. A stage that `manifest.json` records as finished (`ok` or `skipped`) in the current generation is skipped only when no earlier stage finished after it; a stage recorded as `partial` is run again; once one stage runs, every later stage runs, so no stage is left built on outputs older than its inputs. `run` stops at the first stage that exits `AWAITING_MODEL`, `NOT_APPROVED` or `USAGE` and returns that code (see the CLI section). `tracehound update` takes a snapshot of the graph, starts a new generation, collects only new documents and runs the later stages for what changed (Algorithm A10). `tracehound diff` compares the current graph with the snapshot of the previous generation (Algorithm A11) and writes nothing to the graph. `tracehound compare` reads two or more finished runs and writes a comparison outside every run folder (Algorithm A19).
 
 ### Run folder
 
@@ -448,7 +448,7 @@ class ExitCode(enum.IntEnum):
 | `rank <run>` | PageRank over the citation graph, with the sensitivity variants and rank agreement | `--iterations`, `--tolerance` |
 | `export <run>` | Run the report queries, choose the headline findings, lay out the citation graph, write `report.json` and `graph.json`; with `--excerpts <n>`, also write a trimmed copy beside them | `--out <dir>`, `--excerpts <n>` (off by default) |
 | `report <run>` | Build the static site from `report.json`, with a local reader page per document read in full or in part | `--out <dir>` |
-| `run <run>` | All stages from `collect` to `report` in order | stage options pass through |
+| `run <run>` | All stages from `collect` to `report` in order, resuming: a stage finished (`ok` or `skipped`) in the current generation is skipped only when no earlier stage finished after it, a `partial` stage runs again, every stage after one that runs also runs; stops at the first `AWAITING_MODEL`, `NOT_APPROVED` or `USAGE` exit and returns it | stage options pass through |
 | `update <run>` | Snapshot, start a new generation, add only new documents, re-run later stages for what changed | `--end <date>` (extend the window), `--offline`, `--source <key>`, `--archive-fallback`, stage options pass through |
 | `diff <run>` | Report what changed since the previous generation | `--against <generation>`, `--limit <n>` |
 | `compare <run> <run> [<run> …]` | Put two or more finished runs side by side, read-only | `--align window\|event`, `--min-n <n>` (default 10), `--out <dir>`, `--page` |
@@ -468,6 +468,7 @@ Global options: `--json`, `--runs-dir <path>` (default `./runs`), `--sources-dir
 - With `--json`, print exactly one JSON object to stdout. Logs and progress go to stderr in every mode.
 - Map known exceptions to exit codes in one place (`errors.py`), so every subcommand behaves the same.
 - For a stage whose analysis does not apply to the run's domain, print a result with `"skipped": true` and the reason, exit `OK`, and record the stage as `skipped` in `manifest.json`.
+- `export` and `report` are read-only stages: they open the `.rl` file read-only and never write it, so the `graph_sha256` in `report.json` always equals the SHA-256 of the run's `.rl` file. The analyses they run (`timeline`, `event`, `region`, `findings`) and their skip reasons are recorded in `manifest.json` for the generation instead of on the `Run` node.
 - `--archive-fallback` is accepted only by the stages that fetch (`init`, `collect`, `run`, `update`). It writes `archive_fallback = true` into the `[collect]` table of `run.toml`, so the run's configuration states it, and `manifest.json` records the value in force for each generation. Turning the setting off again is an edit of `run.toml`; the change is recorded for the next generation.
 - `compare` is read-only on every run it names: it opens each `.rl` file read-only and writes only to the comparison folder.
 
@@ -1081,7 +1082,7 @@ def applies(spec: AnalysisSpec, adapter: SourceAdapter) -> bool:
 
 **Responsibilities**:
 - A stage first checks `applies`; when false it records `skipped` with the reason ("tone applies to news and posts; this run uses papers").
-- The `Run` node keeps `analyses_ran`, the names of analyses that finished for the latest generation. Export includes a section only when every analysis listed for it ran; the event section also needs an event date, the later-statements section needs at least one `[[statements]]` entry and the claims analysis, and the region sections (`timeline_region`, `region_compare`, shown together under "By region") need counted documents from at least two regions, with sources that have no region grouped as one region, `unknown`.
+- The `Run` node keeps `analyses_ran`, the names of analyses that finished for the latest generation in stages that write the graph. The read-only stages `export` and `report` record their analyses and skip reasons in `manifest.json` for the generation, and the export's `analyses_ran` is the union of the latest `Run` node's `analyses_ran` and those manifest records. Export includes a section only when every analysis listed for it is in that union; the event section also needs an event date, the later-statements section needs at least one `[[statements]]` entry and the claims analysis, and the region sections (`timeline_region`, `region_compare`, shown together under "By region") need counted documents from at least two regions, with sources that have no region grouped as one region, `unknown`.
 - Adding a domain means adding an adapter and, if an analysis should run for it, adding the domain to that analysis's declaration. No stage code changes.
 
 ### Part 2: Collection core and news adapter
@@ -2097,7 +2098,7 @@ def find_mentions(docs: Sequence[ExtractedDocument], statements: Sequence[Statem
 
 #### Component 6.1: Export (`src/tracehound/report/export.py`)
 
-**Purpose**: Turn the graph into report JSON. The `.rl` file is the source; the JSON is derived.
+**Purpose**: Turn the graph into report JSON. The `.rl` file is the source; the JSON is derived. Export opens the graph read-only and never writes it, so `graph_sha256` in the run block is the SHA-256 of the `.rl` file as it stands, and the same file can be checked against the report at any later time. The run block's `analyses_ran` is the union of the latest `Run` node's `analyses_ran` and the generation's `manifest.json` records for the read-only stages.
 
 **Interface**:
 
@@ -2175,8 +2176,8 @@ class FindingJson(TypedDict):
   2. "Citation graph" (Component 6.6)
   3. "Who reported each claim first"
   4. "Where each claim came from"
-  5. "How far each {document} spread"
-  6. "Which sources the {documents} cite most" (PageRank, with the sensitivity variants and their rank agreement)
+  5. "How many other {documents} reach each {document} along citations"
+  6. "Which {sources} the citation graph ranks highest" (PageRank, with the sensitivity variants and their rank agreement)
   7. "How the subject was covered": tone by source, framing by claim and source, loaded words, unnamed sources (news and posts)
   8. "Later statements" (only when the run names statements): how many documents carrying each claim after each statement's date also mention it
   9. "Before and after {event date}" (only with an event date)
@@ -2211,7 +2212,7 @@ class FindingJson(TypedDict):
 - Render results with `textContent`. A failing statement shows the envelope's `error` string.
 - Module workers and WASM loading need the page to be served over HTTP. `tracehound serve <run>` serves the report folder on `127.0.0.1` (standard library `http.server`, `application/wasm` content type, no directory listing, paths confined to the report folder). It works offline. The other report pages open straight from disk.
 
-**Bundling check**: the Relate WASM files are bundled in the package only if Relate's licence allows it. This is a build-time check, run by the release build script and by a packaging test: the build reads the licence declared by the Relate WASM package and its third-party notices, confirms that redistribution is permitted (Relate's project documentation states the Apache License 2.0 for release 1.1.0), and copies the licence text and notices into `vendor/relate/` next to the files. If the check fails, the build leaves the files out, and `tracehound serve` reports that the explorer needs the Relate WASM files and names the folder to place them in; the rest of the report is unaffected.
+**Bundling check**: the Relate WASM files are bundled in the package only if Relate's licence allows it. This is a build-time check, run by the release build script and by a packaging test. The build reads the licence declared by the Relate WASM package and the licence and third-party notices files the package ships. Where the package itself ships no licence file or no notices file, the build reads the `LICENSE` file from the Relate repository at the release tag that matches the package version, and the third-party notices file published with that same release, so the result depends only on that release. The check passes only when a licence is declared, the licence permits redistribution (Relate's project documentation states the Apache License 2.0 for release 1.1.0), and a licence text and notices are readable. On success the build copies the package files, the licence text and the notices byte-identical into `vendor/relate/`, and writes `vendor/relate/SOURCE.md` recording, for each copied file, where it came from (the path in the package, or the repository or release URL at the tag) and its SHA-256. If the check fails, the build leaves all of these out, and `tracehound serve` reports that the explorer needs the Relate WASM files and names the folder to place them in; the rest of the report is unaffected.
 
 #### Component 6.5: Headline findings (`src/tracehound/report/findings.py`, `report/findings.toml`, `site/text.json`)
 
@@ -3380,9 +3381,13 @@ def pagerank(store, *, damping=0.85, weighted=True, variant="main", max_iteratio
 
 ```python
 def export(store, run_dir, out_dir, excerpts=None) -> Path:
+    # store was opened with open_store(path, read_only=True); export never writes the graph
     config = load_run_config(run_dir / "run.toml")
     run = store.read("run_info")[0]
-    ran = set(run["analyses_ran"])
+    ran = set(run["analyses_ran"]) | manifest_analyses_ran(run_dir, stages=("export", "report"))
+    # analyses this export runs (timeline, event, region, findings) and their skip reasons are recorded
+    # in manifest.json for the generation by the stage runner, never on the Run node
+    run = run | {"analyses_ran": sorted(ran)}
     sections = {}
     for spec in REPORT_SECTIONS:
         if not set(spec.requires) <= ran or (spec.needs_event and run["event_date"] is None) \
