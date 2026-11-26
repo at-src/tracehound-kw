@@ -20,7 +20,7 @@ A new source needs only a new profile. No code changes elsewhere.
 ## Discovery
 
 - Use the source's own listings, and its own site search pages where `robots.txt` allows them. No search engines.
-- With the opt-in archive fallback (off by default), a source's listings and pages that its `robots.txt` allows but that could not be read directly for a reason other than an access control (for example HTTP 403, 404 or 410, a 5xx after back-off, a timeout, or a removed listing page) are read from the Internet Archive's public Wayback availability and CDX API instead. A URL that the source's `robots.txt` disallows is recorded as missing with outcome `robots` and is not looked up in the archive. Documents found this way are marked as archived.
+- With the opt-in archive fallback (off by default), a source's listings and pages that its `robots.txt` allows but that could not be read directly for a reason other than an access control (for example HTTP 404 or 410, a 5xx after back-off, a timeout, or a removed listing page) are read from the Internet Archive's public Wayback availability and CDX API instead. A URL that the source's `robots.txt` disallows is recorded as missing with outcome `robots` and is not looked up in the archive. Documents found this way are marked as archived.
 - Keep the date window strict: a story outside the window is skipped and counted.
 - Record, per source, which discovery methods were tried and what each returned.
 
