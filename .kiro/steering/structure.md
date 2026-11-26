@@ -41,7 +41,10 @@ tracehound/
 │   │   ├── rank.py         # the `rank` subcommand: PageRank in the graph, sensitivity variants, rank agreement
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
-│   │   └── prompts/        # prompt templates (.txt)
+│   │   ├── provider.py     # requests and responses, agent handoff, HTTP and fake providers, plan and approval
+│   │   ├── log.py          # call log: prompt, input, response, parsed result and usage per request
+│   │   ├── delimit.py      # quoted-data delimiting and prompt loading
+│   │   └── prompts/        # prompt templates (.txt): tone.system.txt, claims.system.txt
 │   ├── adapters/
 │   │   ├── base.py         # adapter interface and registry: entry-point loading, get_adapter, rejected adapters, `adapters` subcommand
 │   │   ├── news.py         # news adapter
