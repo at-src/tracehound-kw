@@ -362,6 +362,9 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
             _record_ran(store, run_node, names)
         finish(exit_code, names if exit_code == ExitCode.OK else None)
         result = {"stage": stage, "skipped": False} | dict(outcome.result)
+        if reasons:
+            # The same reasons recorded on the Run node are printed with the result (Requirement 6.6).
+            result["skipped_analyses"] = dict(reasons)
         return CommandResult(result=result, exit_code=exit_code, run=run, generation=generation,
                              warnings=list(outcome.warnings), errors=list(outcome.errors))
     finally:

@@ -174,6 +174,18 @@ def test_partly_applying_stage_runs_and_records_the_skipped_analysis(run_dir):
     assert set(json.loads(node["analyses_skipped"])) == {"statements"}
 
 
+def test_partly_applying_stage_prints_the_skip_reasons(run_dir):
+    """A running stage that skips some of its analyses prints each skipped analysis with the same
+    reason recorded on the Run node (Requirement 6.6)."""
+    _finish(run_dir, "collect", "cite", "claims")
+    adapter = StubAdapter("fake", frozenset({"resolution"}))
+    outcome = run_stage("resolve", run_dir, adapter, _ok_body([]), clock=_clock)
+    recorded = json.loads(_run_node(run_dir)["analyses_skipped"])
+    assert outcome.result["skipped"] is False
+    assert outcome.result["skipped_analyses"] == recorded == {
+        "statements": "statements applies to every domain; this run uses fake, whose adapter does not allow statements"}
+
+
 @pytest.mark.parametrize("code", [ExitCode.PARTIAL, ExitCode.AWAITING_MODEL, ExitCode.ERROR])
 def test_other_exit_codes_leave_analyses_ran_unchanged(run_dir, code):
     """A stage ending with any exit code other than OK leaves analyses_ran unchanged, and the outcome
