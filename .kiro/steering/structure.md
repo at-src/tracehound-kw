@@ -37,6 +37,7 @@ tracehound/
 │   │   ├── sentences.py    # rule-based sentence splitting
 │   │   ├── citations.py    # citation core: source-name matcher, link and credit resolution, one edge per target
 │   │   ├── cite_stage.py   # the `cite` subcommand: CITES edges, cited sources and primary documents
+│   │   ├── trace.py        # the `trace` subcommand: upstream, downstream, reach and shortest path of one document
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   └── prompts/        # prompt templates (.txt)
