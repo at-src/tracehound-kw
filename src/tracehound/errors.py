@@ -62,9 +62,17 @@ class NotApproved(TracehoundError):
 
 
 class StoreError(TracehoundError):
-    """The graph store failed. Re-exported by ``tracehound.graph.interface``."""
+    """The graph store failed. Re-exported by ``tracehound.graph.interface``.
+
+    ``status`` carries the status code the backend reported (for Relate, the
+    GQL status), or ``None`` when it reported none.
+    """
 
     default_code = "store.error"
+
+    def __init__(self, message: str, *, code: str | None = None, status: str | None = None) -> None:
+        super().__init__(message, code=code)
+        self.status = status
 
 
 class StoreLocked(TracehoundError):
