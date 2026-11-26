@@ -19,10 +19,17 @@ inclusion: always
 
 ## Polite fetching
 
-- Send an honest user agent that names tracehound and links to the project.
+- Send an honest user agent that names tracehound and links to the project. Never change or spoof it.
 - Follow `robots.txt`.
 - Rate-limit per host and back off on 429 and 503 responses.
 - Never bypass paywalls, logins, CAPTCHAs or bot checks. A page that cannot be read is recorded as missing with the reason, and the report shows it.
+
+## Opt-in archive fallback
+
+The archive fallback is off by default and is turned on only by the user, in the run configuration or with a CLI flag.
+
+- **Archive fallback** (`--archive-fallback`): for a source's listings and pages that its `robots.txt` allows for tracehound but that could not be read directly for a reason other than an access control (for example HTTP 403, 404 or 410, a 5xx after back-off, a timeout, or a removed listing page), captures are read from the Internet Archive's public Wayback availability and CDX API, through the shared fetcher with the same user agent, rate limits and caps, following the Internet Archive's own `robots.txt`. A URL that the source's `robots.txt` disallows is recorded as missing with outcome `robots` and is not looked up in the archive. Documents found this way are marked as archived and counted separately in the completeness record and the report's limits.
+- The fallback does not change the hard line: `robots.txt` is followed and robots-disallowed URLs are read by no route, no bypassing of paywalls, logins, CAPTCHAs or bot checks, no reading of such pages from an archive, no user-agent spoofing, and no third-party archive service that requires a CAPTCHA. Such pages are recorded as missing with the reason.
 
 ## People and published material
 
