@@ -1,0 +1,23 @@
+# Attribution phrases the news adapter matches around a source name.
+# {S} stands for a source name or alias found in the sentence. Matching ignores case and
+# spacing. first_credit is checked before credit and wins; within a kind the longest phrase wins.
+
+first_credit = [
+    "as first reported by {S}",
+    "first reported by {S}",
+    "{S} first reported",
+    "{S} was first to report",
+]
+
+credit = [
+    "according to {S}",
+    "{S} reported",
+    "{S} reports",
+    "reported by {S}",
+    "{S} said",
+    "told {S}",
+    "in an interview with {S}",
+    "{S}, citing",
+    "a report by {S}",
+    "{S} revealed",
+]

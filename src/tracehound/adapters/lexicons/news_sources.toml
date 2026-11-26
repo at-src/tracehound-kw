@@ -1,0 +1,73 @@
+# Major wire services and news agencies the news adapter knows by name and domain.
+# Profiles and [[cited_sources]] entries come first: an entry here is used only when no profile
+# or cited source has the same key or name.
+
+[[sources]]
+key = "reuters"
+name = "Reuters"
+aliases = []
+domains = ["reuters.com"]
+kind = "news service"
+
+[[sources]]
+key = "ap"
+name = "Associated Press"
+aliases = ["The Associated Press", "AP"]
+domains = ["apnews.com"]
+kind = "news service"
+
+[[sources]]
+key = "afp"
+name = "Agence France-Presse"
+aliases = ["AFP"]
+domains = ["afp.com"]
+kind = "news service"
+
+[[sources]]
+key = "bloomberg"
+name = "Bloomberg"
+aliases = ["Bloomberg News"]
+domains = ["bloomberg.com"]
+kind = "news service"
+
+[[sources]]
+key = "pa_media"
+name = "PA Media"
+aliases = ["Press Association", "the Press Association"]
+domains = ["pamediagroup.com"]
+kind = "news service"
+
+[[sources]]
+key = "dpa"
+name = "dpa"
+aliases = ["Deutsche Presse-Agentur"]
+domains = ["dpa.com"]
+kind = "news service"
+
+[[sources]]
+key = "kyodo"
+name = "Kyodo News"
+aliases = ["Kyodo"]
+domains = ["kyodonews.net"]
+kind = "news service"
+
+[[sources]]
+key = "xinhua"
+name = "Xinhua"
+aliases = ["Xinhua News Agency"]
+domains = ["xinhuanet.com", "news.cn"]
+kind = "news service"
+
+[[sources]]
+key = "ani"
+name = "Asian News International"
+aliases = ["ANI"]
+domains = ["aninews.in"]
+kind = "news service"
+
+[[sources]]
+key = "pti"
+name = "Press Trust of India"
+aliases = ["PTI"]
+domains = ["ptinews.com"]
+kind = "news service"

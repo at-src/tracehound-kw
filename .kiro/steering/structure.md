@@ -35,6 +35,8 @@ tracehound/
 │   │   └── wayback.py      # opt-in archive fallback (Wayback CDX and availability API)
 │   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
 │   │   ├── sentences.py    # rule-based sentence splitting
+│   │   ├── citations.py    # citation core: source-name matcher, link and credit resolution, one edge per target
+│   │   ├── cite_stage.py   # the `cite` subcommand: CITES edges, cited sources and primary documents
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   └── prompts/        # prompt templates (.txt)
@@ -43,7 +45,7 @@ tracehound/
 │   │   ├── news.py         # news adapter
 │   │   ├── news_seeds.py   # news seed URLs and the upstream walk
 │   │   ├── papers.py       # papers adapter (OpenAlex)
-│   │   └── lexicons/       # adapter word lists (.toml)
+│   │   └── lexicons/       # adapter word lists (.toml): news_attribution, news_sources
 │   ├── report/
 │   │   ├── export.py       # graph → report JSON
 │   │   ├── diff.py         # changes between generations of a run

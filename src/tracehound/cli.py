@@ -91,7 +91,7 @@ _COMMANDS: dict[str, Command] = {}
 # Modules that register built-in subcommands when imported. They are imported
 # on first use, so importing ``tracehound.cli`` alone registers nothing.
 BUILTIN_COMMAND_MODULES: tuple[str, ...] = ("tracehound.runs", "tracehound.profiles", "tracehound.adapters.base",
-                                            "tracehound.collect.run")
+                                            "tracehound.collect.run", "tracehound.analyse.cite_stage")
 
 
 def load_builtin_commands() -> None:

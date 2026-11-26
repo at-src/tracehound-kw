@@ -4,8 +4,9 @@ Discovery reads only the source's own news sitemaps, sitemap indexes, RSS and
 Atom feeds, topic pages, archive pages and, where robots.txt allows, its own
 site search pages; it never calls a search engine (Requirements 15.1-15.11).
 Pages are read through the shared fetcher and extracted with trafilatura
-(Requirements 16.1-16.8). Citations are found in Part 3; until then
-``find_citations`` and ``cited_documents`` return nothing.
+(Requirements 16.1-16.8). Citations are body links and attribution phrases
+around source names (Requirements 17.1-17.10); the phrases and the shipped
+names of major wire services and agencies are in ``lexicons/``.
 
 Profile fields checked here (Requirements 14.3, 14.5)::
 
@@ -40,15 +41,19 @@ except that site search always runs last.
 from __future__ import annotations
 
 import datetime
+import functools
 import re
 import string
 import tomllib
 from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from importlib import resources
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 from tracehound.adapters.base import CitationContext, CitedDocument, DocumentType, Nouns, Unreadable
+from tracehound.analyse.citations import Citation
 from tracehound.analyse.registry import ANALYSES
 from tracehound.analyse.sentences import split_sentences
 from tracehound.collect.dedup import MEDIA_TYPES, canonicalise_url
@@ -79,7 +84,7 @@ from tracehound.collect.wayback import (
     read_with_fallback,
     wayback_listing_entries,
 )
-from tracehound.config import Subject, count_mentions
+from tracehound.config import CitedSourceName, Subject, count_mentions
 
 if TYPE_CHECKING:
     from tracehound.collect.fetch import Fetcher, FetchResult
@@ -444,11 +449,42 @@ class NewsAdapter:
     def dedup_rules(self) -> Sequence[Any]:
         return [media_rule]
 
-    def find_citations(self, doc: ExtractedDocument, ctx: CitationContext) -> list[Any]:  # noqa: ARG002
-        return []
+    def find_citations(self, doc: ExtractedDocument, ctx: CitationContext) -> list[Citation]:
+        """Links and credits in one story (Requirements 17.1-17.10).
+
+        Every body link is a raw ``link`` citation whose evidence is the target
+        URL. Each source name or alias the context's matcher finds in a
+        sentence is a ``first_credit`` or ``credit`` when an attribution phrase
+        from ``lexicons/news_attribution.toml`` surrounds it; the evidence is
+        the phrase with the name as written, never anchor text.
+        """
+        out: list[Citation] = []
+        for link in doc.links:
+            href = link.href if isinstance(link, Link) else str(link)
+            index = link.sentence_index if isinstance(link, Link) else None
+            out.append(Citation(from_id=doc.id, to_document=None, to_source=None, kind="link", resolution="url",
+                                evidence=href, sentence_indexes=() if index is None else (index,), href=href,
+                                sentence_index=index))
+        matcher = ctx.matcher
+        if matcher is None:
+            return out
+        for i, sentence in enumerate(doc.sentences):
+            for key, start, end in matcher.find(sentence):
+                hit = attribution(sentence, start, end)
+                if hit is not None:
+                    kind, evidence = hit
+                    out.append(Citation(from_id=doc.id, to_document=None, to_source=key, kind=kind,
+                                        resolution="name", evidence=evidence, sentence_indexes=(i,),
+                                        sentence_index=i))
+        return out
 
     def cited_documents(self, citations: Sequence[Any], fetcher: Fetcher) -> list[CitedDocument]:  # noqa: ARG002
+        """None: primary documents cited by news are created by the citation core."""
         return []
+
+    def shipped_sources(self) -> tuple[CitedSourceName, ...]:
+        """The wire services and agencies in ``lexicons/news_sources.toml``, for the source-name matcher."""
+        return shipped_sources()
 
 
 _SHARED_KEYS = frozenset({"key", "name", "adapter", "kind", "region", "domains", "aliases", "access"})
@@ -462,6 +498,78 @@ def document_type(url: str, profile: SourceProfile) -> str:
             return name
     return "story"
 
+
+# ---------------------------------------------------------------------------
+# Citations: attribution phrases and shipped source names
+# ---------------------------------------------------------------------------
+
+NAME_SLOT = "{S}"
+
+
+def _lexicon(name: str) -> dict[str, Any]:
+    text = resources.files("tracehound.adapters").joinpath("lexicons", name).read_text(encoding="utf-8")
+    return tomllib.loads(text)
+
+
+def _words(text: str) -> str:
+    return r"\s+".join(re.escape(w) for w in text.split())
+
+
+@dataclass(frozen=True)
+class AttributionPattern:
+    """One attribution phrase around a source name, as regular expressions on either side of the name."""
+
+    kind: str
+    phrase: str
+    before: re.Pattern[str] | None   # searched in the text before the name
+    after: re.Pattern[str] | None    # matched at the text after the name
+
+    @classmethod
+    def build(cls, kind: str, phrase: str) -> AttributionPattern:
+        prefix, suffix = phrase.split(NAME_SLOT, 1)
+        before = after = None
+        if prefix.strip():
+            gap = r"\s*" if not prefix.rstrip()[-1].isalnum() else r"\s+"
+            before = re.compile(r"(?<!\w)" + _words(prefix) + gap + r"$", re.IGNORECASE)
+        if suffix.strip():
+            gap = r"\s*" if not suffix.lstrip()[0].isalnum() else r"\s+"
+            after = re.compile(gap + _words(suffix) + r"(?!\w)", re.IGNORECASE)
+        return cls(kind, phrase, before, after)
+
+    def evidence(self, name: str) -> str:
+        return " ".join(self.phrase.replace(NAME_SLOT, name).split())
+
+
+@functools.cache
+def attribution_patterns() -> tuple[AttributionPattern, ...]:
+    """``first_credit`` phrases, then ``credit`` phrases, each kind longest first."""
+    data = _lexicon("news_attribution.toml")
+    out: list[AttributionPattern] = []
+    for kind in ("first_credit", "credit"):
+        phrases = sorted((p for p in data.get(kind, []) if NAME_SLOT in p), key=lambda p: (-len(p), p))
+        out.extend(AttributionPattern.build(kind, p) for p in phrases)
+    return tuple(out)
+
+
+def attribution(sentence: str, start: int, end: int) -> tuple[str, str] | None:
+    """``(kind, evidence)`` for the first attribution phrase around ``sentence[start:end]``, or ``None``."""
+    before, name, after = sentence[:start], sentence[start:end], sentence[end:]
+    for pattern in attribution_patterns():
+        if pattern.before is not None and not pattern.before.search(before):
+            continue
+        if pattern.after is not None and not pattern.after.match(after):
+            continue
+        return pattern.kind, pattern.evidence(name)
+    return None
+
+
+@functools.cache
+def shipped_sources() -> tuple[CitedSourceName, ...]:
+    """The source names the news adapter ships, from ``lexicons/news_sources.toml``."""
+    entries = _lexicon("news_sources.toml").get("sources", [])
+    return tuple(CitedSourceName(key=e["key"], name=e["name"], aliases=tuple(e.get("aliases", [])),
+                                 domains=tuple(e.get("domains", [])), kind=e.get("kind", "news service"),
+                                 region=e.get("region")) for e in entries)
 
 # ---------------------------------------------------------------------------
 # Discovery
@@ -622,6 +730,7 @@ class _Discovery:
 
 
 __all__ = [
-    "DOCUMENT_TYPES", "DOMAIN", "NEWS_KINDS", "NewsAdapter", "document_type", "media_rule", "mentions_subject",
-    "normalise_headline", "on_domains", "rebuild_headline",
+    "DOCUMENT_TYPES", "DOMAIN", "NEWS_KINDS", "AttributionPattern", "NewsAdapter", "attribution",
+    "attribution_patterns", "document_type", "media_rule", "mentions_subject", "normalise_headline", "on_domains",
+    "rebuild_headline", "shipped_sources",
 ]

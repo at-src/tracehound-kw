@@ -280,7 +280,9 @@ class FakeAdapter:
     def cited_documents(self, citations: Sequence[FakeCitation], fetcher: Any) -> list[CitedDocument]:  # noqa: ARG002
         """Metadata for cited URLs outside the corpus; records of type ``primary`` keep that type."""
         records = self._by_url()
-        urls = sorted({c.target_url for c in citations if c.target is None})
+        # Raw citations carry target_url and target; resolved citations from the citation core have no
+        # target_url and are left out.
+        urls = sorted({c.target_url for c in citations if getattr(c, "target_url", None) and c.target is None})
         out: list[CitedDocument] = []
         for url in urls:
             record = records.get(url)
