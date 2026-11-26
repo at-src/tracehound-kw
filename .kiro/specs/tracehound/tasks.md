@@ -98,7 +98,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
 
   - [x] 1.17 Implement the analysis registry and stage gating
     - `analyse/registry.py`: `AnalysisSpec`, `ANALYSES`, `applies`
-    - A shared stage runner used by every stage subcommand: checks `applies`, records `skipped` with the reason in `manifest.json` and on the latest `Run` node, prints `"skipped": true` and exits OK; adds finished analyses to `analyses_ran`; leaves `analyses_ran` unchanged on any other exit code; refuses a stage whose prerequisite stage has not finished with USAGE
+    - A shared stage runner used by every stage subcommand: checks `applies`, records `skipped` with the reason in `manifest.json` and on the latest `Run` node, prints `"skipped": true` and exits OK; adds finished analyses to `analyses_ran` (for the read-only stages `export` and `report`, skip records and finished analyses go to `manifest.json` only and the graph is not written); leaves `analyses_ran` unchanged on any other exit code; refuses a stage whose prerequisite stage has not finished with USAGE
     - _Requirements: 1.7, 1.15, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7_
 
   - [x] 1.18 Implement the fake adapter for tests
@@ -523,109 +523,109 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 10, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-10.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 6. Part 6: Report
-  - [ ] 6.1 Implement export and the `export` subcommand
+- [x] 6. Part 6: Report
+  - [x] 6.1 Implement export and the `export` subcommand
     - `report/export.py` (Algorithm A9): `SectionSpec`, `REPORT_SECTIONS` in the design's section order; a section included only when every analysis it requires ran and its conditions hold (event date, statements, at least two regions); each section's query, parameters, base and rows; run block (quoted topic, nouns, window, event date, versions, `graph_sha256`, `analyses_ran`, `archive_fallback`, seeds, statements); limits block (completeness, partial text, estimated dates, failed batches, rater agreement, language-rule precision and recall, credit resolution, PageRank sensitivity, link-list recall, archived documents, skipped analyses, model usage, index budget notes); `graph.json` from `graph_nodes` and `graph_relationships`; graph opened read-only; byte-identical output for the same graph; no `Text` or `Sentence` nodes and no full text; per document the full headline, the summary trimmed to `report.summary_words` with `trim_words`, the reader path and the original URL; with `--excerpts <n>`, `report.excerpts.json` and `graph.excerpts.json` beside the normal files, which stay byte-identical; an invalid `--excerpts` value exits USAGE
     - Query files `completeness`, `access_breakdown`, `seed_documents`, `citation_edges`, `documents_list`, `search_documents`
     - `tracehound export <run>` with `--out` and `--excerpts <n>`
     - _Requirements: 6.8, 11.7, 13.6, 13.7, 49.15, 49.16, 26.1, 26.7, 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 27.7, 27.8, 27.9, 27.10, 27.11, 42.5, 48.10_
 
-  - [ ] 6.2 Write property test for the export round trip
+  - [x] 6.2 Write property test for the export round trip
     - **Property 24: Export round trip**
     - Tag: `# tracehound-v1 Property 24: Export round trip`; uses the store, `deadline=None`
     - **Validates: Requirements 27.4, 27.8**
 
-  - [ ] 6.3 Write tests for domain declarations
+  - [x] 6.3 Write tests for domain declarations
     - Covers design Property 33 (Domain declarations decide stages and sections) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the fake adapter here; task 8.5 adds the papers clauses; uses the store, `deadline=None`
     - **Validates: Requirements 6.2, 6.4, 27.3, 34.14**
 
-  - [ ] 6.4 Extend the tests for summary length, regions and later statements to the export
+  - [x] 6.4 Extend the tests for summary length, regions and later statements to the export
     - Property 36 test: summaries in `report.json` and the trimmed export follow the summary-length rule; Property 57 test: no `Text` or `Sentence` nodes and no full text in `report.json` and `graph.json`
     - Property 49 test: the "By region" section is present with counted documents from at least two regions, and regions below `report.min_n` are marked
     - Property 50 test: the section text quotes the label, uses no banned word and marks claims whose base is below `report.min_n`
     - _Requirements: 13.6, 13.7, 27.5, 27.9, 42.3, 41.4_
 
-  - [ ] 6.5 Implement the headline findings
+  - [x] 6.5 Implement the headline findings
     - `report/findings.py` (Algorithm A17), `report/findings.toml` with the shipped rules of Component 6.5 (design Q20), and the finding templates in `report/site/text.json`; `load_rules` with the run-local rules file checked for readability, valid TOML, template keys and banned words; rules in priority order with ties by key; minimum bases; at most `max_findings`; figures copied from saved-query rows with query, parameters, count and base; percentages with count and base in the same sentence; partial-data clause below 80% read in full; no model use
     - _Requirements: 39.1, 39.3, 39.4, 39.6, 39.7, 39.8_
 
-  - [ ] 6.6 Write tests for headline findings
+  - [x] 6.6 Write tests for headline findings
     - Covers design Property 51 (Headline findings are neutral, based and reproducible) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 39.1, 39.2, 39.3, 39.4, 39.5**
 
-  - [ ] 6.7 Implement the citation graph layout
+  - [x] 6.7 Implement the citation graph layout
     - `report/layout.py` (Algorithm A22): seeded force layout from the run name, 300 iterations, coordinates clamped to the drawing area and rounded to one decimal, independent of input order; `edge_width`
     - Query files `citation_graph` and `unnamed_ties`; `graph_view` in `report.json` with nodes, edges, legend, seed, width and height
     - _Requirements: 40.1, 40.2, 40.5_
 
-  - [ ] 6.8 Write tests for the citation graph view
+  - [x] 6.8 Write tests for the citation graph view
     - Covers design Property 52 (Citation graph view is deterministic and faithful) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 40.1, 40.2, 40.5**
 
-  - [ ] 6.9 Implement the static site and the `report` subcommand
+  - [x] 6.9 Implement the static site and the `report` subcommand
     - `report/build.py` and `report/site/` (`index.html`, `style.css`, `app.js`, `text.json`): copy the template to `runs/<name>/report/`; `data.js` with `window.TRACEHOUND_DATA` and `<`, `>`, `&`, U+2028 and U+2029 escaped; fetched text inserted with `textContent`; only `http` and `https` links with `rel="noopener noreferrer"`; every generated sentence from a `text.json` template filled with figures, bases and adapter nouns; absent or zero bases shown as such; opens from disk with no build step and no network access
-    - Sections in the design's order, shown only when present in `report.json`, numbered as shown: 1 "What this report covers" followed by the headline findings; 2 "Citation graph"; 3 "Who reported each claim first"; 4 "Where each claim came from"; 5 "How far each {document} spread"; 6 "Which sources the {documents} cite most" with the sensitivity variants and rank agreement; 7 "How the subject was covered" (tone by source, framing by claim and source, loaded words, unnamed sources); 8 "Later statements"; 9 "Before and after {event date}"; 10 "By region"; 11 "{Documents} per day"; 12 "{Source} by {source}"; 13 "Every {document}"; 14 "Limits of this report" (completeness per source, analyses that did not apply and why, link-list recall, language-rule precision and recall, PageRank sensitivity, documents read from archived copies, rater independence under the agent provider)
+    - Sections in the design's order, shown only when present in `report.json`, numbered as shown: 1 "What this report covers" followed by the headline findings; 2 "Citation graph"; 3 "Who reported each claim first"; 4 "Where each claim came from"; 5 "How many other {documents} reach each {document} along citations"; 6 "Which {sources} the citation graph ranks highest" with the sensitivity variants and rank agreement; 7 "How the subject was covered" (tone by source, framing by claim and source, loaded words, unnamed sources); 8 "Later statements"; 9 "Before and after {event date}"; 10 "By region"; 11 "{Documents} per day"; 12 "{Source} by {source}"; 13 "Every {document}"; 14 "Limits of this report" (completeness per source, analyses that did not apply and why, link-list recall, language-rule precision and recall, PageRank sensitivity, documents read from archived copies, rater independence under the agent provider)
     - Per document in the trace views and the graph panel: full headline, summary of `report.summary_words` words, "Read saved copy" link and "Original" link
     - Reader pages `report/articles/<doc id>.html` generated in Python from each `Text` node, only for documents read in full or in part: headline, source, date, "Original" link, text as paragraphs; every value HTML-escaped; no script, no event handler, no remote resource; opens from disk with no network
     - `tracehound report <run>` with `--out`
     - _Requirements: 49.12, 49.13, 49.14, 11.5, 22.7, 22.9, 23.7, 24.6, 25.6, 26.9, 28.1, 28.2, 28.3, 28.4, 28.6, 28.7, 28.8, 28.9, 28.10, 28.11, 39.2, 39.5, 41.4, 42.3, 43.7, 45.5_
 
-  - [ ] 6.10 Write tests for safe embedding
+  - [x] 6.10 Write tests for safe embedding
     - Covers design Property 25 (Safe embedding of report data) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 28.2**
 
-  - [ ] 6.11 Write tests for neutral generated text
+  - [x] 6.11 Write tests for neutral generated text
     - Covers design Property 26 (Neutral generated text) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 28.6**
 
-  - [ ] 6.12 Implement the interactive citation graph
+  - [x] 6.12 Implement the interactive citation graph
     - `report/site/graph.js`: SVG source view with the legend (one shape per node kind, one colour per region among in-corpus sources); hover, selection and keyboard focus highlight tied edges and list tied nodes with document counts; the arrows control; document view with upstream and downstream columns up to 6 hops ordered by date then id, with direct and total reach; values set with `textContent`; no third-party JavaScript
     - _Requirements: 28.5, 40.3, 40.4, 40.6, 40.7, 40.8, 40.9_
 
-  - [ ] 6.13 Implement the document list
+  - [x] 6.13 Implement the document list
     - `report/site/documents.js`: one row per document with the fields of Component 6.3; client-side filters (source, region, type, status, access, date range, event side, tone range, text); filter state in the URL fragment with unknown names or values ignored; "Showing N of M" count; pages of 200 rows; rows rendered with `textContent`; archived documents marked; per row the summary of `report.summary_words` words, the "Read saved copy" link when the document has a reader page, and the "Original" link
     - _Requirements: 49.12, 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 29.8, 42.6_
 
-  - [ ] 6.14 Write unit tests for export, findings, layout and the site
+  - [x] 6.14 Write unit tests for export, findings, layout and the site
     - Section list follows `analyses_ran` and the section conditions; bases; templates filled from figures and nouns; findings selection, thresholds, ties and empty sections; invalid run-local rules file exits USAGE; layout and source-level graph rows; no full text in exports; reader pages written only for documents read in full or in part, with escaped text and no script or remote resource; section order in the built site; document list filter data on a synthetic `report.json`
     - _Requirements: 49.13, 49.14, 6.8, 27.2, 27.3, 27.6, 28.4, 28.8, 28.11, 29.2, 39.6, 39.7, 40.1_
 
-  - [ ] 6.15 Implement the Relate WASM licence check and bundling
-    - A licence-check module in `src/tracehound/report/` with a release build entry point: reads the licence declared by the installed Relate WASM package and its third-party notices, using only that package's own files; passes only for a licence on the redistribution list (which includes the Apache License 2.0) with readable notices and every package file present; on success copies `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/`, the licence text and the notices byte-identical into `report/site/vendor/relate/`; on failure copies nothing and reports the failed condition
+  - [x] 6.15 Implement the Relate WASM licence check and bundling
+    - A licence-check module in `src/tracehound/report/` with a release build entry point: reads the licence declared by the installed Relate WASM package and its licence and third-party notices files, and, where the package ships no licence or notices file, the `LICENSE` file from the Relate repository at the matching release tag and the notices file published with that release; passes only for a licence on the redistribution list (which includes the Apache License 2.0) with a readable licence text and notices and every package file present; on success copies `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/`, the licence text and the notices byte-identical into `report/site/vendor/relate/` and writes `vendor/relate/SOURCE.md` with each file's source and SHA-256; on failure copies nothing and reports the failed condition
     - _Requirements: 31.1, 31.2, 31.3, 31.7_
 
-  - [ ] 6.16 Write the packaging test for the licence check
+  - [x] 6.16 Write the packaging test for the licence check
     - Test package declaring the Apache License 2.0 with notices: check passes and files are copied byte-identical; test package with no licence: check refuses and copies nothing
     - _Requirements: 31.5_
 
-  - [ ] 6.17 Implement the browser explorer
+  - [x] 6.17 Implement the browser explorer
     - `report/site/explorer.html`, `explorer.js`, `worker.js`: Relate's WASM engine in one dedicated module worker; an in-memory store loaded from `graph.json` with `UNWIND` statements and the same indexes for the exported labels; the saved read queries over the exported labels copied as text into the report folder with parameter fields; a free Cypher box on the in-memory copy; results with `textContent`; error strings shown; a new worker after a trap; stop button and notice while a statement runs; pages other than the explorer unchanged and sending no request under `vendor/relate/` when the files are absent
     - _Requirements: 30.1, 30.2, 30.3, 30.4, 30.5, 30.9, 31.4_
 
-  - [ ] 6.18 Write tests for explorer data
+  - [x] 6.18 Write tests for explorer data
     - Covers design Property 27 (Explorer data matches the graph) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - loads `graph.json` into an in-memory Relate store from Python; queries over the exported labels only; uses the store, `deadline=None`
     - **Validates: Requirements 30.2, 30.8**
 
-  - [ ] 6.19 Implement local serving
+  - [x] 6.19 Implement local serving
     - `tracehound serve <run>`: standard-library `http.server` on `127.0.0.1`, `application/wasm` content type, no directory listing, paths confined to the report folder, works offline; missing report folder exits USAGE; missing Relate WASM files reported on stderr and in `warnings`, naming the folder, with every other page served unchanged
     - _Requirements: 30.6, 30.7, 30.10, 31.6_
 
-  - [ ] 6.20 Write unit tests for serving
+  - [x] 6.20 Write unit tests for serving
     - Paths outside the report folder refused; content types; no directory listing; missing report folder; missing WASM files warning
     - _Requirements: 30.6, 30.10, 31.6_
 
-  - [ ] 6.21 Implement the `run` subcommand
+  - [x] 6.21 Implement the `run` subcommand
     - All stages from `collect` to `report` in order through the shared stage runner, with stage options passed through; stops at the first stage that exits AWAITING_MODEL and returns that code
     - _Requirements: 1.7, 1.8_
 
-  - [ ] 6.22 Write the pipeline integration test from `init` to `report`
+  - [x] 6.22 Write the pipeline integration test from `init` to `report`
     - Fake adapter run and news run against the local test server; `FakeProvider`, and a second run with the agent provider and a scripted fake agent; exit codes per stage; deterministic `report.json` across two runs; idempotent reruns of every stage; marked `integration`
     - _Requirements: 1.5, 1.8, 20.2, 27.4, 28.1_
 
-  - [ ] 6.23 Checkpoint: Part 6
+  - [x] 6.23 Checkpoint: Part 6
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 6, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-6.md`
     - Ensure all tests pass, ask the user if questions arise.

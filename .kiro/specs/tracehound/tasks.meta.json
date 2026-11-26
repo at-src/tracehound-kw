@@ -1083,6 +1083,204 @@
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795725983240
       }
+    ],
+    "6.1 Implement export and the `export` subcommand": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795726114141
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727916942
+      }
+    ],
+    "6.2 Write property test for the export round trip": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727917187
+      }
+    ],
+    "6.3 Write tests for domain declarations": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727917767
+      }
+    ],
+    "6.4 Extend the tests for summary length, regions and later statements to the export": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727918120
+      }
+    ],
+    "6.5 Implement the headline findings": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727918482
+      }
+    ],
+    "6.6 Write tests for headline findings": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727919463
+      }
+    ],
+    "6.7 Implement the citation graph layout": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727920706
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730768333
+      }
+    ],
+    "6.9 Implement the static site and the `report` subcommand": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727921481
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730769964
+      }
+    ],
+    "6.15 Implement the Relate WASM licence check and bundling": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795727921799
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730774949
+      }
+    ],
+    "6.21 Implement the `run` subcommand": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795729259404
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730779928
+      }
+    ],
+    "6.8 Write tests for the citation graph view": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730768986
+      }
+    ],
+    "6.10 Write tests for safe embedding": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730771001
+      }
+    ],
+    "6.11 Write tests for neutral generated text": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730771458
+      }
+    ],
+    "6.12 Implement the interactive citation graph": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730772433
+      }
+    ],
+    "6.13 Implement the document list": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730772944
+      }
+    ],
+    "6.14 Write unit tests for export, findings, layout and the site": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730774428
+      }
+    ],
+    "6.16 Write the packaging test for the licence check": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730775994
+      }
+    ],
+    "6.17 Implement the browser explorer": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730776942
+      }
+    ],
+    "6.18 Write tests for explorer data": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730777459
+      }
+    ],
+    "6.19 Implement local serving": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730778464
+      }
+    ],
+    "6.20 Write unit tests for serving": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730779256
+      }
+    ],
+    "6.22 Write the pipeline integration test from `init` to `report`": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730780957
+      }
+    ],
+    "6.23 Checkpoint: Part 6": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795730781448
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795732178033
+      }
+    ],
+    "6. Part 6: Report": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795732178109
+      }
     ]
   }
 }
