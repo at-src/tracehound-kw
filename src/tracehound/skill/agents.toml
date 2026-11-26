@@ -1,0 +1,15 @@
+# Agents that tracehound skill --install can detect. Each entry names the marker paths that show the agent is used
+# in a project (or in the home folder with --user) and where the skill files go, relative to the same folder.
+# Add an agent by adding an entry; no code change is needed.
+
+[[agent]]
+name = "claude-code"
+detect = [".claude"]
+install_dir = ".claude/skills/tracehound"
+layout = "skill_folder"
+
+[[agent]]
+name = "agent-skills"
+detect = [".agents", "AGENTS.md"]
+install_dir = ".agents/skills/tracehound"
+layout = "skill_folder"
