@@ -32,7 +32,7 @@ from tracehound.errors import ExitCode
 from tracehound.model.provider import INPUT_NAME, META_NAME, ModelRequest, neutral_answer
 from tracehound.report import export
 from tracehound.report.serve import make_server, server_url
-from tracehound.runs import MODEL_DIR, PIPELINE, RESPONSE_NAME, graph_path
+from tracehound.runs import MODEL_DIR, PIPELINE, RESPONSE_NAME, graph_path, read_manifest, write_manifest
 
 pytestmark = pytest.mark.integration
 
@@ -123,6 +123,18 @@ def test_run_with_fake_provider_builds_the_report(tmp_path, monkeypatch, capsys,
     assert all(s.get("already_finished") for s in envelope["result"]["stages"])
     assert (run_dir / "report" / "report.json").read_bytes() == first
     assert graph_path(run_dir).read_bytes() == graph_before
+
+    # A tone recorded as partial is run again, with every stage after it; the report's figures are unchanged.
+    manifest = read_manifest(run_dir)
+    manifest["generations"]["1"]["stages"]["tone"]["status"] = "partial"
+    write_manifest(run_dir, manifest)
+    code, envelope = _cli(capsys, runs, "run", "demo", "--offline")
+    assert code == ExitCode.OK, envelope["errors"]
+    _assert_completed(envelope)
+    later = PIPELINE[PIPELINE.index("tone"):]
+    assert {s["stage"]: bool(s.get("already_finished")) for s in envelope["result"]["stages"]} == \
+        {stage: stage not in later for stage in PIPELINE}
+    assert _figures(export.read_report(run_dir / "report" / "report.json")) == _figures(report)
 
 
 def test_run_news_adapter_over_local_http(tmp_path, monkeypatch, capsys, proxy):  # noqa: F811

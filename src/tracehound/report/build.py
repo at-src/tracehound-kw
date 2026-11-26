@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import re
 import shutil
 from collections.abc import Iterable, Mapping, Sequence
@@ -60,7 +61,6 @@ SECTION_ORDER: tuple[str, ...] = (
     "covers", "citation_graph", "first_reporter", "origin", "reach", "ranking", "coverage", "later_statements",
     "event_split", "regions", "timeline", "sources", "documents", "limits",
 )
-SECTION_NUMBERS: dict[str, int] = {key: n for n, key in enumerate(SECTION_ORDER, start=1)}  # with every section
 
 _JS_ESCAPES = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 _JS_UNSAFE = re.compile("[<>&\u2028\u2029]")
@@ -71,6 +71,17 @@ Row = dict[str, Any]
 # ---------------------------------------------------------------------------
 # data.js
 # ---------------------------------------------------------------------------
+
+
+def finite(value: Any) -> Any:
+    """``value`` with every NaN or infinite number replaced by ``None``, which the report shows as not measured."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {k: finite(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [finite(v) for v in value]
+    return value
 
 
 def js_json(data: Any) -> str:
@@ -462,7 +473,7 @@ def _coverage(section: Mapping[str, Any], w: Words) -> list[Row]:
         out.append(block(w.heading("framing_totals"), sentences))
     if part_rows(section, "claim_framing"):
         out.append(block(w.heading("framing_sources"), [], table=table(
-            [column(w, "claim_label", "quoted", label="claim"), column(w, "source"),
+            [column(w, "claim_label", "quoted", label="claim"), column(w, "source_name", label="source"),
              column(w, "asserted", "share", "base"), column(w, "hedged", "share", "base"),
              column(w, "denied", "share", "base"), column(w, "label", "share", "base")], part="claim_framing")))
     loaded = part_rows(section, "loaded_words")
@@ -493,7 +504,8 @@ def _later_statements(section: Mapping[str, Any], w: Words) -> list[Row]:
         out.append(block(w.heading("statements_claims"), list(section["notes"])))
     if part_rows(section, "later_statements_by_source"):
         out.append(block(w.heading("statements_sources"), [], table=table(
-            [column(w, "source_name", label="source"), column(w, "claim"), column(w, "statement"),
+            [column(w, "source_name", label="source"), column(w, "claim_label", "quoted", label="claim"),
+             column(w, "statement_label", "quoted", label="statement"),
              column(w, "mentioning", "share", "base"), column(w, "by_link", "int"), column(w, "by_phrase", "int")],
             part="later_statements_by_source")))
     return out
@@ -508,7 +520,7 @@ def _event_split(section: Mapping[str, Any], w: Words) -> list[Row]:
     sentence = w.say("event_sides", before=_cap(w.share(sides["before"], total)), after=w.share(sides["after"], total),
                      undated=w.share(sides["undated"], total))
     shown = [{**r, "side": w.site["sides"].get(str(r.get("side")), r.get("side"))} for r in rows]
-    cols = [column(w, "source"), column(w, "side"), column(w, "documents", "int"), column(w, "rated", "int"),
+    cols = [column(w, "source_name", label="source"), column(w, "side"), column(w, "documents", "int"), column(w, "rated", "int"),
             column(w, "median_tone", "score"), column(w, "asserted", "share", "carrying_edges"),
             column(w, "hedged", "share", "carrying_edges"), column(w, "citations_made", "int"),
             column(w, "first_carriers", "int")]
@@ -728,7 +740,7 @@ def _limits(report: Mapping[str, Any], w: Words) -> list[Row]:
                        found=w.share(link.get("found"), link.get("in_scope"), "links", qualifier="in-scope")),
                  w.say("link_list_other", out_of_scope=_cap(w.count(link.get("out_of_scope"), "links")),
                        invalid=w.count(link.get("invalid"), "links"))]
-        cols = [column(w, "key", label="source"), column(w, "in_scope", "int"),
+        cols = [column(w, "name", label="source"), column(w, "in_scope", "int"),
                 column(w, "found", "share", "in_scope"), column(w, "seen_not_kept", "int"),
                 column(w, "not_found", "int")]
         out.append(block(w.heading("link_list"), lines, table=table(cols, rows=link.get("rows") or [])
@@ -923,7 +935,7 @@ def build_site(report: Mapping[str, Any], texts: Mapping[str, str], out_dir: Pat
     pages left from an earlier build that no longer apply are removed.
     """
     text = text if text is not None else fnd.load_text()
-    report = json.loads(json.dumps(report))
+    report = finite(json.loads(json.dumps(report)))
     view = build_view(report, text, min_n=min_n)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -974,11 +986,15 @@ def _report_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     Runs after ``export`` through ``run_stage`` with ``writes_graph=False``, so
     the graph is opened read-only and left unchanged. Reads ``report.json`` and
     ``graph.json`` from the run's ``report/`` folder, the documents' text
-    from the graph, and writes the site to ``report/`` or ``DIR``.
+    from the graph, and writes the site to ``report/`` or ``DIR``. A
+    ``report.json`` whose ``graph_sha256`` differs from the SHA-256 of the
+    ``.rl`` file is refused with USAGE: run ``export`` first.
     """
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
     from tracehound.config import load_run_config  # noqa: PLC0415
-    from tracehound.runs import CONFIG_NAME, StageOutcome, check_run_name, read_manifest, run_stage  # noqa: PLC0415
+    from tracehound.runs import (  # noqa: PLC0415
+        CONFIG_NAME, StageOutcome, check_run_name, graph_path, read_manifest, run_stage,
+    )
 
     run_dir = Path(ctx.runs_dir) / check_run_name(args.run)
     read_manifest(run_dir)
@@ -993,6 +1009,11 @@ def _report_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             raise UsageError(f"run {run_dir.name!r} has no {export.DEFAULT_OUT}/{export.REPORT_FILE}; run export "
                              "first", code="usage.stage_order", field="export")
         report = export.read_report(report_file)
+        current = export.file_sha256(graph_path(run_dir))
+        if (report.get("run") or {}).get("graph_sha256") != current:
+            raise UsageError(f"{export.DEFAULT_OUT}/{export.REPORT_FILE} of run {run_dir.name!r} was exported from "
+                             "another state of the graph; run export first", code="usage.stage_order",
+                             field="export")
         built = build_site(report, reader_texts(sctx.store), out_dir, min_n=int(config.report.min_n))
         copied = []
         if out_dir.resolve() != source_dir.resolve():
@@ -1021,5 +1042,5 @@ register(Command(name="report", help="build the static report site from report.j
                  configure=_configure_report, handler=_report_handler))
 
 
-__all__ = ["DATA_FILE", "SECTION_NUMBERS", "SECTION_ORDER", "BuiltSite", "build_site", "build_view", "data_js", "document_filters",
+__all__ = ["DATA_FILE", "SECTION_ORDER", "BuiltSite", "build_site", "build_view", "data_js", "document_filters",
            "js_json", "paragraphs", "reader_page", "reader_texts", "safe_url", "view_sentences"]

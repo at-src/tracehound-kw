@@ -611,6 +611,23 @@ def test_run_runs_every_stage_in_order(workspace, capsys, fake_adapter, tmp_path
     assert {s["stage"]: s["status"] for s in again} == statuses
     assert graph_path(workspace / "demo").read_bytes() == graph_before
 
+    # cite run again by hand: every stage after it is older than cite, so `run` runs them all again.
+    got, envelope = _cli(capsys, workspace, "cite", "demo")
+    assert got == ExitCode.OK, envelope
+    got, envelope = _cli(capsys, workspace, "run", "demo", "--offline")
+    assert got == ExitCode.OK, envelope
+    resumed = {s["stage"]: bool(s.get("already_finished")) for s in envelope["result"]["stages"]}
+    assert resumed == {stage: stage in ("collect", "cite") for stage in PIPELINE}
+
+    # A stage recorded as partial is run again, and so is every stage after it.
+    manifest = read_manifest(workspace / "demo")
+    manifest["generations"]["1"]["stages"]["claims"]["status"] = "partial"
+    write_manifest(workspace / "demo", manifest)
+    got, envelope = _cli(capsys, workspace, "run", "demo", "--offline")
+    assert got == ExitCode.OK, envelope
+    resumed = {s["stage"]: bool(s.get("already_finished")) for s in envelope["result"]["stages"]}
+    assert resumed == {stage: stage in ("collect", "cite") for stage in PIPELINE}
+
 
 @pytest.mark.parametrize("code", [ExitCode.AWAITING_MODEL, ExitCode.NOT_APPROVED, ExitCode.USAGE])
 def test_run_stops_at_the_first_stage_that_does_not_finish(workspace, capsys, fake_adapter, tmp_path,

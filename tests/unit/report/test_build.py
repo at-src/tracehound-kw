@@ -50,7 +50,8 @@ def test_sections_follow_report_order_and_presence(report):
     keys = [s["key"] for s in view["sections"]]
     assert keys == [k for k in build.SECTION_ORDER if k in report["sections"]]
     assert [s["number"] for s in view["sections"]] == list(range(1, 15))
-    assert view["sections"][4]["title"] == "How far each story spread"
+    assert view["sections"][4]["title"] == "How many other stories reach each story along citations"
+    assert view["sections"][5]["title"] == "Which outlets the citation graph ranks highest"
     assert view["sections"][10]["title"] == "Stories per day"
     assert view["sections"][11]["title"] == "Outlet by outlet"
 
@@ -173,6 +174,19 @@ def test_document_filters():
     assert f["tone"] is False and f["event_date"] is None
 
 
+def test_non_finite_numbers_become_null(report, tmp_path):
+    """NaN and infinite numbers in report data are written as null and shown as not measured, instead of failing
+    the build (Requirement 28.9)."""
+    report["sections"]["documents"]["rows"][0]["tone"] = float("nan")
+    report["limits"]["completeness"]["totals"]["found"] = float("inf")
+    build.build_site(report, {}, tmp_path / "site")
+    script = (tmp_path / "site" / "data.js").read_text(encoding="utf-8")
+    data = json.loads(script.split("\n")[0][len("window.TRACEHOUND_DATA = "):-1])
+    assert data["sections"]["documents"]["rows"][0]["tone"] is None
+    assert data["limits"]["completeness"]["totals"]["found"] is None
+    assert "NaN" not in script and "Infinity" not in script
+
+
 def test_report_command(tmp_path, monkeypatch, capsys, fake_adapter):
     """`tracehound report` needs export, then writes the site with reader pages to <run>/report, or to --out with
     report.json and graph.json beside it (Requirements 28.1, 28.9)."""
@@ -220,3 +234,12 @@ def test_report_command(tmp_path, monkeypatch, capsys, fake_adapter):
     code, envelope = cli("report", "demo", "--out", str(other))
     assert code == ExitCode.OK and (other / "index.html").is_file() and (other / "graph.json").is_file()
     assert isinstance(Path(envelope["result"]["index"]), Path)
+    # A report.json exported from another state of the graph is refused: export has to run first.
+    report_json = folder / "report.json"
+    data = json.loads(report_json.read_text(encoding="utf-8"))
+    data["run"]["graph_sha256"] = "0" * 64
+    report_json.write_text(json.dumps(data), encoding="utf-8")
+    manifest_before = (runs / "demo" / "manifest.json").read_bytes()
+    code, envelope = cli("report", "demo")
+    assert code == ExitCode.USAGE and "run export" in envelope["errors"][0]["message"]
+    assert (runs / "demo" / "manifest.json").read_bytes() == manifest_before
