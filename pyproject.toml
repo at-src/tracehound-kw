@@ -33,6 +33,7 @@ tracehound = "tracehound.cli:main"
 news = "tracehound.adapters.news:NewsAdapter"
 papers = "tracehound.adapters.papers:PapersAdapter"
 courts = "tracehound.adapters.courts:CourtsAdapter"
+wiki = "tracehound.adapters.wiki:WikiAdapter"
 
 [project.urls]
 Homepage = "https://github.com/at-src/tracehound"

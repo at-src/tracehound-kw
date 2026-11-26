@@ -1,0 +1,12 @@
+key = "wikipedia_en"
+name = "English Wikipedia"
+adapter = "wiki"
+kind = "encyclopedia"
+region = "global"
+domains = ["en.wikipedia.org"]
+aliases = ["Wikipedia"]
+
+[access]
+status = "open"
+note = "Articles are read from their /wiki/ pages. The date is the last-edited date shown on the page."
+min_interval_seconds = 2.0
