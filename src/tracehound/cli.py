@@ -92,7 +92,8 @@ _COMMANDS: dict[str, Command] = {}
 # on first use, so importing ``tracehound.cli`` alone registers nothing.
 BUILTIN_COMMAND_MODULES: tuple[str, ...] = ("tracehound.runs", "tracehound.profiles", "tracehound.adapters.base",
                                             "tracehound.collect.run", "tracehound.analyse.cite_stage",
-                                            "tracehound.analyse.trace", "tracehound.analyse.rank")
+                                            "tracehound.analyse.trace", "tracehound.analyse.rank",
+                                            "tracehound.analyse.tone")
 
 
 def load_builtin_commands() -> None:

@@ -201,8 +201,12 @@ def test_status_json_fields(workspace, capsys):
     model = workspace / "demo" / "model"
     (model / "claims" / "c-0001").mkdir(parents=True)
     (model / "claims" / "c-0001" / "prompt.txt").write_text("p", encoding="utf-8")
+    (model / "claims" / "c-0001" / "meta.json").write_text('{"status": "pending"}', encoding="utf-8")
     (model / "claims" / "c-0002").mkdir(parents=True)
     (model / "claims" / "c-0002" / "response.txt").write_text("r", encoding="utf-8")
+    # A failed HTTP call leaves no response.txt but is not awaiting an answer.
+    (model / "claims" / "c-0003").mkdir(parents=True)
+    (model / "claims" / "c-0003" / "meta.json").write_text('{"status": "failed"}', encoding="utf-8")
 
     code, envelope = _cli(capsys, workspace, "status", "demo")
 

@@ -39,6 +39,7 @@ tracehound/
 │   │   ├── cite_stage.py   # the `cite` subcommand: CITES edges, cited sources and primary documents
 │   │   ├── trace.py        # the `trace` subcommand: upstream, downstream, reach and shortest path of one document
 │   │   ├── rank.py         # the `rank` subcommand: PageRank in the graph, sensitivity variants, rank agreement
+│   │   ├── tone.py         # the `tone` subcommand: batches, three raters, response checks and retry, median and agreement
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   ├── provider.py     # requests and responses, agent handoff, HTTP and fake providers, plan and approval

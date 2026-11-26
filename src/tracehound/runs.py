@@ -408,6 +408,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
 CONFIG_NAME = "run.toml"
 MODEL_DIR = "model"
 RESPONSE_NAME = "response.txt"
+META_NAME = "meta.json"
 NODE_LABELS: tuple[str, ...] = ("Source", "Run", "Document", "Claim", "Statement")
 RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
@@ -636,14 +637,25 @@ def _configure_init(parser: argparse.ArgumentParser) -> None:
 
 
 def pending_model_requests(run_dir: Path) -> list[dict[str, str]]:
-    """Model requests written to ``model/<stage>/<request_id>/`` that have no ``response.txt`` yet."""
+    """Model requests under ``model/<stage>/<request folder>/`` handed to the agent and not answered yet.
+
+    A folder counts as pending only when its ``meta.json`` status is
+    ``pending`` and it has no ``response.txt``, so a failed or invalid call is
+    not shown as awaiting an answer.
+    """
     root = Path(run_dir) / MODEL_DIR
     if not root.is_dir():
         return []
     pending = []
     for stage_dir in sorted(p for p in root.iterdir() if p.is_dir()):
         for request_dir in sorted(p for p in stage_dir.iterdir() if p.is_dir()):
-            if not (request_dir / RESPONSE_NAME).is_file():
+            if (request_dir / RESPONSE_NAME).is_file():
+                continue
+            try:
+                meta = json.loads((request_dir / META_NAME).read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if isinstance(meta, dict) and meta.get("status") == "pending":
                 pending.append({"stage": stage_dir.name, "request_id": request_dir.name})
     return pending
 
