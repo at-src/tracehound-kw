@@ -1,0 +1,20 @@
+key = "openalex"
+name = "OpenAlex"
+adapter = "papers"
+kind = "index"
+region = "global"
+domains = ["api.openalex.org", "openalex.org"]
+aliases = []
+
+[api]
+base_url = "https://api.openalex.org"
+per_page = 100
+max_results_per_query = 10000
+
+[filters]
+types = ["article", "preprint", "review", "dataset"]
+
+[access]
+status = "open"
+note = "Usage without a key has a small daily budget; calls stop when it is used up and the rest is recorded as missing."
+min_interval_seconds = 1.0
