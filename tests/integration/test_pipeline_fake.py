@@ -141,7 +141,8 @@ def test_model_pipeline_with_fake_provider(tmp_path, monkeypatch, capsys, stub):
         tone_rows = store.read("tone_rows")
         scores = [float(r["pagerank"]) for r in store.read("pagerank_scores", {"limit": 1_000_000})]
         coverage = {name: getattr(stats, name)(store) for name in ("first_reporter", "source_table", "timeline_daily")}
-        later = store.read("later_statements", {"limit": stats.NO_LIMIT})
+        later = stats.later_statements(store)
+        later_by_source = stats.later_statements_by_source(store)
     finally:
         store.close()
     carries = [r for r in rels if r["type"] == "CARRIES"]
@@ -154,6 +155,7 @@ def test_model_pipeline_with_fake_provider(tmp_path, monkeypatch, capsys, stub):
         assert all(isinstance(row[b], int) for row in coverage[name] for b in bases), name
     assert later and all(isinstance(r["base"], int) for r in later)
     assert any(r["mentioning"] >= 1 for r in later)
+    assert later_by_source and all(r["base"] >= 1 for r in later_by_source)
     docs = {dict(n["properties"])["canonical_url"]: dict(n["properties"])["id"]
             for n in nodes if n["label"] == "Document"}
     assert any(n["label"] == "Claim" for n in nodes)

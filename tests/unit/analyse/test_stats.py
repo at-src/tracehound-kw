@@ -186,3 +186,73 @@ def test_event_split_covers_each_document_once(docs, event):
                 assert sum(r["documents"] for r in rows if r["side"] == side) == want
         finally:
             s.close()
+
+
+def test_first_reporter_and_event_split_across_time_zones(store):
+    """With a window time zone ahead of UTC a document dated 01-02 can carry a UTC time on 01-01; the first
+    carriers are taken only from the earliest local date (Requirements 26.1, 26.2, 26.5-26.8)."""
+    build(store, {"a": "uk", "b": "us"},
+          {"x1": ("a", "2025-01-02", "2025-01-01T23:00:00Z", False), "y1": ("b", "2025-01-01", None, False)},
+          [("x1", "k1", "asserted"), ("y1", "k1", "asserted")], event="2025-01-05")
+    [k1] = stats.first_reporter(store)
+    assert k1["first_date"] == "2025-01-01"
+    assert [x["id"] for x in k1["first"]] == ["y1"] and k1["same_day"] == []
+    rows = {r["source"]: r["first_carriers"] for r in stats.event_split(store)}
+    assert rows == {"a": 0, "b": 1}
+
+
+def test_tone_agreement(full):
+    """Exact and within-one shares over documents scored by all three raters, with the rated count
+    (Requirement 22.8)."""
+    full.write("set_tone", [
+        {"id": "b1", "tone": 0.0, "tone_raters": 3, "tone_spread": 1, "tone_scores": [0, 0, 1]},
+        {"id": "c1", "tone": 0.0, "tone_raters": 2, "tone_spread": 2, "tone_scores": [-1, 1, -99]}])
+    row = stats.tone_agreement(full)
+    assert (row["rated"], row["rated_by_three"]) == (4, 3)
+    assert row["exact"] == pytest.approx(2 / 3) and row["within_one"] == pytest.approx(1.0)
+
+
+def test_tone_agreement_without_three_raters(store):
+    """No three-rater documents give null shares; without the tone analysis the wrapper is empty
+    (Requirement 22.8)."""
+    build(store, {"a": "uk"}, {"a1": ("a", "2025-03-01", None, False)})
+    row = stats.tone_agreement(store)
+    assert (row["rated"], row["rated_by_three"], row["exact"], row["within_one"]) == (0, 0, None, None)
+    build(store, {"a": "uk"}, {"a1": ("a", "2025-03-01", None, False)}, analyses=())
+    assert stats.tone_agreement(store) == {}
+
+
+TONE_FIELDS = {"rated", "median_tone"}
+FRAMING_FIELDS = {"carrying_edges", "asserted", "hedged", "denied", "label"}
+
+
+def test_wrappers_leave_out_analyses_that_did_not_run(store):
+    """Without tone and language the region, source and event rows hold no tone or framing fields
+    (Requirements 26.4, 26.5, 42.1-42.5)."""
+    build(store, SOURCES, DOCS, CARRIES, analyses=(), event="2025-03-02")
+    for rows in (stats.region_compare(store), stats.source_table(store), stats.event_split(store)):
+        assert rows and all(not (TONE_FIELDS | FRAMING_FIELDS) & set(r) for r in rows)
+        assert all("documents" in r for r in rows)
+    build(store, SOURCES, DOCS, CARRIES, analyses=("tone",), event="2025-03-02")
+    row = stats.source_table(store)[0]
+    assert TONE_FIELDS <= set(row) and not FRAMING_FIELDS & set(row)
+
+
+def test_region_compare_limit_does_not_hide_regions(full):
+    """The two-region check counts every region, not only the rows within the limit (Requirement 42.4)."""
+    assert [r["region"] for r in stats.region_compare(full, limit=1)] == ["uk"]
+
+
+def test_empty_region_is_unknown(store):
+    """A source whose region is the empty string is grouped as unknown (Requirements 42.4, 42.5)."""
+    build(store, {"a": "", "b": "uk"}, {"a1": ("a", "2025-03-01", None, False),
+                                        "b1": ("b", "2025-03-01", None, False)})
+    assert [r["region"] for r in stats.region_compare(store)] == ["uk", "unknown"]
+    assert [r["region"] for r in stats.timeline_region(store)] == ["uk", "unknown"]
+    assert [r["key"] for r in stats.region_unknown_sources(store)] == ["a"]
+
+
+def test_later_statements_wrappers_are_empty_without_statements(store):
+    """Without configured statements both later-statement wrappers are empty (Requirements 41.1, 41.6)."""
+    build(store, SOURCES, DOCS, CARRIES)
+    assert stats.later_statements(store) == stats.later_statements_by_source(store) == []

@@ -8,15 +8,16 @@ entry, so links to it resolve to its primary document (Requirement 41.2).
 A counted document dated on or after the statement's date mentions it when it
 has a CITES relationship to the statement's primary document, or when a
 pattern matches its headline or one of its sentences as a plain phrase,
-case-insensitive and word-bounded (Requirements 41.3, 41.4). Undated
+case-insensitive and word-bounded (Requirement 41.1). Undated
 documents never mention a statement. Each document mentions a statement at
 most once, with ``via`` ``link``, ``phrase`` or ``link_and_phrase`` and the
 indexes of the matching sentences. No model is used and nothing goes to the
 call log.
 
 Statement nodes and MENTIONS relationships are written by the resolve stage;
-MENTIONS are removed and written again on every run, so the same graph and
-configuration give the same relationships (Requirement 41.5). The
+MENTIONS are removed and written again on every run, and Statement nodes no
+longer configured are removed, so the same graph and configuration give the
+same nodes and relationships (Requirement 41.3). The
 ``later_statements`` queries count, per claim and statement, the counted
 documents carrying the claim dated on or after the statement and how many of
 them mention it (Requirement 41.6).
@@ -117,15 +118,16 @@ def statement_rows(statements: Sequence[Any]) -> list[dict[str, Any]]:
 def write_statements(store: GraphStore, docs: Sequence[Any], statements: Sequence[Any]) -> tuple[int, int]:
     """Write Statement nodes and replace every MENTIONS relationship; returns (statements, mentions).
 
-    With no statements nothing is written (Requirements 41.1, 41.5)."""
-    if not statements:
-        return 0, 0
-    mentions = find_mentions(docs, statements, store)
+    Statement nodes whose key is no longer configured are removed with their
+    MENTIONS; with no statements none remain (Requirements 41.1, 41.3)."""
+    mentions = find_mentions(docs, statements, store) if statements else []
     with store.transaction():
-        store.write("upsert_statements", statement_rows(statements))
         store.run("delete_mentions")
-        store.write("upsert_mentions", [{"doc_id": m.doc_id, "statement": m.statement, "via": m.via,
-                                         "sentence_indexes": list(m.sentence_indexes)} for m in mentions])
+        store.run("delete_stale_statements", {"keys": sorted(s.key for s in statements)})
+        if statements:
+            store.write("upsert_statements", statement_rows(statements))
+            store.write("upsert_mentions", [{"doc_id": m.doc_id, "statement": m.statement, "via": m.via,
+                                             "sentence_indexes": list(m.sentence_indexes)} for m in mentions])
     return len(statements), len(mentions)
 
 

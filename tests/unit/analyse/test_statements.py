@@ -86,6 +86,29 @@ def test_later_statements_counts_and_rerun(store):
     assert (store.read("graph_nodes"), store.read("graph_relationships")) == before
 
 
+LATE = StatementSpec("late", "Late notice", datetime.date(2025, 4, 1), None, ("notice",))
+
+
+def test_later_statements_leave_out_rows_without_base(store):
+    """A statement dated after every carrier gives no later_statements row and no per-source row
+    (Requirement 41.6)."""
+    write_statements(store, docs(), [RULING, LATE])
+    assert {r["statement"] for r in store.read("later_statements", {"limit": 100})} == {"ruling"}
+    assert {r["statement"] for r in store.read("later_statements_by_source", {"limit": 100})} == {"ruling"}
+
+
+def test_stale_statements_are_removed(store):
+    """A statement no longer configured loses its node and MENTIONS; with none configured none remain
+    (Requirements 41.1, 41.3)."""
+    write_statements(store, docs(), [RULING, DENIAL])
+    assert write_statements(store, docs(), [RULING]) == (1, 3)
+    statements = [dict(n["properties"])["key"] for n in store.read("graph_nodes") if n["label"] == "Statement"]
+    assert statements == ["ruling"]
+    assert write_statements(store, docs(), []) == (0, 0)
+    assert not [n for n in store.read("graph_nodes") if n["label"] == "Statement"]
+    assert not [r for r in store.read("graph_relationships") if r["type"] == "MENTIONS"]
+
+
 def test_no_statements_writes_nothing(store):
     """Without [[statements]] no Statement node or MENTIONS is written and later_statements is empty
     (Requirement 41.1)."""
@@ -132,3 +155,15 @@ def test_resolve_records_statements_when_configured(run, monkeypatch, fake_adapt
         assert code == ExitCode.OK, envelope["errors"]
     assert (envelope["result"]["statements"], envelope["result"]["mentions"]) == (1, 1)
     assert "statements" in run_props(run_dir)["analyses_ran"]
+
+    config = (run_dir / CONFIG_NAME).read_text(encoding="utf-8")
+    (run_dir / CONFIG_NAME).write_text(config.split("\n[[statements]]")[0] + "\n", encoding="utf-8")
+    code, envelope = cli("resolve", "demo")
+    assert code == ExitCode.OK, envelope["errors"]
+    assert (envelope["result"]["statements"], envelope["result"]["mentions"]) == (0, 0)
+    from tracehound.runs import graph_path  # noqa: PLC0415
+    s = open_store(graph_path(run_dir), read_only=True)
+    try:
+        assert not [n for n in s.read("graph_nodes") if n["label"] == "Statement"]
+    finally:
+        s.close()

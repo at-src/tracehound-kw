@@ -18,7 +18,8 @@ resolved sentences leave the source credit, running ``resolve`` again finds
 nothing new and the graph stays the same.
 
 After credit resolution the stage writes the ``[[statements]]`` entries as
-Statement nodes and replaces their MENTIONS relationships
+Statement nodes and replaces their MENTIONS relationships, removing the
+Statement nodes no longer configured
 (``tracehound.analyse.statements``, Requirements 41.1-41.6); ``statements``
 is recorded as ran only when at least one statement is configured.
 """
