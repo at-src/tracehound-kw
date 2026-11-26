@@ -31,13 +31,21 @@ def neutralise(text: str) -> str:
     return text
 
 
-def delimit(items: Sequence[Mapping[str, str]]) -> str:
+def _clean(value: str | Sequence[str]) -> str | list[str]:
+    if isinstance(value, (list, tuple)):
+        return [neutralise(str(v)) for v in value]
+    return neutralise(str(value))
+
+
+def delimit(items: Sequence[Mapping[str, str | Sequence[str]]]) -> str:
     """Serialise ``items`` as JSON between ``DATA_OPEN`` and ``DATA_CLOSE``.
 
-    Keys and values are neutralised first, so each marker appears exactly once
-    in the result: ``DATA_OPEN`` on the first line and ``DATA_CLOSE`` on the last.
+    A value is a string or a list of strings (the sample sentences of a claim
+    group). Keys and values are neutralised first, so each marker appears
+    exactly once in the result: ``DATA_OPEN`` on the first line and
+    ``DATA_CLOSE`` on the last.
     """
-    clean = [{neutralise(str(k)): neutralise(str(v)) for k, v in item.items()} for item in items]
+    clean = [{neutralise(str(k)): _clean(v) for k, v in item.items()} for item in items]
     body = json.dumps(clean, ensure_ascii=False, sort_keys=True)
     return f"{DATA_OPEN}\n{body}\n{DATA_CLOSE}"
 

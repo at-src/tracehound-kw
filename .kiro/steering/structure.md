@@ -40,6 +40,8 @@ tracehound/
 │   │   ├── trace.py        # the `trace` subcommand: upstream, downstream, reach and shortest path of one document
 │   │   ├── rank.py         # the `rank` subcommand: PageRank in the graph, sensitivity variants, rank agreement
 │   │   ├── tone.py         # the `tone` subcommand: batches, three raters, response checks and retry, median and agreement
+│   │   ├── embed.py        # local hashed sentence embeddings for grouping claim sentences
+│   │   ├── claims.py       # the `claims` subcommand: subject sentences, local grouping, model naming, Claim and CARRIES
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   ├── provider.py     # requests and responses, agent handoff, HTTP and fake providers, plan and approval

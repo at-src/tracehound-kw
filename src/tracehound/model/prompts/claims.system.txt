@@ -9,7 +9,7 @@ Rules for the label:
 - describe what was said, without judging it;
 - do not use any of these words: campaign, smear, coordinated, hit piece, propaganda, misinformation, agenda, bias.
 
-When a group states no claim about the subject, set is_claim to false and give a label that says what the sentences are about.
+When a group states no claim about the subject, set is_claim to false and give an empty label ("").
 
 Answer only with one JSON object matching this schema, with no other text:
 {"claims": [{"group_id": "<group id>", "is_claim": <true or false>, "label": "<short neutral label>"}]}
