@@ -160,13 +160,22 @@ MARKERS = AccessMarkers(paywall=("Subscribe to continue",), login=("Sign in to r
     (200, b"<p>SUBSCRIBE TO CONTINUE reading</p>", "paywall"),
     (200, b"<p>Sign in to read</p>", "login"),
     (200, b"<div class='g-recaptcha'></div>", "bot_check"),
+    (200, b"<form id=\"captcha-form\"></form>", "bot_check"),
+    (200, b"<div class=\"cf-turnstile\"></div>", "bot_check"),
+    (200, b"<p>Researchers say CAPTCHA tests and every captcha puzzle annoy readers.</p>", "ok"),
     (403, b"are you human?", "bot_check"),
+    (403, b"please solve the captcha", "bot_check"),
 ])
 def test_access_markers_and_never_requested_again(tmp_path, status, body, outcome):
-    """Requirements 7.12, 48.6: paywall, login and bot checks are recorded and the URL is never requested again."""
+    """Requirements 7.12, 48.6: paywall, login and bot checks (profile markers, or CAPTCHA challenge markers on a
+    2xx page, or the word captcha on a 403) are recorded and the URL is never requested again; an article that
+    only mentions CAPTCHAs in its text reads ok."""
     url = "https://a.test/s"
-    fetcher, transport, _ = make(tmp_path, {url: [response(status, body)]})
+    fetcher, transport, _ = make(tmp_path, {url: [response(status, body)]},
+                                 settings=CollectSettings(max_response_bytes=1000))
     assert fetcher.fetch(url, kind="page", markers=MARKERS).outcome == outcome
+    if outcome == "ok":
+        return
     again = fetcher.fetch(url, kind="page", markers=MARKERS)
     assert again.outcome == outcome and again.from_cache
     assert transport.urls().count(url) == 1

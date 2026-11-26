@@ -33,7 +33,8 @@ Outcome = Literal["ok", "robots", "http_error", "paywall", "login", "bot_check",
 Kind = Literal["page", "listing", "api", "robots"]
 
 _ALLOWED_SCHEMES = ("http", "https")
-_CAPTCHA_FORMS = ("captcha", "cf-challenge", "g-recaptcha")
+_CAPTCHA_FORMS = ("g-recaptcha", "h-captcha", "cf-challenge", "cf-turnstile")
+_CAPTCHA_ELEMENT = re.compile(r"""(id|class)\s*=\s*["'][^"']*captcha""")
 _BLOCKING_OUTCOMES = ("paywall", "login", "bot_check")
 _MAX_BACKOFF_SECONDS = 300.0
 _MIN_INTERVAL_SECONDS = 1.0
@@ -408,7 +409,7 @@ class Fetcher:
                     return self._result(url, response, matched[0], matched[1])
             return self._result(url, response, "ok", f"HTTP {status}", keep_body=True)
         if status == 403:
-            matched = _match_markers(response.body, markers or AccessMarkers(), captcha=True)
+            matched = _match_markers(response.body, markers or AccessMarkers(), captcha=True, any_captcha=True)
             if matched is not None:
                 return self._result(url, response, matched[0], f"HTTP 403: {matched[1]}")
         return self._result(url, response, "http_error", f"HTTP {status}")
@@ -467,7 +468,11 @@ def _robots_unreachable(result: FetchResult) -> bool:
     return result.outcome == "http_error" and result.status is not None and 500 <= result.status <= 599
 
 
-def _match_markers(body: bytes, markers: AccessMarkers, *, captcha: bool) -> tuple[Outcome, str] | None:
+def _match_markers(body: bytes, markers: AccessMarkers, *, captcha: bool,
+                   any_captcha: bool = False) -> tuple[Outcome, str] | None:
+    """The first access control the body shows: profile bot-check markers, then CAPTCHA challenge markers
+    (with ``captcha``; with ``any_captcha``, as on a 403, the bare word ``captcha`` too), then login and
+    paywall markers."""
     text = body.decode("utf-8", errors="ignore").lower()
     for marker in markers.bot_check:
         if marker and marker.lower() in text:
@@ -476,6 +481,10 @@ def _match_markers(body: bytes, markers: AccessMarkers, *, captcha: bool) -> tup
         for form in _CAPTCHA_FORMS:
             if form in text:
                 return "bot_check", f"CAPTCHA form {form!r} found"
+        if _CAPTCHA_ELEMENT.search(text):
+            return "bot_check", "CAPTCHA element found"
+        if any_captcha and "captcha" in text:
+            return "bot_check", "CAPTCHA form 'captcha' found"
     for marker in markers.login:
         if marker and marker.lower() in text:
             return "login", f"login marker {marker!r} found"
