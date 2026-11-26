@@ -206,3 +206,65 @@ def test_graph_relationships_include_cites_properties(store):
     cites = [r for r in store.read("graph_relationships") if r["type"] == "CITES"]
     assert [r["properties"]["kind"] for r in cites] == ["credit", "link"]
     assert cites[1]["properties"] == {"kind": "link", "resolution": "url", "count": 1}
+
+
+# --- merge rules for upserts (Requirement 4.16) ---------------------------------------
+
+
+def _props(store, key):
+    return next(dict(n["properties"]) for n in store.read("graph_nodes") if n["key"] == key)
+
+
+def test_cited_only_source_row_never_downgrades_a_profile_source(store):
+    """A cited-only Source row keeps in_corpus true and sets only unset properties, in either order
+    (Requirement 4.16)."""
+    profile = SOURCES[0]
+    cited = {"key": "examplewire", "name": "examplewire.test", "region": "south", "kind": "site",
+             "in_corpus": False, "access_status": None, "access_note": "cited only"}
+    store.write("upsert_sources", [profile])
+    store.write("upsert_sources", [cited])
+    after = _props(store, "examplewire")
+    assert after == {"key": "examplewire", "name": "Example Wire", "region": "north", "kind": "news service",
+                     "in_corpus": True, "access_status": "open", "access_note": "cited only"}
+
+    store.write("upsert_sources", [cited | {"key": "late"}])
+    store.write("upsert_sources", [profile | {"key": "late", "region": None}])
+    late = _props(store, "late")
+    assert late["in_corpus"] is True and late["name"] == "Example Wire" and late["kind"] == "news service"
+    assert late["region"] == "south"   # a null in the profile row leaves the stored region
+
+
+def test_reference_row_never_overwrites_a_collected_document(store):
+    """A reference row merged into a collected document leaves status, counted and type and fills only
+    unset properties; a later collected row upgrades a reference document (Requirement 4.16)."""
+    reference = _doc(0, status="reference", counted=False, type="paper", profile=None, embedding=None,
+                     text_status=None, headline="Cited title", summary=None, venue="Journal of Tests",
+                     found_by="citation")
+    store.write("upsert_documents", [_doc(0, venue=None)])
+    store.write("upsert_documents", [reference])
+    props = _props(store, "d-0000000000000000")
+    assert (props["status"], props["counted"], props["type"]) == ("ok", True, "story")
+    assert props["headline"] == "Harbour plan item 0" and props["found_by"] == "listing"
+    assert props["venue"] == "Journal of Tests" and props["text_status"] == "full"
+    assert props["profile"] == "examplewire"
+
+    store.write("upsert_documents", [reference | {"id": "d-0000000000000009"}])
+    store.write("upsert_documents", [_doc(9, summary=None)])
+    upgraded = _props(store, "d-0000000000000009")
+    assert (upgraded["status"], upgraded["counted"], upgraded["type"]) == ("ok", True, "story")
+    assert upgraded["headline"] == "Harbour plan item 9" and upgraded["venue"] == "Journal of Tests"
+
+
+def test_null_never_clears_but_a_reread_clears_the_reason(store):
+    """A null in a row leaves the stored value, except that a collected row writes status, text_status
+    and reason together, so a successful re-read clears the unreadable reason (Requirement 4.16)."""
+    store.write("upsert_documents", [_doc(0, status="unreadable", counted=False, text_status=None,
+                                          reason="http_404")])
+    store.write("upsert_documents", [_doc(0, embedding=None, summary=None, earliest_copy_at=None)])
+    props = _props(store, "d-0000000000000000")
+    assert props["status"] == "ok" and props["text_status"] == "full" and "reason" not in props
+    assert props["summary"] == "Synthetic summary 0."
+    assert store.read("document_keys")[0]["id"] == "d-0000000000000000"
+    conn = store._connection()
+    rows = list(conn.execute("MATCH (d:Document {id: 'd-0000000000000000'}) RETURN d.embedding IS NULL AS gone"))
+    assert rows == [{"gone": False}]
