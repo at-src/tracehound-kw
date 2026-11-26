@@ -39,7 +39,8 @@ graph TD
     end
 
     subgraph Core["Run core"]
-        CFG["config.py<br/>run.toml, source profiles"]
+        CFG["config.py<br/>run.toml"]
+        PROF["profiles.py<br/>source profiles: load, check,<br/>sources subcommand"]
         RUN["run folder<br/>runs/&lt;name&gt;/"]
         GEN["runs.py<br/>generations, snapshots"]
     end
@@ -58,7 +59,7 @@ graph TD
     end
 
     subgraph Adapters["adapters/"]
-        BASE["base.SourceAdapter<br/>registry"]
+        BASE["base.py<br/>SourceAdapter, registry,<br/>adapters subcommand"]
         NEWS["news"]
         PAPERS["papers<br/>OpenAlex"]
     end
@@ -98,6 +99,9 @@ graph TD
     end
 
     CLI --> CFG
+    CLI --> PROF
+    CFG --> PROF
+    PROF --> BASE
     SKILL -. "instructs agent to call" .-> CLI
     SKILL -. "documents" .-> MCP
     MCP -. "reads" .-> RL
@@ -145,7 +149,7 @@ graph TD
     SITE --> EXPL
 ```
 
-The arrows into `adapters/` are the only places where domain knowledge enters. Core modules import `adapters/base.py` and look adapters up by name; they never import `adapters/news.py` or `adapters/papers.py`. Property 28 checks this by running the full pipeline with a fake adapter.
+The arrows into `adapters/` are the only places where domain knowledge enters. `adapters/base.py` holds the adapter interface, the registry (entry-point loading, `get_adapter`, the list of rejected adapters) and the `adapters` subcommand handler, so it is the only adapter module the core imports. Core modules look adapters up by name through it; they never import `adapters/news.py` or `adapters/papers.py`. Property 28 checks this by running the full pipeline with a fake adapter.
 
 ### Pipeline stages
 
@@ -430,7 +434,7 @@ class ExitCode(enum.IntEnum):
 | Subcommand | Purpose | Main options |
 |---|---|---|
 | `init <run>` | Create `runs/<run>/`, write `run.toml`, create the graph, its schema and the generation 1 `Run` node | `--adapter <name>`, `--topic`, `--subject`, `--alias` (repeatable), `--start`, `--end`, `--event <date>`, `--sources`, `--seed <url>` (repeatable), `--link-list <path>`, `--archive-fallback`, `--from-config <path>` |
-| `sources` | List source profiles, or check one or all profiles against their adapter | `--check [<key>]`, `--adapter <name>` |
+| `sources` | List source profiles in the profiles folder, or check one or all of them against their adapter | `--check [<key>]`, `--adapter <name>` (reads the folder named by the global `--sources-dir`) |
 | `adapters` | List registered adapters with their document types and analyses | none |
 | `collect <run>` | Discover, read seeds and their upstream pages, collapse copies, filter, record completeness and link-list recall, load | `--offline` (cache only), `--source <key>` (repeatable), `--max-pages <n>`, `--seed <url>` (repeatable), `--link-list <path>`, `--add-missing`, `--archive-fallback` |
 | `cite <run>` | Detect citations, write `CITES` | none |
@@ -451,7 +455,9 @@ class ExitCode(enum.IntEnum):
 | `serve <run>` | Serve the report folder on `127.0.0.1` for the explorer | `--port` |
 | `skill` | Print the shipped skill files, or install them into detected agents or a named folder | `--print`, `--install [<dir>]`, `--user`, `--force` |
 
-Global options: `--json`, `--runs-dir <path>` (default `./runs`), `--quiet`, `--version`.
+Global options: `--json`, `--runs-dir <path>` (default `./runs`), `--sources-dir <path>` (default `./sources`), `--quiet`, `--version`.
+
+`--sources-dir` names the folder that holds the source profiles. `sources` lists and checks the profiles in that folder. `init` resolves the folder to an absolute path and records it in `run.toml` as `[sources] dir`; every later stage of the run (`collect` through `report`, `run`, `update`, `status`) reads its profiles from that recorded folder, whatever the current working folder or `--sources-dir` value, so a run keeps using the profiles it was created with when it is continued from another folder.
 
 **Responsibilities**:
 - Validate arguments and configuration before doing any work, and exit with `USAGE` on the first invalid value, naming the field.
@@ -477,7 +483,7 @@ class Envelope(TypedDict):
 
 #### Component 1.2: Run configuration (`src/tracehound/config.py`)
 
-**Purpose**: Load and validate `run.toml` and the source profiles. Read with `tomllib` from the standard library.
+**Purpose**: Load and validate `run.toml`. Read with `tomllib` from the standard library. Source profiles are loaded and checked by `profiles.py` (Component 2.6); `config.py` and `init` call it to check `[sources] include` against the profiles in the run's profiles folder.
 
 **Interface**:
 
@@ -593,13 +599,20 @@ class HttpProviderSettings:
     temperature: float = 0.0
 
 @dataclass(frozen=True)
+class SourcesSettings:
+    """The [sources] table: which profiles the run collects, and the folder they are read from."""
+    include: tuple[str, ...]           # source profile keys
+    dir: Path                          # absolute path of the profiles folder, recorded by init; a relative value
+                                       # in a TOML file is resolved against the folder holding that file
+
+@dataclass(frozen=True)
 class RunConfig:
     name: str
     adapter: str                    # "news" | "papers"; every included profile must name the same adapter
     topic: str                      # the user's wording, quoted as such in reports
     subject: Subject
     window: Window
-    sources: tuple[str, ...]        # source profile keys
+    sources: SourcesSettings        # profile keys and the profiles folder
     collect: CollectSettings
     relevance: RelevanceSettings
     primary: PrimarySettings
@@ -638,6 +651,7 @@ event = 2025-03-10          # optional
 
 [sources]
 include = ["examplewire", "examplenews", "exampletimes"]
+dir = "/abs/path/to/sources"          # written by init: the absolute profiles folder from --sources-dir
 
 [relevance]
 min_mentions = 2
@@ -702,6 +716,7 @@ end = 2025-12-31
 
 [sources]
 include = ["openalex"]
+dir = "/abs/path/to/sources"
 
 [adapter]                          # validated by the papers adapter
 seeds = ["doi:10.1234/example.5678"]
@@ -713,7 +728,8 @@ source_by = "first_author"         # first_author | last_author | first_institut
 **Validation Rules**:
 - `window.start <= window.end`; both are dates. `window.event`, when set, lies within the window.
 - `subject.name` is non-empty; aliases are non-empty and unique after case folding.
-- `run.adapter` names a registered adapter. Every key in `sources.include` names an existing, valid profile whose `adapter` field equals `run.adapter`; a profile for another adapter is rejected with `USAGE`, naming the profile and both adapters.
+- `run.adapter` names a registered adapter. Every key in `sources.include` names an existing, valid profile in the run's profiles folder whose `adapter` field equals `run.adapter`; a profile for another adapter is rejected with `USAGE`, naming the profile and both adapters. This check is `profiles.check_included`, called by `config.py` and `init`.
+- `[sources] dir`: `init` takes it from the `--from-config` file when that file sets it, and otherwise from `--sources-dir` (default `./sources`, resolved against the current working folder); a relative value in a TOML file is resolved against the folder holding that file. `init` writes the absolute path into `run.toml`. The folder must exist and be a folder; otherwise the CLI exits `USAGE`, naming the folder, before creating the run folder. Later stages read profiles only from this folder; if it no longer exists, the stage exits `USAGE`, naming the folder, and changes nothing.
 - The `[adapter]` table is validated by the named adapter's `check_settings`; unknown keys are errors.
 - `cited_sources` keys are unique and do not collide with profile keys.
 - `model.http.api_key_env` names a variable; a literal key in the file is rejected with `USAGE` (a value that looks like a key, such as one starting with `sk-`, is refused and the message never echoes it).
@@ -831,8 +847,8 @@ Schema statements live in `queries/schema/`, one statement per file, applied in 
 | `upsert_run.cypher` | write | merges the `Run` node for one generation |
 | `run_info.cypher` | read | the latest generation's `Run` properties for the report header and limits |
 | `runs_list.cypher` | read | every `Run` node, ordered by generation |
-| `upsert_sources.cypher` | write | merges `Source` nodes from `$rows` |
-| `upsert_documents.cypher` | write | merges `Document` nodes from `$rows` |
+| `upsert_sources.cypher` | write | merges `Source` nodes from `$rows` under the merge rules below (`in_corpus` stays true once true; a cited-only row fills only unset properties) |
+| `upsert_documents.cypher` | write | merges `Document` nodes from `$rows` under the merge rules below (a reference row never overwrites a collected document; a null never clears a stored value) |
 | `upsert_published.cypher` | write | merges `PUBLISHED` from `$rows` |
 | `document_keys.cypher` | read | id, canonical URL, copy URLs and status of every document, for `update` |
 | `delete_cites_from.cypher` | write | removes outgoing `CITES` of the documents in `$ids` before they are re-detected |
@@ -900,7 +916,15 @@ Schema statements live in `queries/schema/`, one statement per file, applied in 
 | `compare_daily.cypher` | read | per day: counted documents, with the run's window start and event date for alignment |
 | `compare_totals.cypher` | read | run totals for comparison: counted documents, sources with documents, read shares, estimated dates, rubric hashes |
 
-Rules carried from `cypher.md`: parameters only, never string formatting; every query that can return many rows has `ORDER BY` and, where the caller does not need everything, `LIMIT $limit`; path patterns are bounded (`{1,6}`) and start from the bound node (see "Cypher: tracing queries"); bulk writes use `UNWIND $rows AS r MERGE …`.
+Rules carried from `cypher.md`: parameters only, never string formatting; every query that can return many rows has `ORDER BY` and, where the caller does not need everything, `LIMIT $limit`; path patterns are bounded (`{1,6}`) and start from the bound node (see "Cypher: tracing queries"); bulk writes use `UNWIND $rows AS r MERGE …`, and upserts that apply the merge rules below evaluate each row in its own `CALL (r) { … }` subquery (see "Cypher: an idempotent bulk write").
+
+**Merge rules for upserts.** The same node can arrive from more than one stage: an outlet is written by `collect` from its profile and again by `cite` when another document credits it; a paper can be written as a reference document and later collected, or collected first and then cited. Writes never downgrade what is already stored:
+- **Sources**: `in_corpus` is set to the stored value OR the row's value, so it stays true once true. A row with `in_corpus = false` (a cited-only source) sets only properties that are still unset, so it never replaces the `name`, `region`, `kind`, access notes or completeness counts of a source written from a profile.
+- **Documents**: a row with `status = "reference"` merged into a document whose stored status is `ok` or `unreadable` (a collected document) leaves its `status`, `counted` and `type` unchanged and sets only properties that are still unset. A collected-document row merged into a reference document replaces those values, which is how a reference document becomes a collected one.
+- **Nulls**: a null value in any upsert row leaves the stored value of that property unchanged (for example `embedding`, `region`, `profile`, `venue`). The one exception is the read outcome: a row for a collected document writes `status`, `text_status` and `reason` together, so a successful re-read of an unreadable document under `update` clears its earlier reason.
+- `generation` keeps the generation that first added the node.
+
+Each rule is written with `coalesce` and `CASE` inside the `SET` of the upsert query, and `MERGE`, `WITH` and `SET` run inside a per-row `CALL (r) { … }` subquery (see "Cypher: an idempotent bulk write"), so a row's effect depends only on the row and the stored node, including when one batch holds two rows for the same key. Loading the same rows twice still leaves the graph unchanged (Property 2), and Property 54 checks that no write order downgrades a node.
 
 #### Component 1.6: Adapter interface and registry (`src/tracehound/adapters/base.py`)
 
@@ -988,14 +1012,22 @@ class SourceAdapter(Protocol):
         """Metadata for cited documents that are not collected (may return an empty list)."""
 
 ADAPTERS: dict[str, Callable[[], SourceAdapter]]   # filled by entry points; v1: {"news": ..., "papers": ...}
+REJECTED: dict[str, list[str]]                     # adapters left out at load: name -> every failed check
 
-def get_adapter(name: str) -> SourceAdapter: ...
+def load_registry() -> None:
+    """Read the tracehound.adapters entry-point group, run check_adapter on each adapter,
+    fill ADAPTERS with those that pass and REJECTED with those that fail."""
+def get_adapter(name: str) -> SourceAdapter: ...   # unknown name: USAGE, naming it and listing the registered names
 def check_adapter(adapter: SourceAdapter) -> list[str]:
     """Registration check: document types include 'primary'; every analysis in adapter.analyses
     declares adapter.domain; citation kinds are known."""
+def adapters_command(ctx: Context) -> CommandResult:
+    """Handler of the `adapters` subcommand: every registered adapter sorted by name, with its domain,
+    document type names and allowed analyses, and the rejected adapters with their failed checks."""
 ```
 
 **Responsibilities**:
+- `adapters/base.py` is one module holding the interface, the registry and the `adapters` subcommand handler. It is the only module under `tracehound.adapters` that the core imports (Requirement 5.6 and 5.8, Property 28); there is no separate registry module.
 - Adapters are registered under the `tracehound.adapters` entry-point group, so a separate package can add an adapter without changing tracehound. The built-in adapters register the same way.
 - The core calls only the methods above. The core never inspects adapter-specific profile sections, document metadata or citation evidence beyond the shared fields.
 - Each adapter supplies the nouns the report uses ("stories" and "outlets", "papers" and "authors"), so report text names things in the domain's own terms.
@@ -1234,9 +1266,9 @@ A candidate whose direct read fails and whose archived capture is then read coun
 - Citation evidence is stored as the matched attribution pattern with the source name as matched ("according to Example Wire"), or as the link target URL; anchor text is not stored. These strings are generated from the lexicon and are not excerpts.
 - The limits apply when writing to the graph, so the `.rl` file, `report.json`, `graph.json` and copied examples all hold the same short excerpts. Full text stays in `collect/extracted.jsonl` in the run folder and is never exported.
 
-#### Component 2.6: News source profiles (`sources/*.toml`, checked by the news adapter)
+#### Component 2.6: News source profiles (`sources/*.toml` by default, loaded and checked by `src/tracehound/profiles.py` and the news adapter)
 
-**Purpose**: Everything tracehound knows about one outlet, in one self-contained file. Adding a source means adding a file; no code changes elsewhere.
+**Purpose**: Everything tracehound knows about one outlet, in one self-contained file. Adding a source means adding a file; no code changes elsewhere. Profiles live in the profiles folder: `sources/` by default, or the folder named by `--sources-dir`, recorded per run as `[sources] dir`.
 
 **Profile format** (TOML, read with `tomllib`). The fields above `[discovery]` are shared by every adapter; the sections below are checked by the news adapter.
 
@@ -1277,7 +1309,7 @@ min_interval_seconds = 2.0           # per-host spacing, raised by robots.txt Cr
 
 ```python
 @dataclass(frozen=True)
-class SourceProfile:                 # shared part, loaded by config.py
+class SourceProfile:                 # shared part, loaded by profiles.py
     key: str
     name: str
     adapter: str
@@ -1288,13 +1320,24 @@ class SourceProfile:                 # shared part, loaded by config.py
     access: AccessNotes
     adapter_section: Mapping[str, Any]   # everything else, checked and interpreted by the adapter
 
-def load_profiles(directory: Path) -> dict[str, SourceProfile]: ...
-def check_profile(path: Path) -> list[str]:      # shared checks, then the named adapter's check_profile
+# profiles.py: the only module that reads profile files. config.py and init call check_included;
+# collect and the other stages call load_profiles with the run's [sources] dir; the `sources`
+# subcommand calls check_profiles with the folder named by --sources-dir.
+def check_profiles(directory: Path) -> dict[str, ProfileCheck]:
+    """Every profile in the folder: shared checks, then the named adapter's check_profile.
+    Domain clashes are checked across the profiles of this folder only."""
+def check_profile(path: Path) -> list[ProfileProblem]:   # shared checks, then the named adapter's check_profile
     ...
+def load_profiles(directory: Path) -> dict[str, SourceProfile]: ...   # valid profiles only; any problem is USAGE
+def check_included(include: Iterable[str], run_adapter: str,
+                   checks: Mapping[str, ProfileCheck]) -> None:
+    """run.toml's sources.include: every key names a valid profile in the folder whose adapter
+    equals run.adapter; otherwise USAGE naming the key (and both adapters on a mismatch)."""
+def sources_command(directory: Path, *, check: str | None, adapter: str | None) -> CommandResult: ...
 ```
 
 **Validation Rules**:
-- Shared: `key` matches `^[a-z0-9_]{2,32}$` and equals the file name stem; `adapter` names a registered adapter; `domains` hold no domain that belongs to another profile; `access.status` is one of the four values; `min_interval_seconds >= 1.0`; no key named like a credential (`token`, `password`, `api_key`, `cookie`).
+- Shared: `key` matches `^[a-z0-9_]{2,32}$` and equals the file name stem; `adapter` names a registered adapter; `domains` hold no domain that belongs to another profile in the same profiles folder; `access.status` is one of the four values; `min_interval_seconds >= 1.0`; no key named like a credential (`token`, `password`, `api_key`, `cookie`).
 - News: `kind` is one of the four news kinds; `domains` is non-empty; `article_url_pattern` compiles as a regular expression; at least one discovery method is present; every `site_search` template holds `{query}`, may hold `{page}`, and its host is one of the profile's domains.
 
 Sources that are cited but not collected (wire services, official bodies, any other named organisation) need no profile. They are `Source` nodes with `in_corpus = false`, created in the run graph only, from the names in `run.toml` `[[cited_sources]]`, from the attribution name list shipped with the news adapter, or from the host of a link (Component 3.1).
@@ -1445,7 +1488,7 @@ def read_seeds(seeds: SeedSettings, profiles: Mapping[str, SourceProfile], prima
 - Upstream walk (Algorithm A15): body links are canonicalised and followed up to `follow_depth` hops from a seed (0 reads no upstream page), taking at most `max_links_per_document` distinct links per document in ascending URL order, and reading at most `max_upstream_pages` pages over all seeds. A linked page on an included profile's domains becomes a counted document of that profile with `found_by = "upstream"`; a page on a host in `[primary] domains` becomes a primary document; any other page is stored as a reference document (`status = "reference"`, headline and date only). Pages are read in breadth-first order by (depth, canonical URL), and each canonical URL is requested at most once per run, so the same seeds and cache give the same documents in the same order.
 - When `max_upstream_pages` is reached, no further upstream request is sent; each page not read adds one to the originating seed's `upstream_skipped_cap`, and the `collect` stage ends with `PARTIAL`.
 - A seed or upstream page that `robots.txt` disallows for tracehound is not requested and not looked up in an archive; it is recorded in `seeds.json` as missing with reason `robots`. A seed or page that cannot be read for another reason (`paywall`, `login`, `bot_check`, `http_error`, `timeout`, `network`, `empty_text`, …) is recorded as missing with that reason. An unreadable seed gets no `Document` (the exception in Requirement 8.4); no links are followed from an unreadable seed or page, it does not count towards `max_upstream_pages`, and the walk continues with the remaining seeds and pages. With `archive_fallback` on, a seed or upstream page on an included profile's domains is treated like any other page of that profile under Component 2.10.
-- Credits in the seed and its upstream documents ("according to Example Wire") are followed through credit resolution against the collected sources (Component 4.6). A credited source that has a profile in `sources/` but is not included in the run is listed in `seeds.json` as not collected; it is not added automatically.
+- Credits in the seed and its upstream documents ("according to Example Wire") are followed through credit resolution against the collected sources (Component 4.6). A credited source that has a profile in the run's profiles folder but is not included in the run is listed in `seeds.json` as not collected; it is not added automatically.
 - Downstream of a seed comes from the documents discovered in the run's sources as usual; the report's tracing views start from the seed.
 - `trace <run> --url <url>` accepts a readable seed's URL as given or in canonical form and prints the seed document's upstream nodes (including the documents read on its upstream walk), its downstream documents, and its direct and total reach. A seed recorded as missing has no document, so `trace` exits `USAGE` as for any unknown URL (Requirement 1.16).
 - `seeds.json` records every seed with its outcome and every upstream page recorded as missing with its reason; the report lists the seeds and their reach.
@@ -2511,7 +2554,7 @@ class SourceNode(TypedDict):
     pagerank_unweighted: float | None
 ```
 
-**Validation Rules**: `key` unique; completeness counts are non-negative and satisfy the funnel identities; `in_corpus = False` sources have no completeness counts; run-local `site_<host>` sources created for seeds outside the included profiles have `in_corpus = true`, no profile file, and are counted in the run-level seed record instead; cited-but-not-collected sources exist only in the run graph and have no profile file.
+**Validation Rules**: `key` unique; completeness counts are non-negative and satisfy the funnel identities; `in_corpus = False` sources have no completeness counts; run-local `site_<host>` sources created for seeds outside the included profiles have `in_corpus = true`, no profile file, and are counted in the run-level seed record instead; cited-but-not-collected sources exist only in the run graph and have no profile file. Merge rules (Component 1.5): `in_corpus` stays true once true, and a cited-only row (`in_corpus = false`) fills only properties that are unset, so it never clears or replaces a profile source's `name`, `region`, `kind`, access notes or counts; a null in any row leaves the stored value unchanged.
 
 #### Node: `Run` (key `id`)
 
@@ -2629,7 +2672,7 @@ class DocumentNode(TypedDict):
     pagerank_unweighted: float | None
 ```
 
-**Validation Rules**: `id` unique; `status = "ok"` implies a headline and a `text_status`; `counted` implies `status = "ok"`, a non-null `profile` and `type <> "primary"`; `access = "archived"` only for documents read in a generation with `archive_fallback = true`; `tone` is in [−2, 2] when present and is null for domains where tone does not apply; `tone_raters` is 0 to 3; `copies` equals the number of records in `collect/copies.jsonl` whose `kept` is this document; at most two excerpts per document in total (the summary and at most one `CARRIES` quote). Full text is never stored.
+**Validation Rules**: `id` unique; `status = "ok"` implies a headline and a `text_status`; `counted` implies `status = "ok"`, a non-null `profile` and `type <> "primary"`; `access = "archived"` only for documents read in a generation with `archive_fallback = true`; `tone` is in [−2, 2] when present and is null for domains where tone does not apply; `tone_raters` is 0 to 3; `copies` equals the number of records in `collect/copies.jsonl` whose `kept` is this document; at most two excerpts per document in total (the summary and at most one `CARRIES` quote). Full text is never stored. Merge rules (Component 1.5): a reference-document row never overwrites a document whose stored status is `ok` or `unreadable`; its `status`, `counted` and `type` are kept and only unset properties are filled. A null in any row leaves the stored value unchanged (for example `embedding`), except that a collected-document row writes `status`, `text_status` and `reason` together.
 
 #### Node: `Claim` (key `key`)
 
@@ -4163,26 +4206,74 @@ Algorithm A12 runs `resolve_credits` and then `trim_source_credits` inside one t
 
 ```cypher
 // upsert_documents.cypher
-// does: merges Document nodes from $rows; sets every listed property, so the same rows give the same graph
+// does: merges Document nodes from $rows under the merge rules (Component 1.5); the same rows give the same graph
 // params: $rows
 // mode: write
 UNWIND $rows AS r
+// The subquery runs once per row, so a later row for the same id sees what an earlier row wrote,
+// in the same batch as in a later one.
+CALL (r) {
 MERGE (d:Document {id: r.id})
-SET d.url = r.url, d.canonical_url = r.canonical_url, d.external_ids = r.external_ids,
-    d.profile = r.profile, d.date = r.date,
-    d.published_at = r.published_at, d.date_estimated = r.date_estimated,
-    d.headline = r.headline, d.headline_rebuilt = r.headline_rebuilt, d.summary = r.summary,
-    d.authors = r.authors, d.venue = r.venue,
-    d.type = r.type, d.status = r.status, d.counted = r.counted, d.found_by = r.found_by,
-    d.text_status = r.text_status, d.reason = r.reason,
-    d.generation = coalesce(d.generation, r.generation),
-    d.copies = r.copies, d.copy_sources = r.copy_sources, d.copy_urls = r.copy_urls,
-    d.earliest_copy_at = r.earliest_copy_at,
-    d.subject_mentions = r.subject_mentions, d.word_count = r.word_count,
-    d.embedding = vector(r.embedding, 256, FLOAT32)
+WITH d, r,
+     (coalesce(d.status, '') IN ['ok', 'unreadable'] AND r.status = 'reference') AS keep
+// keep: a reference row meeting a collected document fills only unset properties.
+// Otherwise the row's value wins, and a null in the row leaves the stored value.
+SET d.status      = CASE WHEN keep THEN d.status      ELSE r.status      END,
+    d.counted     = CASE WHEN keep THEN d.counted     ELSE r.counted     END,
+    d.type        = CASE WHEN keep THEN d.type        ELSE r.type        END,
+    d.text_status = CASE WHEN keep THEN d.text_status ELSE r.text_status END,
+    d.reason      = CASE WHEN keep THEN d.reason      ELSE r.reason      END,
+    d.url              = coalesce(CASE WHEN keep THEN d.url END, r.url, d.url),
+    d.canonical_url    = coalesce(CASE WHEN keep THEN d.canonical_url END, r.canonical_url, d.canonical_url),
+    d.external_ids     = coalesce(CASE WHEN keep THEN d.external_ids END, r.external_ids, d.external_ids),
+    d.profile          = coalesce(CASE WHEN keep THEN d.profile END, r.profile, d.profile),
+    d.date             = coalesce(CASE WHEN keep THEN d.date END, r.date, d.date),
+    d.published_at     = coalesce(CASE WHEN keep THEN d.published_at END, r.published_at, d.published_at),
+    d.date_estimated   = coalesce(CASE WHEN keep THEN d.date_estimated END, r.date_estimated, d.date_estimated),
+    d.headline         = coalesce(CASE WHEN keep THEN d.headline END, r.headline, d.headline),
+    d.headline_rebuilt = coalesce(CASE WHEN keep THEN d.headline_rebuilt END, r.headline_rebuilt, d.headline_rebuilt),
+    d.summary          = coalesce(CASE WHEN keep THEN d.summary END, r.summary, d.summary),
+    d.authors          = coalesce(CASE WHEN keep THEN d.authors END, r.authors, d.authors),
+    d.venue            = coalesce(CASE WHEN keep THEN d.venue END, r.venue, d.venue),
+    d.found_by         = coalesce(CASE WHEN keep THEN d.found_by END, r.found_by, d.found_by),
+    d.access           = coalesce(CASE WHEN keep THEN d.access END, r.access, d.access),
+    d.generation       = coalesce(d.generation, r.generation),
+    d.copies           = coalesce(CASE WHEN keep THEN d.copies END, r.copies, d.copies),
+    d.copy_sources     = coalesce(CASE WHEN keep THEN d.copy_sources END, r.copy_sources, d.copy_sources),
+    d.copy_urls        = coalesce(CASE WHEN keep THEN d.copy_urls END, r.copy_urls, d.copy_urls),
+    d.earliest_copy_at = coalesce(CASE WHEN keep THEN d.earliest_copy_at END, r.earliest_copy_at, d.earliest_copy_at),
+    d.subject_mentions = coalesce(CASE WHEN keep THEN d.subject_mentions END, r.subject_mentions, d.subject_mentions),
+    d.word_count       = coalesce(CASE WHEN keep THEN d.word_count END, r.word_count, d.word_count),
+    d.embedding        = CASE WHEN r.embedding IS NULL OR (keep AND d.embedding IS NOT NULL) THEN d.embedding
+                              ELSE vector(r.embedding, 256, FLOAT32) END
+}
 ```
 
-`generation` keeps the generation that first added the node, so a document upgraded from `reference` to `ok` in a later generation still shows when it entered the graph. The vector dimension in this file follows the default embedder. When the optional embedder is used, a second query file with its dimension is selected by name (see open question Q9).
+```cypher
+// upsert_sources.cypher
+// does: merges Source nodes from $rows by key under the merge rules (Component 1.5): in_corpus stays true once true, a cited-only row (in_corpus false) sets only unset properties, and a null never clears a stored value; the same rows give the same graph
+// params: $rows
+// mode: write
+UNWIND $rows AS r
+// The subquery runs once per row, so a later row for the same key sees what an earlier row wrote,
+// in the same batch as in a later one.
+CALL (r) {
+MERGE (s:Source {key: r.key})
+WITH s, r, NOT coalesce(r.in_corpus, false) AS fill
+// fill: a cited-only row fills only unset properties. Otherwise the row's value wins,
+// and a null in the row leaves the stored value.
+SET s.in_corpus     = coalesce(s.in_corpus, false) OR coalesce(r.in_corpus, false),
+    s.name          = coalesce(CASE WHEN fill THEN s.name END, r.name, s.name),
+    s.region        = coalesce(CASE WHEN fill THEN s.region END, r.region, s.region),
+    s.kind          = coalesce(CASE WHEN fill THEN s.kind END, r.kind, s.kind),
+    s.access_status = coalesce(CASE WHEN fill THEN s.access_status END, r.access_status, s.access_status),
+    s.access_note   = coalesce(CASE WHEN fill THEN s.access_note END, r.access_note, s.access_note)
+}
+```
+
+**Each row in its own subquery.** Relate evaluates a `WITH … AS keep` (or `AS fill`) expression for every row of an `UNWIND` batch before any `SET` in that batch runs. With `MERGE`, `WITH` and `SET` written directly after `UNWIND`, two rows for the same key in one batch would both read the node as it was before the batch, and the second row could overwrite what the first wrote in a way the merge rules forbid (for example a reference row replacing a collected document's `status`). Wrapping `MERGE`, `WITH` and `SET` in a per-row `CALL (r) { … }` subquery makes each row read the node after every earlier row in the batch has been written, so a batch gives the same graph as writing each of its rows in a separate batch. The rule: **upserts that apply merge rules evaluate each row in its own subquery.** Writes that only create or merge without reading stored values may use the plain `UNWIND $rows AS r MERGE …` form.
+
+`generation` keeps the generation that first added the node, so a document upgraded from `reference` to `ok` in a later generation still shows when it entered the graph. `keep` is computed from the stored node before the `SET`, so a reference row that arrives after collection, or again on a rerun, changes nothing that collection wrote. `upsert_sources.cypher` follows the same pattern with `s.in_corpus = coalesce(s.in_corpus, false) OR coalesce(r.in_corpus, false)` and the fill-only branch taken when `r.in_corpus` is not true. The vector dimension in this file follows the default embedder. When the optional embedder is used, a second query file with its dimension is selected by name (see open question Q9). The vector dimension in this file follows the default embedder. When the optional embedder is used, a second query file with its dimension is selected by name (see open question Q9).
 
 ### Cypher: before and after the event date
 
@@ -4241,7 +4332,7 @@ ORDER BY source, side
 
 ### `check_profile(path) -> list[str]` with the run's adapter
 
-**Preconditions:** `path` is a TOML file in `sources/`.
+**Preconditions:** `path` is a TOML file in the profiles folder (`sources/` by default, or `--sources-dir`, or the run's `[sources] dir`).
 
 **Postconditions:**
 - Returns the shared problems followed by the problems reported by the adapter the profile names.
@@ -4299,6 +4390,7 @@ ORDER BY source, side
 
 **Postconditions:**
 - Writing the same rows twice leaves the graph unchanged (same nodes, relationships and property values).
+- The upsert queries never downgrade a stored node: `Source.in_corpus` stays true once true; a cited-only Source row and a reference-document row merged into a collected Document fill only unset properties; a null in a row never clears a stored value, apart from the read outcome (`status`, `text_status`, `reason`) written together by a collected-document row.
 - Either a whole batch is committed or none of it is.
 
 ### `snapshot_store(source, target)`
@@ -4348,10 +4440,12 @@ ORDER BY source, side
 ### Command line, news, with a configured provider
 
 ```bash
+uvx tracehound sources --check --sources-dir ./sources --json   # check the profiles in the folder
 uvx tracehound init demo --adapter news --topic "Coverage of the Example Person resignation" \
     --subject "Example Person" --alias "E. Person" \
     --start 2025-03-01 --end 2025-03-31 --event 2025-03-10 \
-    --sources examplewire,examplenews,exampletimes
+    --sources examplewire,examplenews,exampletimes \
+    --sources-dir ./sources                           # recorded in run.toml as an absolute [sources] dir
 uvx tracehound collect demo --json
 uvx tracehound cite demo
 uvx tracehound claims demo --plan                     # requests and estimated tokens, no calls
@@ -4802,12 +4896,18 @@ For any two or more finished runs, `compare` leaves every run's `.rl` file and f
 
 **Validates: Requirements 47.1, 47.2, 47.3, 47.4, 47.5**
 
+### Property 54: Upserts never downgrade a node
+
+For any sequence of `upsert_sources` and `upsert_documents` rows for the same keys, written in any order and in any batch split: a Source's `in_corpus` is true if any row for it had `in_corpus = true`; a Source property that a row with `in_corpus = true` set to a non-null value is changed afterwards only by another row with `in_corpus = true`; a Document that any collected-document row wrote keeps the `status`, `counted` and `type` of the last collected-document row, whatever reference-document rows came before or after it; and no property holding a non-null value becomes null, apart from `text_status` and `reason` written by a collected-document row. Writing the whole sequence a second time leaves the graph unchanged. [Part 1]
+
+**Validates: Requirements 4.16, 3.7**
+
 ## Error Handling
 
 ### Error Scenario 1: Invalid configuration or profile
 
-**Condition**: `run.toml` or a profile fails validation (bad window, event date outside the window, unknown source key, unknown setting, a literal key value, an invalid `[adapter]` table).
-**Response**: Exit `USAGE`, naming the file, the field and the rule. A key value is never echoed.
+**Condition**: `run.toml` or a profile fails validation (bad window, event date outside the window, unknown source key, unknown setting, a literal key value, an invalid `[adapter]` table), or the profiles folder named by `--sources-dir` or `[sources] dir` does not exist or is not a folder.
+**Response**: Exit `USAGE`, naming the file or folder, the field and the rule. A key value is never echoed.
 **Recovery**: The user fixes the file and reruns. Nothing was written.
 
 ### Error Scenario 2: Profile for another adapter
@@ -5017,6 +5117,7 @@ During the build, Relate's MCP server is used as a development aid to check Rela
 | `relate-db` (import `relate`) | Graph store, Cypher queries | Behind `graph/interface.py` only |
 | `trafilatura` | Text and metadata extraction for the news adapter and primary documents | |
 | `lxml` | Hardened parsing of sitemaps, feeds and listing pages | Already a dependency of `trafilatura`; declared because tracehound imports it directly |
+| `tzdata` | IANA time zone database for `zoneinfo`, which validates `window.timezone` | Declared as `tzdata; sys_platform == "win32"`, without pins: Windows has no system zone database, while other platforms provide one |
 
 Everything else uses the standard library: `argparse`, `tomllib`, `urllib.request`, `urllib.robotparser`, `http.server`, `concurrent.futures`, `hashlib`, `statistics`, `json`, `re`, `shutil`, `importlib.resources`, `importlib.metadata` (adapter entry points). The papers adapter calls OpenAlex's public API over HTTPS through the shared fetcher; no client library is needed.
 

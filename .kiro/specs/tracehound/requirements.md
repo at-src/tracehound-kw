@@ -32,11 +32,12 @@ These requirements are derived from the design document for the same feature and
 - **Reference_Document**: A Document with status `reference`: a cited paper held as metadata only, outside the corpus.
 - **Cited_Source**: A Source that is cited but not collected, stored with `in_corpus = false`.
 - **Adapter**: A domain module implementing the adapter interface in `adapters/base.py`.
-- **Adapter_Registry**: The lookup of Adapters by name, filled from the `tracehound.adapters` entry-point group.
+- **Adapter_Registry**: The lookup of Adapters by name in `adapters/base.py`, filled from the `tracehound.adapters` entry-point group.
 - **News_Adapter**: The Adapter for the `news` domain.
 - **Papers_Adapter**: The Adapter for the `papers` domain, reading OpenAlex.
 - **Fake_Adapter**: A test-only Adapter with domain `fake`, its own document types, citation kind and analyses.
-- **Source_Profile**: One self-contained TOML file in `sources/` describing one source and naming its Adapter.
+- **Source_Profile**: One self-contained TOML file in the Profiles_Folder describing one source and naming its Adapter.
+- **Profiles_Folder**: The folder that holds the Source_Profiles: `./sources` by default, or the folder named by the global `--sources-dir` option; for a Run, the absolute folder recorded in `run.toml` as `[sources] dir`. Source_Profiles are read and checked by the Source_Profile loader in `profiles.py`.
 - **Analysis_Registry**: The list of analyses in `analyse/registry.py`, each declaring its stage, domains, model use and report sections.
 - **Stage**: One pipeline step run by one subcommand: init, collect, cite, claims, resolve, tone, language, rank, export, report.
 - **Fetcher**: The shared HTTP client in `collect/fetch.py` through which every network read passes.
@@ -107,7 +108,7 @@ These requirements are derived from the design document for the same feature and
 
 #### Acceptance Criteria
 
-1. THE CLI SHALL provide the subcommands `init`, `sources`, `adapters`, `collect`, `cite`, `claims`, `resolve`, `tone`, `language`, `rank`, `export`, `report`, `run`, `update`, `diff`, `compare`, `trace`, `query`, `status`, `serve` and `skill`, each named as a single lowercase word, and the global options `--json`, `--runs-dir`, `--quiet` and `--version`.
+1. THE CLI SHALL provide the subcommands `init`, `sources`, `adapters`, `collect`, `cite`, `claims`, `resolve`, `tone`, `language`, `rank`, `export`, `report`, `run`, `update`, `diff`, `compare`, `trace`, `query`, `status`, `serve` and `skill`, each named as a single lowercase word, and the global options `--json`, `--runs-dir`, `--sources-dir`, `--quiet` and `--version`.
 2. THE CLI SHALL complete every subcommand without reading from standard input and without waiting for user input, including when standard input is closed or empty.
 3. WHEN a subcommand is run with `--json`, THE CLI SHALL print exactly one JSON object to standard output and nothing else, containing `ok`, `command`, `run`, `generation`, `exit_code`, `result`, `warnings` and `errors`, where `exit_code` equals the process exit code, `command` names the subcommand that was run, and each entry in `errors` carries an error code and a message.
 4. THE CLI SHALL write logs and progress messages to standard error in every output mode, so that standard output under `--json` holds only the JSON object.
@@ -145,8 +146,11 @@ These requirements are derived from the design document for the same feature and
 11. FOR ALL valid run configurations, writing then loading SHALL produce a configuration equal to the original in every field (round-trip property).
 12. THE Run_Configuration SHALL bind each run to exactly one Adapter, the one named in `run.adapter`.
 13. IF the settings check of the Adapter named in `run.adapter` reports one or more problems with the `[adapter]` table, THEN THE Run_Configuration SHALL reject the file with USAGE and an error message listing each reported problem.
-14. IF a key in `sources.include` names no Source_Profile in `sources/`, or names a Source_Profile that the Source_Profile loader rejects, THEN THE Run_Configuration SHALL reject the file with USAGE and an error message naming the key.
+14. IF a key in `sources.include` names no Source_Profile in the run's Profiles_Folder, or names a Source_Profile that the Source_Profile loader rejects, THEN THE Run_Configuration SHALL reject the file with USAGE and an error message naming the key.
 15. IF the Run_Configuration rejects the configuration given to `tracehound init <run>`, THEN THE CLI SHALL exit with USAGE without creating the Run_Folder, `run.toml` or the Graph.
+16. WHEN `tracehound init <run>` creates a run, THE Run_Configuration SHALL write to `run.toml` a `[sources] dir` key holding the absolute path of the Profiles_Folder, taken from `[sources] dir` in the `--from-config` file when that file sets it and otherwise from the `--sources-dir` option (default `./sources`), where a relative path is resolved against the folder holding the TOML file it appears in, or against the current working folder for `--sources-dir`.
+17. WHEN any subcommand other than `init` and `sources` reads Source_Profiles for an existing run, THE CLI SHALL read them only from the folder recorded in that run's `[sources] dir`, whatever the current working folder or the `--sources-dir` value.
+18. IF the Profiles_Folder named by `--sources-dir` or `[sources] dir` does not exist or is not a folder, THEN THE CLI SHALL exit with USAGE, naming the folder, without creating the Run_Folder and without writing to the Graph or the Run_Folder.
 
 ### Requirement 3: Graph store and query files
 
@@ -193,6 +197,7 @@ These requirements are derived from the design document for the same feature and
 13. THE Graph SHALL hold a `MENTIONS` relationship from a Document to a Statement only where the Document is a Counted_Document whose date is on or after the Statement's date, and SHALL set the relationship's `via` to include `link` only where the Document has a `CITES` relationship to the Statement's primary Document.
 14. WHEN the PageRank_Driver finishes, THE Graph SHALL store on each ranked Document and each ranked Source a `pagerank` value for the main PageRank_Variant and a `pagerank_d50`, a `pagerank_d95` and a `pagerank_unweighted` value for the three sensitivity PageRank_Variants.
 15. THE Graph SHALL store on each Document a `found_by` value of exactly one of `listing`, `search`, `seed`, `upstream`, `link_list`, `citation` or `primary`, and an Access_Value of exactly one of `direct` or `archived`, where `archived` is stored only for a Document read from a Wayback capture in a Generation with Archive_Fallback on.
+16. WHEN a write query merges a row into a Source or Document node that already exists, THE Graph_Store SHALL leave the stored node no less complete than before: a Source's `in_corpus` SHALL stay true once true; a row with `in_corpus = false` SHALL set only Source properties that are still unset, leaving the `name`, `region` and every other property already set unchanged; a Reference_Document row merged into a Document whose stored status is `ok` or `unreadable` SHALL leave that Document's `status`, `counted` and `type` unchanged and set only properties that are still unset; and a null value in any row SHALL leave the stored value of that property unchanged (for example `embedding` or `region`), except that a row for a collected Document SHALL write `status`, `text_status` and `reason` together, so that a successful re-read under Requirement 8.6 clears the earlier unreadable reason.
 
 ### Requirement 5: Adapter interface and registry
 
@@ -349,13 +354,14 @@ These requirements are derived from the design document for the same feature and
 
 #### Acceptance Criteria
 
-1. THE tracehound repository SHALL hold exactly one Source_Profile file per collected source in `sources/`, each a self-contained TOML file, and WHEN a new Source_Profile file that passes every check in criteria 2 to 4 is added to `sources/`, THE CLI SHALL list it under `tracehound sources` and THE Run_Configuration SHALL accept its key in `sources.include`, with no change to any other file in the repository.
-2. WHEN the Source_Profile loader checks a Source_Profile, THE Source_Profile loader SHALL report one problem for each of these shared checks that fails: `key` matches `^[a-z0-9_]{2,32}$`; `key` equals the file name without its `.toml` extension; `adapter` names an Adapter in the Adapter_Registry; no entry in `domains` is also an entry in the `domains` of another Source_Profile in `sources/`; `access.status` is exactly one of `open`, `partial`, `paywalled` or `blocked`; and `min_interval_seconds`, when set, is a number greater than or equal to 1.0.
+1. THE tracehound repository SHALL hold exactly one Source_Profile file per collected source in `sources/`, each a self-contained TOML file, and WHEN a new Source_Profile file that passes every check in criteria 2 to 4 is added to a Profiles_Folder, THE CLI SHALL list it under `tracehound sources` for that folder and THE Run_Configuration SHALL accept its key in `sources.include` for a run whose Profiles_Folder is that folder, with no change to any other file in the repository.
+2. WHEN the Source_Profile loader checks a Source_Profile, THE Source_Profile loader SHALL report one problem for each of these shared checks that fails: `key` matches `^[a-z0-9_]{2,32}$`; `key` equals the file name without its `.toml` extension; `adapter` names an Adapter in the Adapter_Registry; no entry in `domains` is also an entry in the `domains` of another Source_Profile in the same Profiles_Folder; `access.status` is exactly one of `open`, `partial`, `paywalled` or `blocked`; and `min_interval_seconds`, when set, is a number greater than or equal to 1.0.
 3. WHEN the News_Adapter's profile check receives a Source_Profile, THE News_Adapter SHALL report one problem for each of these checks that fails: `kind` is exactly one of `news service`, `newspaper`, `broadcaster` or `magazine`; `domains` holds at least one entry; `article_url_pattern` compiles as a regular expression; and at least one of the discovery methods `news_sitemap`, `sitemap_index`, `rss`, `topic_pages` or `archive_pages` holds at least one URL.
 4. IF a Source_Profile contains, in any table, a key whose name is `token`, `password`, `api_key` or `cookie`, or contains one of those words, compared without regard to case, THEN THE Source_Profile loader SHALL reject the file and report a problem naming the file and the key, and neither the problem nor any other output SHALL contain the key's value.
 5. WHEN the shared checks of criterion 2 have run on a Source_Profile whose `adapter` names an Adapter in the Adapter_Registry, THE Source_Profile loader SHALL pass that Source_Profile to the profile check of that Adapter only, and IF `adapter` names no Adapter in the Adapter_Registry, THEN THE Source_Profile loader SHALL pass the Source_Profile to no Adapter's profile check.
 6. IF any check in criteria 2 to 5 reports one or more problems for a Source_Profile, THEN THE Source_Profile loader SHALL reject that Source_Profile, report every problem found with the file name and the field it concerns rather than only the first, and leave every other Source_Profile's result unchanged, and THE CLI SHALL exit with USAGE without writing to the Graph or the Run_Folder.
 7. IF a Source_Profile does not set `min_interval_seconds`, THEN THE Source_Profile loader SHALL accept it and THE Fetcher SHALL use 2.0 seconds as the interval for that profile's hosts.
+8. WHEN `tracehound sources` is invoked, with or without `--check`, THE CLI SHALL read Source_Profiles only from the Profiles_Folder named by `--sources-dir`, or from `./sources` under the current working folder when `--sources-dir` is not given.
 
 ### Requirement 15: News discovery
 

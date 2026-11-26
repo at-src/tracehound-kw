@@ -11,8 +11,8 @@ tracehound/
 ├── src/tracehound/
 │   ├── cli.py              # entry point and subcommands
 │   ├── errors.py           # exit codes, exception types, exception → exit code mapping
-│   ├── config.py           # run configuration: topic, window, sources
-│   ├── profiles.py         # source profile loader and checks, `sources` subcommand
+│   ├── config.py           # run configuration: topic, window, sources (include and profiles folder)
+│   ├── profiles.py         # source profile loader and checks (shared, adapter, sources.include), `sources` subcommand
 │   ├── runs.py             # run folder state: manifest.json and the shared stage runner (generations, snapshots)
 │   ├── graph/
 │   │   ├── interface.py    # the store interface every backend implements
@@ -24,14 +24,17 @@ tracehound/
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   └── prompts/        # prompt templates (.txt)
-│   ├── diff.py             # changes between generations of a run
-│   ├── adapters/           # base.py (interface), registry.py, news/, papers/
+│   ├── adapters/
+│   │   ├── base.py         # adapter interface and registry: entry-point loading, get_adapter, rejected adapters, `adapters` subcommand
+│   │   ├── news.py         # news adapter
+│   │   ├── papers.py       # papers adapter (OpenAlex)
 │   │   └── lexicons/       # adapter word lists (.toml)
 │   ├── report/
 │   │   ├── export.py       # graph → report JSON
+│   │   ├── diff.py         # changes between generations of a run
 │   │   └── site/           # static report template
 │   └── skill/              # agent skill files shipped in the package
-├── sources/                # one profile file per source
+├── sources/                # one profile file per source (default profiles folder; `--sources-dir` names another)
 ├── examples/               # finished example reports with their .rl graphs
 ├── tests/
 │   ├── conftest.py         # blocks sockets to any host other than 127.0.0.1
@@ -58,6 +61,7 @@ tracehound/
 ## Conventions
 
 - **Modules depend on `graph/interface.py`, never on `relate_store.py`.**
+- **The core imports only `adapters/base.py`** from `adapters/`, never `news.py` or `papers.py`.
 - **Queries** live in `src/tracehound/graph/queries/`, one per file, named after what they return (`first_reporter.cypher`, `reach.cypher`). No Cypher strings in Python code.
 - **Source profiles** are self-contained files in `sources/`, one per outlet or site. Adding a source needs no code changes elsewhere.
 - **Run output** goes to `runs/<run-name>/`: the `.rl` graph, cached pages, model inputs and outputs, and the report. Finished examples are copied into `examples/`.
