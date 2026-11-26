@@ -146,28 +146,34 @@ UNKNOWN_ID = "d-unknown"
 def _params(name: str, documents: list[dict], source_keys: list[str]) -> list[dict | None]:
     """Parameter sets to run read query ``name`` with; a read query with unknown parameters fails the test."""
     info_params = set({q.name: q.params for q in list_queries()}[name])
-    if not info_params:
-        return [None]
-    if info_params == {"url"}:
+    # $limit always takes LIMIT, so a query whose only parameter is $limit needs no entry here.
+    extra = {"limit": LIMIT} if "limit" in info_params else {}
+    rest = info_params - {"limit"}
+    ids = sorted(d["id"] for d in documents) + [UNKNOWN_ID]
+    if not rest:
+        sets: list[dict] = [{}]
+    elif rest == {"url"}:
         urls = {d["url"] for d in documents}
         urls |= {d["canonical_url"] for d in documents if d["canonical_url"]}
         urls |= {u for d in documents for u in d["copy_urls"]}
         urls.add("https://nowhere.test/")
-        return [{"url": u} for u in sorted(urls)]
-    ids = sorted(d["id"] for d in documents) + [UNKNOWN_ID]
-    if info_params == {"limit"}:
-        return [{"limit": LIMIT}]
-    if info_params == {"id"}:
-        return [{"id": i} for i in ids]
-    if info_params == {"ids"}:
-        return [{"ids": None}, {"ids": ids}, {"ids": ids[:1]}, {"ids": []}]
-    if info_params == {"id", "limit"}:
-        return [{"id": i, "limit": LIMIT} for i in ids]
-    if info_params == {"from", "to"}:
+        sets = [{"url": u} for u in sorted(urls)]
+    elif rest == {"id"}:
+        sets = [{"id": i} for i in ids]
+    elif rest == {"ids"}:
+        sets = [{"ids": None}, {"ids": ids}, {"ids": ids[:1]}, {"ids": []}]
+    elif rest == {"event"}:
+        dates = sorted(d["date"] for d in documents if d["date"])
+        inside = dates[len(dates) // 2] if dates else "2025-01-01"
+        sets = [{"event": inside}, {"event": "0001-01-01"}]
+    elif rest == {"from", "to"}:
         targets = ids + sorted(source_keys)
         starts = list(dict.fromkeys(ids[:3] + [UNKNOWN_ID]))
-        return [{"from": a, "to": b} for a in starts for b in targets]
-    raise AssertionError(f"no parameters known for read query {name}: {sorted(info_params)}")
+        sets = [{"from": a, "to": b} for a in starts for b in targets]
+    else:
+        raise AssertionError(f"no parameters known for read query {name}: {sorted(info_params)}")
+    out = [{**s, **extra} for s in sets]
+    return [p or None for p in out]
 
 
 def _results(store, documents: list[dict], source_keys: list[str]) -> dict:

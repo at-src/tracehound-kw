@@ -1,10 +1,13 @@
-"""The model stages end to end on a news-domain stub adapter: init, collect, cite, claims, resolve, tone and rank
-through the CLI with the fake model provider (Requirements 4.10, 20.2, 22.1, 23.8, 24.1, 18.1).
+"""The model stages end to end on a news-domain stub adapter: init, collect, cite, claims, resolve, tone, language
+and rank through the CLI with the fake model provider (Requirements 4.10, 20.2, 22.1, 23.8, 24.1, 18.1, 26.1-26.6,
+41.3-41.6).
 
-The stub is the fake adapter under domain ``news``, allowing tone, whose
-citations are credits: a sentence that names another source's profile name
-credits that source. Outlet beta repeats outlet alpha's headline claim one day
-later and credits alpha, so the credit resolves to alpha's document.
+The stub is the fake adapter under domain ``news``, allowing tone, language and
+statements, whose citations are credits: a sentence that names another
+source's profile name credits that source. Outlet beta repeats outlet alpha's
+headline claim one day later and credits alpha, so the credit resolves to
+alpha's document. One configured statement is matched by phrase in beta's
+headline.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from dataclasses import dataclass
 import pytest
 
 from tests.fakes.adapter import FAKE_ANALYSES, FakeAdapter, FakeRecord
+from tracehound.analyse import stats
 from tracehound.cli import main
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import open_store
@@ -36,6 +40,18 @@ status = "open"
 """
 
 
+STATEMENT_CONFIG = """\
+[model]
+provider = "fake"
+
+[[statements]]
+key = "pier_vote"
+label = "Harbour Board statement on the pier vote"
+date = 2025-03-02
+patterns = ["pier vote"]
+"""
+
+
 @dataclass(frozen=True)
 class StubCredit:
     citing: str
@@ -50,7 +66,7 @@ class NewsCreditStub(FakeAdapter):
     """The fake adapter under domain ``news``, allowing tone, with credits by source name."""
 
     domain = "news"
-    analyses = FAKE_ANALYSES | {"tone"}
+    analyses = FAKE_ANALYSES | {"tone", "language", "statements"}
 
     def find_citations(self, doc, ctx):  # noqa: ANN001, ANN201
         out = []
@@ -95,7 +111,7 @@ def test_model_pipeline_with_fake_provider(tmp_path, monkeypatch, capsys, stub):
     sources.mkdir()
     for key in ("alpha", "beta"):
         (sources / f"{key}.toml").write_text(PROFILE_TOML.format(key=key), encoding="utf-8")
-    (tmp_path / "base.toml").write_text('[model]\nprovider = "fake"\n', encoding="utf-8")
+    (tmp_path / "base.toml").write_text(STATEMENT_CONFIG, encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     stub.load(RECORDS)
     runs = tmp_path / "runs"
@@ -115,6 +131,7 @@ def test_model_pipeline_with_fake_provider(tmp_path, monkeypatch, capsys, stub):
     resolved = cli("resolve", "demo")
     assert resolved["credits_resolved"] == 1
     cli("tone", "demo")
+    cli("language", "demo")
     cli("rank", "demo")
 
     store = open_store(graph_path(runs / "demo"), read_only=True)
@@ -123,8 +140,20 @@ def test_model_pipeline_with_fake_provider(tmp_path, monkeypatch, capsys, stub):
         rels = store.read("graph_relationships")
         tone_rows = store.read("tone_rows")
         scores = [float(r["pagerank"]) for r in store.read("pagerank_scores", {"limit": 1_000_000})]
+        coverage = {name: getattr(stats, name)(store) for name in ("first_reporter", "source_table", "timeline_daily")}
+        later = store.read("later_statements", {"limit": stats.NO_LIMIT})
     finally:
         store.close()
+    carries = [r for r in rels if r["type"] == "CARRIES"]
+    assert carries and all(r["properties"].get("how") in {"asserted", "hedged", "denied", "label"} for r in carries)
+    assert any(n["label"] == "Statement" for n in nodes)
+    assert any(r["type"] == "MENTIONS" for r in rels)
+    for name, bases in (("first_reporter", ("carriers",)), ("source_table", ("documents", "rated", "carrying_edges")),
+                        ("timeline_daily", ("documents",))):
+        assert coverage[name], name
+        assert all(isinstance(row[b], int) for row in coverage[name] for b in bases), name
+    assert later and all(isinstance(r["base"], int) for r in later)
+    assert any(r["mentioning"] >= 1 for r in later)
     docs = {dict(n["properties"])["canonical_url"]: dict(n["properties"])["id"]
             for n in nodes if n["label"] == "Document"}
     assert any(n["label"] == "Claim" for n in nodes)
