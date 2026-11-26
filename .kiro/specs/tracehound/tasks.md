@@ -346,77 +346,77 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 3, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-3.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Part 4: Model steps and credit resolution
-  - [ ] 4.1 Implement the model providers
+- [x] 4. Part 4: Model steps and credit resolution
+  - [x] 4.1 Implement the model providers
     - `model/provider.py`: `ModelProvider` with `FakeProvider`, the agent handoff provider (requests written to `model/<stage>/<request-id>/`, AWAITING_MODEL while any `response.txt` is missing, nothing written to the graph while pending) and the HTTP provider (OpenAI-compatible chat completions over `urllib`, key read at call time from the variable named in `api_key_env`, never written or logged)
     - Paid-call rules: the HTTP provider is paid unless `paid = false` on a loopback host; a paid stage without `--approve-model-calls` exits NOT_APPROVED; `--plan` prints the request counts with any provider and makes no call
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.7, 20.8, 20.9, 20.10, 20.11, 20.12_
 
-  - [ ] 4.2 Implement the call log, the prompts and delimiting
+  - [x] 4.2 Implement the call log, the prompts and delimiting
     - `model/log.py`: exact inputs and outputs of every attempt under the run folder
     - `model/prompts/*.txt` system prompts with the data warning; `model/delimit.py` with markers removed from the data and present exactly once at start and end
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.9_
 
-  - [ ] 4.3 Write property test for delimiting
+  - [x] 4.3 Write property test for delimiting
     - **Property 16: Delimiting cannot be escaped**
     - Tag: `# tracehound-v1 Property 16: Delimiting cannot be escaped`
     - **Validates: Requirements 21.3**
 
-  - [ ] 4.4 Write unit tests for providers, the call log and prompts
+  - [x] 4.4 Write unit tests for providers, the call log and prompts
     - Prompt files contain the data warning; agent handoff files; paid-call plan and refusal; missing key; local HTTP provider without a key against a local test server; key never written to the run folder or logs
     - _Requirements: 20.2, 20.5, 20.6, 20.8, 20.9, 20.11, 21.1, 21.4_
 
-  - [ ] 4.5 Implement the tone stage and the `tone` subcommand
+  - [x] 4.5 Implement the tone stage and the `tone` subcommand
     - `analyse/tone.py` (Algorithms A6 and A7): counted documents sorted by id in batches of `tone_batch_size`; headline and summary only; three independent rater requests per batch; `validate_tone_response`; one retry on an invalid response; failed batches recorded and PARTIAL; median, rater count, spread and agreement written with `set_tone`; only unrated documents on update; no request when nothing is to be rated
     - `tracehound tone <run>` with `--plan` and `--approve-model-calls`, gated to news and posts
     - _Requirements: 21.7, 21.8, 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.8, 22.10, 22.11_
 
-  - [ ] 4.6 Write tests for tone response validation
+  - [x] 4.6 Write tests for tone response validation
     - Covers design Property 17 (Tone response validation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 21.7, 22.4**
 
-  - [ ] 4.7 Write tests for tone aggregation
+  - [x] 4.7 Write tests for tone aggregation
     - Covers design Property 18 (Tone aggregation bounds) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 22.6**
 
-  - [ ] 4.8 Write tests for agent handoff
+  - [x] 4.8 Write tests for agent handoff
     - Covers design Property 20 (Agent handoff equivalence) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - scripted fake agent; uses the store, `deadline=None`
     - **Validates: Requirements 20.2, 20.3**
 
-  - [ ] 4.9 Implement claim finding and the `claims` subcommand
+  - [x] 4.9 Implement claim finding and the `claims` subcommand
     - `analyse/embed.py`: default standard-library embedder (256 dimensions, design Q9)
-    - `analyse/claims.py` (Algorithm A5): subject sentences of counted documents only; deterministic local grouping with leaders and threshold; extension of saved groups on update; label requests of at most `samples_per_group` sentences per group and `claim_groups_per_call` groups per call; strict response schema with one retry; claim keys derived from group ids; one `CARRIES` per document and claim
+    - `analyse/claims.py` (Algorithm A5): subject sentences of counted documents only; deterministic local grouping with leaders and threshold; extension of saved groups on update; label requests of at most `samples_per_group` sentences per group and `claim_groups_per_call` groups per call; strict response schema with one retry; claim keys derived from the normalised label; one `CARRIES` per document and claim
     - `tracehound claims <run>` with `--plan` and `--approve-model-calls`
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.8, 23.9, 23.10_
 
-  - [ ] 4.10 Write tests for sentence grouping
+  - [x] 4.10 Write tests for sentence grouping
     - Covers design Property 19 (Sentence grouping and extension) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 23.2, 23.6**
 
-  - [ ] 4.11 Write tests for allowed model input fields
+  - [x] 4.11 Write tests for allowed model input fields
     - Covers design Property 21 (Model inputs carry only allowed fields) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 21.6, 22.1, 23.1**
 
-  - [ ] 4.12 Write unit tests for tone and claims
+  - [x] 4.12 Write unit tests for tone and claims
     - Tone request contents; validation and retry; failed batches; group extension; label acceptance and rejection
     - _Requirements: 22.2, 22.5, 22.10, 22.11, 23.3, 23.4, 23.9_
 
-  - [ ] 4.13 Implement credit resolution and the `resolve` subcommand
+  - [x] 4.13 Implement credit resolution and the `resolve` subcommand
     - `analyse/resolve.py` (Algorithm A12) with `credit_candidates`, `resolve_credits` and `trim_source_credits`: each credit sentence resolved to the earliest counted document of the credited source carrying the same claim at or before the citing document; `resolution = "claim_date"`; unresolved sentences kept on Document → Source credits; other `CITES` kinds unchanged; no model use
     - `tracehound resolve <run>`; no-op when there are no credits
     - _Requirements: 4.10, 24.1, 24.2, 24.3, 24.4, 24.5, 24.7, 24.8, 24.9_
 
-  - [ ] 4.14 Write tests for credit resolution
+  - [x] 4.14 Write tests for credit resolution
     - Covers design Property 32 (Credit resolution) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 24.1, 24.2, 24.4, 24.5**
 
-  - [ ] 4.15 Write unit tests for credit resolution
+  - [x] 4.15 Write unit tests for credit resolution
     - Hand-built graphs: resolved, unresolved, partly resolved, same-day ordering, no credits
     - _Requirements: 24.2, 24.3, 24.4, 24.8, 24.9_
 
-  - [ ] 4.16 Checkpoint: Part 4
+  - [x] 4.16 Checkpoint: Part 4
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 4, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-4.md`
     - Ensure all tests pass, ask the user if questions arise.

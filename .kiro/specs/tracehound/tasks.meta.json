@@ -19,6 +19,10 @@
     "1.20 Write property test for profiles checked by their own adapter": {
       "status": "passed",
       "lastRunTimestamp": 1795685126871
+    },
+    "4.3 Write property test for delimiting": {
+      "status": "passed",
+      "lastRunTimestamp": 1795706788739
     }
   },
   "executionHistory": {
@@ -736,6 +740,145 @@
         "executionId": "711dc102-cd03-4cf7-abb5-2db24a9d8f35",
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795705818413
+      }
+    ],
+    "4.1 Implement the model providers": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706499180
+      },
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706818483
+      }
+    ],
+    "4.5 Implement the tone stage and the `tone` subcommand": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706818422
+      },
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708572309
+      }
+    ],
+    "4.2 Implement the call log, the prompts and delimiting": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706818552
+      }
+    ],
+    "4.9 Implement claim finding and the `claims` subcommand": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706818599
+      },
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708572998
+      }
+    ],
+    "4.3 Write property test for delimiting": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706819106
+      }
+    ],
+    "4.4 Write unit tests for providers, the call log and prompts": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795706819622
+      }
+    ],
+    "4.6 Write tests for tone response validation": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708572459
+      }
+    ],
+    "4.7 Write tests for tone aggregation": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708572587
+      }
+    ],
+    "4.8 Write tests for agent handoff": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708572782
+      }
+    ],
+    "4.10 Write tests for sentence grouping": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708573931
+      }
+    ],
+    "4.11 Write tests for allowed model input fields": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708574514
+      }
+    ],
+    "4.12 Write unit tests for tone and claims": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708575417
+      }
+    ],
+    "4.13 Implement credit resolution and the `resolve` subcommand": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708576543
+      }
+    ],
+    "4.14 Write tests for credit resolution": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708577478
+      }
+    ],
+    "4.15 Write unit tests for credit resolution": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708578508
+      }
+    ],
+    "4.16 Checkpoint: Part 4": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795708578646
+      },
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795711375356
+      }
+    ],
+    "4. Part 4: Model steps and credit resolution": [
+      {
+        "executionId": "c6ff5aef-5f3f-4098-ae00-65cf534841fc",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795711375405
       }
     ]
   }
