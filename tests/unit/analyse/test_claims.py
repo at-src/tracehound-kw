@@ -288,9 +288,26 @@ def test_claims_end_to_end_and_rerun(run, monkeypatch):
     assert read_manifest(run_dir)["generations"]["1"]["stages"]["claims"]["status"] == "ok"
 
     before = graph(run_dir)
+    sentences = stored_sentences(run_dir)
+    assert [(s["dims"], s["group"] is not None) for s in sentences] == [(256, True)] * 3
+    assert sum(s["leader"] for s in sentences) == 2 and len({s["key"] for s in sentences}) == 3
     code, envelope = cli("claims", "demo")
     assert code == ExitCode.OK and envelope["result"]["requests"] == 0 and len(fake.calls) == 1
     assert graph(run_dir) == before
+    assert stored_sentences(run_dir) == sentences
+
+
+def stored_sentences(run_dir):
+    """Every Sentence node linked from its document: key, text, group, leader and embedding size."""
+    store = open_store(graph_path(run_dir), read_only=True)
+    try:
+        conn = store._connection()
+        return list(conn.execute(
+            "MATCH (d:Document)-[:HAS_SENTENCE]->(s:Sentence) RETURN s.key AS key, d.id AS doc, s.text AS text, "
+            "s.group_id AS group, s.leader AS leader, size(s.embedding) AS dims, toString(s.embedding) AS vec "
+            "ORDER BY key"))
+    finally:
+        store.close()
 
 
 def test_manifest_usage_matches_run_node_after_claims(run, monkeypatch):

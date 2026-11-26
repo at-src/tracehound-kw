@@ -35,7 +35,5 @@ SET d.status      = CASE WHEN keep THEN d.status      ELSE r.status      END,
     d.copy_urls        = coalesce(CASE WHEN keep THEN d.copy_urls END, r.copy_urls, d.copy_urls),
     d.earliest_copy_at = coalesce(CASE WHEN keep THEN d.earliest_copy_at END, r.earliest_copy_at, d.earliest_copy_at),
     d.subject_mentions = coalesce(CASE WHEN keep THEN d.subject_mentions END, r.subject_mentions, d.subject_mentions),
-    d.word_count       = coalesce(CASE WHEN keep THEN d.word_count END, r.word_count, d.word_count),
-    d.embedding        = CASE WHEN r.embedding IS NULL OR (keep AND d.embedding IS NOT NULL) THEN d.embedding
-                              ELSE vector(r.embedding, 256, FLOAT32) END
+    d.word_count       = coalesce(CASE WHEN keep THEN d.word_count END, r.word_count, d.word_count)
 }

@@ -25,7 +25,8 @@ PART_1_QUERIES = {
 
 SCHEMA_FILES = [
     "01_source_key", "02_document_id", "03_claim_key", "04_run_id", "05_document_url",
-    "06_document_text", "07_claim_text", "08_document_embedding", "09_statement_key",
+    "06_document_text", "07_claim_text", "08_sentence_embedding", "09_statement_key",
+    "10_text_doc", "11_sentence_key", "12_text_fulltext", "13_sentence_fulltext",
 ]
 
 
@@ -40,7 +41,7 @@ def _doc(i: int, **over) -> dict:
         "type": "story", "status": "ok", "counted": True, "found_by": "listing",
         "access": "direct", "text_status": "full", "reason": None, "generation": 1,
         "copies": 0, "copy_sources": [], "copy_urls": [], "earliest_copy_at": None,
-        "subject_mentions": 2, "word_count": 300, "embedding": [float(i + 1)] + [0.0] * 255,
+        "subject_mentions": 2, "word_count": 300,
     }
     row.update(over)
     return row
@@ -67,7 +68,7 @@ def _load(store) -> None:
     store.write("upsert_documents", [
         _doc(0, copy_urls=["https://mirror.test/a/0", "https://example.test/a/1"], copies=2),
         _doc(1),
-        _doc(2, status="reference", counted=False, profile=None, embedding=None,
+        _doc(2, status="reference", counted=False, profile=None,
              text_status=None, found_by="citation"),
     ])
     store.write("upsert_published", [
@@ -82,7 +83,7 @@ def _snapshot(store) -> tuple[list, list]:
 
 
 def test_part_1_query_files_have_the_expected_headers():
-    """Each Part 1 query file exists with its mode and parameters, and the schema files are 01 to 09 (Requirements 3.10, 3.16)."""
+    """Each Part 1 query file exists with its mode and parameters, and the schema files are 01 to 13 (Requirements 3.10, 3.16)."""
     infos = {i.name: i for i in interface.list_queries()}
     for name, (mode, params) in PART_1_QUERIES.items():
         assert infos[name].mode == mode, name
@@ -116,11 +117,15 @@ def test_ensure_schema_twice_keeps_constraints_and_indexes(tmp_path):
         indexes = {r["name"]: r["type"] for r in conn.execute("SHOW INDEXES")}
     finally:
         s.close()
-    assert {"source_key", "document_id", "claim_key", "run_id", "statement_key"} <= set(constraints)
+    assert {"source_key", "document_id", "claim_key", "run_id", "statement_key", "text_doc_id",
+            "sentence_key"} <= set(constraints)
     assert indexes["document_url"] == "RANGE"
     assert indexes["document_text"] == "FULLTEXT"
     assert indexes["claim_text"] == "FULLTEXT"
-    assert indexes["document_embedding"] == "VECTOR"
+    assert indexes["text_fulltext"] == "FULLTEXT"
+    assert indexes["sentence_fulltext"] == "FULLTEXT"
+    assert indexes["sentence_embedding"] == "VECTOR"
+    assert "document_embedding" not in indexes
 
 
 def test_upserts_read_back_and_are_idempotent(store):
@@ -237,7 +242,7 @@ def test_cited_only_source_row_never_downgrades_a_profile_source(store):
 def test_reference_row_never_overwrites_a_collected_document(store):
     """A reference row merged into a collected document leaves status, counted and type and fills only
     unset properties; a later collected row upgrades a reference document (Requirement 4.16)."""
-    reference = _doc(0, status="reference", counted=False, type="paper", profile=None, embedding=None,
+    reference = _doc(0, status="reference", counted=False, type="paper", profile=None,
                      text_status=None, headline="Cited title", summary=None, venue="Journal of Tests",
                      found_by="citation")
     store.write("upsert_documents", [_doc(0, venue=None)])
@@ -260,11 +265,58 @@ def test_null_never_clears_but_a_reread_clears_the_reason(store):
     and reason together, so a successful re-read clears the unreadable reason (Requirement 4.16)."""
     store.write("upsert_documents", [_doc(0, status="unreadable", counted=False, text_status=None,
                                           reason="http_404")])
-    store.write("upsert_documents", [_doc(0, embedding=None, summary=None, earliest_copy_at=None)])
+    store.write("upsert_documents", [_doc(0, summary=None, earliest_copy_at=None)])
     props = _props(store, "d-0000000000000000")
     assert props["status"] == "ok" and props["text_status"] == "full" and "reason" not in props
     assert props["summary"] == "Synthetic summary 0."
     assert store.read("document_keys")[0]["id"] == "d-0000000000000000"
+
+
+# --- full text and subject sentences (Text and Sentence nodes) ---------------------------
+
+
+def _text_and_sentences(store) -> None:
+    store.write("upsert_texts", [{"doc_id": "d-0000000000000000", "text": "Full text of item 0."},
+                                 {"doc_id": "d-0000000000000404", "text": "No such document."}])
+    store.write("upsert_sentences", [
+        {"key": "d-0000000000000000:1", "doc_id": "d-0000000000000000", "index": 1,
+         "text": "The Harbour Board said the plan was ready.", "published_at": "2025-03-01T08:00:00Z",
+         "embedding": [1.0] + [0.0] * 255},
+        {"key": "d-0000000000000001:0", "doc_id": "d-0000000000000001", "index": 0,
+         "text": "Harbour Board plan", "published_at": "2025-03-02T08:00:00Z",
+         "embedding": [0.0, 1.0] + [0.0] * 254},
+    ])
+    store.write("set_sentence_groups", [{"key": "d-0000000000000000:1", "group_id": "g-1", "leader": True},
+                                        {"key": "d-0000000000000001:0", "group_id": "g-1", "leader": False}])
+
+
+def test_text_and_sentence_nodes_are_stored_and_left_out_of_the_export(store):
+    """Text and Sentence nodes read back with 256-value embeddings, a rerun changes nothing, and the
+    export queries leave out Text, Sentence, HAS_TEXT and HAS_SENTENCE (Property 57)."""
+    _load(store)
+    before = _snapshot(store)
+    _text_and_sentences(store)
+    assert _snapshot(store) == before
     conn = store._connection()
-    rows = list(conn.execute("MATCH (d:Document {id: 'd-0000000000000000'}) RETURN d.embedding IS NULL AS gone"))
-    assert rows == [{"gone": False}]
+
+    def dump():
+        return (list(conn.execute("MATCH (d:Document)-[:HAS_TEXT]->(t:Text) RETURN d.id AS id, t.text AS text "
+                                  "ORDER BY id")),
+                list(conn.execute("MATCH (d:Document)-[:HAS_SENTENCE]->(s:Sentence) RETURN s.key AS key, "
+                                  "s.doc_id AS doc, s.index AS i, s.text AS text, s.group_id AS g, "
+                                  "s.leader AS leader, size(s.embedding) AS dims ORDER BY key")),
+                list(conn.execute("MATCH (n) WHERE n:Text OR n:Sentence RETURN count(n) AS n")))
+
+    first = dump()
+    _text_and_sentences(store)
+    assert dump() == first
+    texts, sentences, count = first
+    assert texts == [{"id": "d-0000000000000000", "text": "Full text of item 0."}]
+    assert [(s["key"], s["g"], s["leader"], s["dims"]) for s in sentences] == [
+        ("d-0000000000000000:1", "g-1", True, 256), ("d-0000000000000001:0", "g-1", False, 256)]
+    assert count == [{"n": 3}]
+    hits = list(conn.execute(
+        "MATCH (s:Sentence {key: 'd-0000000000000000:1'}) "
+        "MATCH (m:Sentence) SEARCH m IN (VECTOR INDEX sentence_embedding FOR s.embedding LIMIT 1) SCORE AS score "
+        "RETURN m.key AS key, score"))
+    assert hits[0]["key"] == "d-0000000000000000:1" and abs(hits[0]["score"] - 1.0) < 1e-6

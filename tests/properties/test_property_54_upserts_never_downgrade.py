@@ -57,7 +57,6 @@ def _document_row(draw) -> dict:
     else:
         # A reference document is metadata only: it has no read outcome.
         counted, text_status, reason = False, None, None
-    embedding = draw(st.none() | st.integers(1, 3).map(lambda i: [float(i)] + [0.0] * 255))
     return {
         "id": draw(st.sampled_from(DOC_IDS)), "status": status, "counted": counted,
         "type": draw(st.sampled_from(["story", "paper", "primary"])),
@@ -83,7 +82,6 @@ def _document_row(draw) -> dict:
         "earliest_copy_at": draw(_maybe(["2025-03-04T06:00:00Z"])),
         "subject_mentions": draw(st.none() | st.integers(0, 5)),
         "word_count": draw(st.none() | st.integers(0, 900)),
-        "embedding": embedding,
     }
 
 
@@ -116,13 +114,8 @@ def _write(store, chunks) -> list:
 
 
 def _state(store) -> dict:
-    """Every node's properties by (label, key), with whether a document holds an embedding."""
-    out = {(n["label"], n["key"]): dict(n["properties"]) for n in store.read("graph_nodes")}
-    conn = store._connection()  # noqa: SLF001  (the embedding is left out of graph_nodes)
-    for row in conn.execute("MATCH (d:Document) RETURN d.id AS id, d.embedding IS NOT NULL AS has"):
-        if row["has"]:
-            out[("Document", row["id"])]["embedding"] = True
-    return out
+    """Every node's properties by (label, key)."""
+    return {(n["label"], n["key"]): dict(n["properties"]) for n in store.read("graph_nodes")}
 
 
 def _check_no_value_lost(before: dict, after: dict, ops) -> None:

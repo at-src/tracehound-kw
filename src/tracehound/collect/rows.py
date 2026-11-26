@@ -2,7 +2,7 @@
 
 Each row carries every key ``upsert_documents`` or ``upsert_sources`` reads,
 with ``None`` for a value that is not known, so a missing value never clears a
-stored one. Document rows never carry a document's full text (Requirement 13.1).
+stored one. Document rows never carry a document's full text; that goes to its Text node.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ DOCUMENT_ROW_FIELDS: tuple[str, ...] = (
     "id", "status", "counted", "type", "text_status", "reason", "url", "canonical_url", "external_ids",
     "profile", "date", "published_at", "date_estimated", "headline", "headline_rebuilt", "summary", "authors",
     "venue", "found_by", "access", "generation", "copies", "copy_sources", "copy_urls", "earliest_copy_at",
-    "subject_mentions", "word_count", "embedding",
+    "subject_mentions", "word_count",
 )
 
 SOURCE_ROW_FIELDS: tuple[str, ...] = ("key", "name", "region", "kind", "in_corpus", "access_status", "access_note")

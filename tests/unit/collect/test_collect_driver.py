@@ -102,6 +102,19 @@ def collect_files(run_dir):
     return {p.name: p.read_bytes() for p in sorted((run_dir / "collect").iterdir())}
 
 
+def stored_texts(run_dir):
+    """Every Text node as {document id: text}, with the number of Text nodes (linked or not)."""
+    store = open_store(graph_path(run_dir), read_only=True)
+    try:
+        conn = store._connection()
+        linked = {r["id"]: r["text"] for r in conn.execute(
+            "MATCH (d:Document)-[:HAS_TEXT]->(t:Text) RETURN d.id AS id, t.text AS text ORDER BY id")}
+        total = list(conn.execute("MATCH (t:Text) RETURN count(t) AS n"))[0]["n"]
+    finally:
+        store.close()
+    return linked, total
+
+
 def test_collect_writes_documents_sources_counts_and_files(tmp_path):
     """Kept, unreadable and primary documents are written with their counted flag, ids and copies; documents
     that are not relevant are not written; the funnel counts hold; a rerun changes nothing
@@ -138,8 +151,16 @@ def test_collect_writes_documents_sources_counts_and_files(tmp_path):
     assert outcomes[url("alpha", 3)] == "not_relevant" and outcomes[url("alpha", 1)] == "kept"
 
     files = collect_files(run_dir)
+    texts, total = stored_texts(run_dir)
+    extracted = {r["id"]: r["text"] for r in map(json.loads, (run_dir / "collect" / "extracted.jsonl")
+                                                 .read_text(encoding="utf-8").splitlines())
+                 if r["outcome"] == "kept"}
+    read = {k for k, d in docs.items() if d["status"] == "ok" and d.get("text_status") in ("full", "partial")}
+    assert set(texts) == read == set(extracted) and total == len(read)
+    assert all(texts[k] == extracted[k] for k in texts)
     again, nodes2, rels2 = run_collect(tmp_path, run_dir)
     assert (nodes2, rels2) == (nodes, rels)
+    assert stored_texts(run_dir) == (texts, total)
     assert collect_files(run_dir) == files
     assert again.completeness == change.completeness
 

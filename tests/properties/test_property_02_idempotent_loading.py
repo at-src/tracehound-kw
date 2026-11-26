@@ -37,8 +37,6 @@ def _source(draw, key: str) -> dict:
 @st.composite
 def _document(draw, doc_id: str, profiles: list[str]) -> dict:
     date = draw(_DATE)
-    embedding = draw(st.none() | st.lists(
-        st.floats(-1.0, 1.0, allow_nan=False, width=32), min_size=256, max_size=256))
     return {
         "id": doc_id, "url": draw(_URL), "canonical_url": draw(_URL),
         "external_ids": draw(st.lists(_KEY, max_size=2)),
@@ -59,7 +57,6 @@ def _document(draw, doc_id: str, profiles: list[str]) -> dict:
         "copy_urls": draw(st.lists(_URL, max_size=3)),
         "earliest_copy_at": draw(st.none() | st.just(f"{date}T06:00:00Z")),
         "subject_mentions": draw(st.integers(0, 50)), "word_count": draw(st.integers(0, 5000)),
-        "embedding": embedding,
     }
 
 
@@ -73,6 +70,12 @@ def _batch(draw) -> dict:
     pairs = [{"source_key": s, "document_id": d} for s in source_keys for d in doc_ids]
     published = draw(st.lists(st.sampled_from(pairs), max_size=10, unique_by=lambda p: (
         p["source_key"], p["document_id"]))) if pairs else []
+    texts = [{"doc_id": d, "text": draw(_TEXT)} for d in doc_ids if draw(st.booleans())]
+    sentences = [
+        {"key": f"{d}:{i}", "doc_id": d, "index": i, "text": draw(_TEXT),
+         "published_at": draw(st.none() | st.just("2025-03-01T08:00:00Z")),
+         "embedding": draw(st.lists(st.floats(-1.0, 1.0, allow_nan=False, width=32), min_size=256, max_size=256))}
+        for d in doc_ids for i in range(draw(st.integers(0, 2)))]
     run_props = {
         "name": draw(_KEY), "subject": draw(_TEXT), "aliases": draw(st.lists(_TEXT, max_size=3)),
         "window_start": draw(_DATE), "window_end": draw(_DATE), "adapter": "fake",
@@ -80,6 +83,7 @@ def _batch(draw) -> dict:
     }
     return {
         "sources": sources, "documents": documents, "published": published,
+        "texts": texts, "sentences": sentences,
         "run_props": run_props, "batch_size": draw(st.integers(1, 500)),
     }
 
@@ -89,19 +93,28 @@ def _load(store, batch: dict) -> None:
     store.write("upsert_sources", batch["sources"], batch_size=size)
     store.write("upsert_documents", batch["documents"], batch_size=size)
     store.write("upsert_published", batch["published"], batch_size=size)
+    store.write("upsert_texts", batch["texts"], batch_size=size)
+    store.write("upsert_sentences", batch["sentences"], batch_size=size)
     store.run("upsert_run", {"id": f"{batch['run_props']['name']}-g0001",
                              "props": batch["run_props"]})
 
 
-def _snapshot(store) -> tuple[list, list]:
-    return store.read("graph_nodes"), store.read("graph_relationships")
+def _snapshot(store) -> tuple[list, list, list]:
+    conn = store._connection()  # noqa: SLF001  (Text and Sentence are left out of graph_nodes)
+    stored = list(conn.execute(
+        "MATCH (d:Document)-[r:HAS_TEXT|HAS_SENTENCE]->(n) "
+        "RETURN type(r) AS rel, d.id AS doc, coalesce(n.key, n.doc_id) AS key, n.text AS text, n.index AS i, "
+        "n.published_at AS at, toString(n.embedding) AS embedding "
+        "ORDER BY rel, key"))
+    nodes = list(conn.execute("MATCH (n) WHERE n:Text OR n:Sentence RETURN count(n) AS n"))
+    return store.read("graph_nodes"), store.read("graph_relationships"), stored + nodes
 
 
 @settings(deadline=None)
 @given(batch=_batch())
 def test_loading_the_same_rows_twice_leaves_the_graph_unchanged(batch):
-    """Writing the same sources, documents, PUBLISHED rows and Run twice gives the same nodes,
-    relationships and property values as writing them once (Requirement 3.7)."""
+    """Writing the same sources, documents, PUBLISHED rows, Text and Sentence rows and Run twice gives
+    the same nodes, relationships and property values as writing them once (Requirement 3.7)."""
     with tempfile.TemporaryDirectory() as tmp:
         store = open_store(Path(tmp) / "graph.rl")
         try:
@@ -112,7 +125,8 @@ def test_loading_the_same_rows_twice_leaves_the_graph_unchanged(batch):
             second = _snapshot(store)
         finally:
             store.close()
-    nodes, rels = first
+    nodes, rels, stored = first
     assert len(nodes) == len(batch["sources"]) + len(batch["documents"]) + 1
     assert len(rels) == len(batch["published"])
+    assert stored[-1] == {"n": len(batch["texts"]) + len(batch["sentences"])}
     assert second == first

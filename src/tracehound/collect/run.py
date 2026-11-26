@@ -205,6 +205,11 @@ def _kept_row(data: Mapping[str, Any], copies: Sequence[Mapping[str, Any]], gene
         word_count=len(str(data.get("text") or "").split()))
 
 
+def _text_row(did: str, text: Any) -> dict[str, Any]:
+    """The Text row of a kept document: its full extracted text, the same as in ``extracted.jsonl``."""
+    return {"doc_id": did, "text": str(text or "")}
+
+
 def _signature_row(sig: StoredSignature, generation: int, scope: str) -> dict[str, Any]:
     return {"generation": generation, "scope": scope, "id": sig.id, "keys": list(sig.keys),
             "minhash": list(sig.minhash), "published_at": sig.published_at}
@@ -395,11 +400,13 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         rec.check()
 
     doc_rows: list[dict[str, Any]] = []
+    text_rows: list[dict[str, Any]] = []
     for did in sorted(kept_items):
         item = kept_items[did]
         clipped = clip_excerpts(item.doc, config.excerpts)
         data = _plain(clipped)
         doc_rows.append(_kept_row(data, copies_of.get(did, []), generation, config, item.mentions))
+        text_rows.append(_text_row(did, item.doc.text))
     stored_kept = {r["id"]: r for r in sorted(old_extracted, key=lambda r: (r["generation"], str(r.get("scope"))))
                    if r.get("outcome") == "kept"}
     copy_updates: dict[str, tuple[str, ...]] = {}
@@ -409,6 +416,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         if data is not None:
             doc_rows.append(_kept_row(data, copies_of.get(did, []), int(data["generation"]), config,
                                       data.get("mentions")))
+            text_rows.append(_text_row(did, data.get("text")))
     collected_ids = set(kept_items) | set(stored_kept) | {r["id"] for r in walk.rows}
     unreadable_rows = sorted({r["id"]: r for r in unreadable_rows if r["id"] not in collected_ids}.values(),
                              key=lambda r: r["id"])
@@ -465,6 +473,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         store.write("upsert_documents", unreadable_rows + [p.document for p in primary_docs]
                     + sorted(walk.rows, key=lambda r: r["id"]) + doc_rows)
         store.write("upsert_published", sorted(published, key=lambda r: (r["source_key"], r["document_id"])))
+        store.write("upsert_texts", sorted(text_rows, key=lambda r: r["doc_id"]))
         store.write("set_completeness", graph_rows(records_before, generation, completeness))
         store.run("upsert_run", {"id": run_node["id"], "props": props})
         if link_list is not None:

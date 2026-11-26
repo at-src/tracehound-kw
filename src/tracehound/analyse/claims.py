@@ -3,7 +3,9 @@
 
 1. Every sentence of a counted document that mentions the subject's name or an
    alias (word-bounded, case-insensitive) is a subject sentence; sentence 0 is
-   the headline. No whole article goes to a model (Requirement 23.1).
+   the headline. No whole article goes to a model (Requirement 23.1). Each
+   subject sentence is stored as a Sentence node with its 256-value embedding
+   and its group, linked from its document by HAS_SENTENCE.
 2. Subject sentences are grouped without a model: in order of
    (published_at, document id, sentence index), each joins the group whose
    leader is most similar to it (cosine of ``HashedEmbedder`` vectors, at
@@ -426,6 +428,36 @@ def claim_rows(groups: Iterable[SentenceGroup], generation: int, *, quote_words:
     return [claims[k] for k in sorted(claims)], carries
 
 
+def sentence_key(doc_id: str, index: int) -> str:
+    """The key of a Sentence node: ``<document id>:<sentence index>``."""
+    return f"{doc_id}:{index}"
+
+
+def sentence_rows(sentences: Iterable[SubjectSentence], embedder: Embedder | None = None) -> list[dict[str, Any]]:
+    """One Sentence row per subject sentence, ordered by key, with its 256-value ``HashedEmbedder`` vector."""
+    ordered = sorted({s.key: s for s in sentences}.values(), key=lambda s: sentence_key(*s.key))
+    vectors = (embedder or HashedEmbedder()).embed([s.text for s in ordered])
+    return [{"key": sentence_key(s.doc_id, s.index), "doc_id": s.doc_id, "index": s.index, "text": s.text,
+             "published_at": s.published_at, "embedding": list(v)} for s, v in zip(ordered, vectors)]
+
+
+def sentence_group_rows(groups: Iterable[SentenceGroup]) -> list[dict[str, Any]]:
+    """One row per grouped sentence, ordered by key: its group id and whether it leads the group."""
+    rows = [{"key": sentence_key(s.doc_id, s.index), "group_id": g.group_id, "leader": s.key == g.leader.key}
+            for g in groups for s in g.members]
+    return sorted(rows, key=lambda r: r["key"])
+
+
+def write_sentences(store: GraphStore, sentences: Iterable[SubjectSentence],
+                    groups: Iterable[SentenceGroup]) -> int:
+    """Merge the subject sentences as Sentence nodes and set their groups in one transaction; returns the count."""
+    rows = sentence_rows(sentences)
+    with store.transaction():
+        store.write("upsert_sentences", rows)
+        store.write("set_sentence_groups", sentence_group_rows(groups))
+    return len(rows)
+
+
 def write_claims(store: GraphStore, groups: Iterable[SentenceGroup], generation: int, *,
                  quote_words: int = QUOTE_WORDS, quotes: bool = True) -> tuple[int, int]:
     """Merge the claims and CARRIES relationships and set claim stats in one transaction; returns the counts."""
@@ -563,6 +595,7 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
 
     groups = apply_answers(prepared.update.groups, answers)
     save_groups(run_dir, groups, threshold)
+    write_sentences(store, prepared.sentences, groups)
     excerpts = config.excerpts
     claims, carries = write_claims(store, groups, generation, quote_words=min(QUOTE_WORDS, excerpts.max_words),
                                    quotes=excerpts.max_per_document >= 2)

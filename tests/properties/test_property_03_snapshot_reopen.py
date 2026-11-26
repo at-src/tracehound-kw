@@ -17,8 +17,6 @@ from hypothesis import strategies as st
 
 from tracehound.graph.interface import list_queries, open_store, snapshot_store
 
-EMBEDDING_SIZE = 256
-
 _TEXT = st.text(
     alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\x00"),
     max_size=30,
@@ -27,10 +25,6 @@ _OPT_TEXT = st.none() | _TEXT
 _SLUG = st.text(alphabet=string.ascii_lowercase + string.digits + "_", min_size=1, max_size=12)
 _DATE = st.dates().map(lambda d: d.isoformat())
 _INT = st.integers(min_value=0, max_value=10_000)
-_EMBEDDING = st.none() | st.lists(
-    st.floats(min_value=-1.0, max_value=1.0, allow_nan=False, width=32),
-    min_size=EMBEDDING_SIZE, max_size=EMBEDDING_SIZE,
-)
 
 
 def _source(key: str):
@@ -78,7 +72,6 @@ def _document(doc_id: str):
         "earliest_copy_at": st.none() | _DATE,
         "subject_mentions": _INT,
         "word_count": _INT,
-        "embedding": _EMBEDDING,
     })
 
 
