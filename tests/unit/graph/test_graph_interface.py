@@ -14,7 +14,7 @@ from tracehound.errors import ExitCode, StoreError, StoreLocked, exit_code_for
 from tracehound.graph import interface
 from tracehound.graph.interface import QueryInfo, QueryLoader, check_params
 
-FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 GOOD = FIXTURES / "queries"
 BAD = FIXTURES / "queries_bad"
 PACKAGE = Path(tracehound.__file__).resolve().parent

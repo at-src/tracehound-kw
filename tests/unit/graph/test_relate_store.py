@@ -11,7 +11,7 @@ from tracehound.errors import ExitCode, StoreError, StoreLocked, exit_code_for
 from tracehound.graph.interface import GraphStore, QueryLoader, WriteStats, open_store, snapshot_store
 from tracehound.graph.relate_store import RelateStore, relate_snapshot
 
-QUERIES = Path(__file__).resolve().parents[1] / "fixtures" / "queries"
+QUERIES = Path(__file__).resolve().parents[2] / "fixtures" / "queries"
 
 
 @pytest.fixture

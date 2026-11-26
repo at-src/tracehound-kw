@@ -16,7 +16,7 @@ from tracehound.errors import ExitCode, StoreError, StoreLocked, exit_code_for
 from tracehound.graph.interface import QueryLoader, open_store, snapshot_store
 from tracehound.graph.relate_store import RelateStore
 
-BAD = Path(__file__).resolve().parents[1] / "fixtures" / "queries_bad"
+BAD = Path(__file__).resolve().parents[2] / "fixtures" / "queries_bad"
 
 
 def _source(i: int, **over) -> dict:
