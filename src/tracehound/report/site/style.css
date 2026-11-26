@@ -123,3 +123,5 @@ body.reader article p { margin: 0.75rem 0; }
   #toc, .filters, .pager, .open-graph, #explorer-link, .th-graph-controls, .th-docview-back { display: none; }
   body { max-width: none; }
 }
+
+.toc-list { list-style: none; padding-left: 0; columns: 2; }

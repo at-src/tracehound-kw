@@ -265,7 +265,7 @@
     if (runLine) { runLine.textContent = VIEW.run_line || ""; }
     var main = document.getElementById("report");
     var toc = document.getElementById("toc");
-    var tocList = el("ol");
+    var tocList = el("ul", "toc-list");
     if (toc) { toc.appendChild(el("h2", null, L.contents)); toc.appendChild(tocList); }
     (VIEW.sections || []).forEach(function (sec) {
       if (!Object.prototype.hasOwnProperty.call(sections, sec.key)) { return; }
