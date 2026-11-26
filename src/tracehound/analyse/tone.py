@@ -301,14 +301,11 @@ def _rate(provider: ModelProvider, log: CallLog, request: ModelRequest,
 
 
 def tone_stage(ctx: StageContext, provider: ModelProvider, *, subject: str, tone_batch_size: int,
-               only_unrated: bool = False, approved: bool = False,
-               logs: list[CallLog] | None = None) -> StageOutcome:
+               only_unrated: bool = False, approved: bool = False) -> StageOutcome:
     """The body of the ``tone`` stage (Requirements 20.2, 20.3, 22.1-22.11).
 
     Raises ``NotApproved`` before any call when the provider is paid and the
-    calls are not approved. ``logs``, when given, receives the stage's
-    ``CallLog`` so the caller can store its usage again after the stage runner
-    has written ``manifest.json``.
+    calls are not approved.
     """
     from tracehound.runs import StageOutcome  # noqa: PLC0415
 
@@ -321,8 +318,6 @@ def tone_stage(ctx: StageContext, provider: ModelProvider, *, subject: str, tone
         require_approval(provider, plan, approved=approved, plan_only=False)
 
     log = CallLog(ctx.run_dir, ctx.generation)
-    if logs is not None:
-        logs.append(log)
     by_rater: dict[int, dict[str, int]] = {r: {} for r in RATERS}
     pending: list[_Pending] = []
     failed = 0
@@ -427,16 +422,12 @@ def _tone_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         return tone_plan(run_dir, adapter, only_unrated=args.only_unrated, **settings)
 
     provider = make_provider(config.model, run_dir)
-    logs: list[CallLog] = []
 
     def body(sctx: Any) -> Any:
         return tone_stage(sctx, provider, only_unrated=args.only_unrated, approved=args.approve_model_calls,
-                          logs=logs, **settings)
+                          **settings)
 
     outcome = run_stage(STAGE, run_dir, adapter, body)
-    if logs and outcome.exit_code in (ExitCode.OK, ExitCode.PARTIAL):
-        # The stage runner rewrites manifest.json after the body; store the usage counts again.
-        logs[0].usage()
     r = outcome.result
     if outcome.text is None and "pending" in r:
         lines = [f"tone: {len(r['pending'])} requests await answers; write each response.txt and run tone again"]

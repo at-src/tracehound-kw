@@ -157,6 +157,20 @@ def test_requests_carry_only_items_three_raters_and_rerun_is_stable(tmp_path, mo
     assert rows2 == rows and _tone_run_props(run2) == _tone_run_props(run)
 
 
+def test_manifest_usage_matches_run_node_after_tone(tmp_path, monkeypatch, capsys, news_stub):
+    """After tone, manifest.json keeps the stage's model usage, equal to the Run node's (Requirements 20.8,
+    20.9)."""
+    run_dir, cli = _make_run(tmp_path, monkeypatch, capsys, news_stub)
+    _use(monkeypatch, FakeProvider(scripted))
+    code, env = cli("tone", "demo")
+    assert code == ExitCode.OK, env["errors"]
+    gen = read_manifest(run_dir)["usage"]["generations"]["1"]
+    _, run = _graph(run_dir)
+    assert gen["stages"]["tone"]["requests"] == run["model_requests"] == 6
+    assert gen["totals"]["input_tokens"] == run["model_input_tokens"] > 0
+    assert gen["totals"]["output_tokens"] == run["model_output_tokens"] > 0
+
+
 def test_rater_order_is_deterministic_and_batches_are_consecutive():
     """Orders depend only on batch, rater and run name; batches are consecutive with a smaller last one
     (Requirements 22.2, 22.3)."""

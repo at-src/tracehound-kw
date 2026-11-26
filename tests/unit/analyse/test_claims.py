@@ -287,6 +287,21 @@ def test_claims_end_to_end_and_rerun(run, monkeypatch):
     assert graph(run_dir) == before
 
 
+def test_manifest_usage_matches_run_node_after_claims(run, monkeypatch):
+    """After claims, manifest.json keeps the stage's model usage, equal to the Run node's (Requirements 20.8,
+    20.9)."""
+    cli, run_dir = run
+    use(monkeypatch, FakeProvider())
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.OK, envelope["errors"]
+    usage = read_manifest(run_dir)["usage"]
+    gen = usage["generations"]["1"]
+    props = run_props(run_dir)
+    assert gen["stages"]["claims"]["requests"] == props["model_requests"] == 1
+    assert gen["totals"]["input_tokens"] == props["model_input_tokens"] > 0
+    assert gen["totals"]["output_tokens"] == props["model_output_tokens"] > 0
+
+
 def test_invalid_answer_is_retried_once_then_partial(run, monkeypatch):
     """An invalid answer is retried once; a second failure leaves the groups unnamed and exits PARTIAL
     (Requirements 23.6, 23.7)."""

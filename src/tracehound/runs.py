@@ -208,6 +208,9 @@ class StageOutcome:
     exit_code: ExitCode = ExitCode.OK
     warnings: list[str] = field(default_factory=list)
     errors: list[dict[str, str]] = field(default_factory=list)
+    # The analyses the body ran; ``None`` means every applying analysis of the stage. An analysis the
+    # stage declares but whose body has not run it is not added to ``analyses_ran``.
+    ran: list[str] | None = None
 
 
 StageBody = Callable[[StageContext], StageOutcome]
@@ -315,10 +318,14 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
        1.15, 6.2, 6.3, 6.6). Analyses of a running stage that do not apply are
        recorded as skipped the same way.
     3. Otherwise the body runs. When it ends with OK, the stage's applying
-       analyses are added to ``analyses_ran``, each at most once (Requirement
+       analyses that the body reports as ran (``StageOutcome.ran``; all of
+       them when it reports none) are added to ``analyses_ran``, each at most
+       once (Requirement
        6.5); any other exit code leaves ``analyses_ran`` unchanged (Requirement
        6.7). OK, PARTIAL, AWAITING_MODEL and ERROR are recorded in
        ``manifest.json``; USAGE, LOCKED and NOT_APPROVED leave it unchanged.
+       The record is merged into ``manifest.json`` as it stands after the
+       body, so state the body stored there (model usage) is kept.
 
     A stage that reads source profiles passes ``reads_profiles=True``: the
     run's recorded ``[sources] dir`` is checked before the graph is opened for
@@ -375,10 +382,16 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
                 return
             if reasons:
                 _record_skips(store, run_node, reasons)
-            record_stage(manifest, generation, stage, status=status, exit_code=exit_code,
+            # The body may have stored other state in manifest.json (model usage); re-read it so only the
+            # stage record is merged in.
+            try:
+                current = read_manifest(run_dir)
+            except UsageError:
+                current = manifest
+            record_stage(current, generation, stage, status=status, exit_code=exit_code,
                          started_at=started_at, finished_at=_iso(clock()), analyses=analyses,
                          skipped_analyses=reasons)
-            write_manifest(run_dir, manifest)
+            write_manifest(run_dir, current)
 
         try:
             outcome = body(ctx)
@@ -387,7 +400,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
             raise
 
         exit_code = ExitCode(outcome.exit_code)
-        names = [spec.name for spec in running]
+        names = [spec.name for spec in running if outcome.ran is None or spec.name in outcome.ran]
         if exit_code == ExitCode.OK and names:
             _record_ran(store, run_node, names)
         finish(exit_code, names if exit_code == ExitCode.OK else None)
