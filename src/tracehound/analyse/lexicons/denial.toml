@@ -1,0 +1,15 @@
+# Denial cues: wording that reports a denial or the absence of a finding.
+# Matching ignores case and spacing and is word-bounded.
+phrases = [
+    "denied",
+    "denies",
+    "deny",
+    "rejected the claim",
+    "rejected the claims",
+    "dismissed",
+    "no evidence",
+    "not concluded",
+    "not proven",
+    "has not been charged",
+    "have not been charged",
+]

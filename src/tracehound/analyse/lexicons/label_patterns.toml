@@ -1,0 +1,32 @@
+# Patterns for the label framing: the claim is used as a tag or noun phrase rather
+# than stated. A sentence is a label when
+#   1. it starts with a tag of at most max_tag_words words, followed by one of
+#      tag_separators, and the tag holds a word of the claim; or
+#   2. it holds a word of the claim and no finite verb: no word from finite_verbs,
+#      no word ending in one of finite_suffixes (words of at least min_suffix_word
+#      letters), and no word ending in one of contraction_suffixes. This covers verbless
+#      headlines and possessive or modifier phrases such as "the resignation row" or
+#      "the chair's resignation".
+# A claim word is a word of the claim label of at least min_claim_word letters that is
+# not in stopwords; it matches a sentence word when both share their first
+# claim_prefix letters (or the whole shorter word).
+tag_separators = [":", " - ", " \u2013 ", " \u2014 "]
+max_tag_words = 4
+min_claim_word = 4
+claim_prefix = 5
+min_suffix_word = 5
+finite_suffixes = ["ed"]
+contraction_suffixes = ["n't"]
+stopwords = ["about", "after", "against", "also", "from", "into", "over", "that", "their", "there", "they",
+             "this", "with", "will", "would", "were", "what", "when", "which", "while"]
+finite_verbs = [
+    "is", "are", "was", "were", "be", "been", "am",
+    "has", "have", "had", "do", "does", "did",
+    "will", "would", "shall", "should", "can", "could", "may", "might", "must",
+    "says", "say", "said", "tells", "told",
+    "approves", "approve", "backs", "calls", "confirms", "agrees", "announces", "admits",
+    "faces", "wins", "loses", "quits", "resigns", "plans", "warns", "rejects", "refuses",
+    "signs", "sues", "launches", "makes", "gets", "goes", "takes", "gives", "keeps",
+    "leaves", "opens", "closes", "raises", "cuts", "sets", "puts", "seeks", "votes",
+    "becomes", "remains", "stays", "shows", "finds", "holds", "meets", "moves", "names",
+]

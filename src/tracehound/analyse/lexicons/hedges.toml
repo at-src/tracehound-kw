@@ -1,0 +1,12 @@
+# Hedge cues: wording that marks a claim as not established.
+# Matching ignores case and spacing and is word-bounded.
+words = [
+    "alleged",
+    "allegedly",
+    "reportedly",
+    "claimed",
+    "suspected",
+    "accused",
+    "purported",
+    "purportedly",
+]

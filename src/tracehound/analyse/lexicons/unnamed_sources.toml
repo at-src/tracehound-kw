@@ -1,0 +1,16 @@
+# Phrases that refer to a source without naming it.
+# Matching ignores case and spacing and is word-bounded; matches do not overlap.
+phrases = [
+    "a source said",
+    "sources said",
+    "sources close to",
+    "a source close to",
+    "people familiar with",
+    "a person familiar with",
+    "an official who asked not to be named",
+    "officials who asked not to be named",
+    "insiders",
+    "an insider",
+    "a person with knowledge of",
+    "people with knowledge of",
+]

@@ -45,7 +45,9 @@ tracehound/
 │   │   ├── resolve.py      # the `resolve` subcommand: source credits resolved to documents through shared claims, then later statements
 │   │   ├── stats.py        # coverage statistics: wrappers over first reporter, framing, tone, language, timeline, source table, event split and region queries
 │   │   ├── statements.py   # later statements: Statement nodes and MENTIONS (link or phrase), found without a model
-│   │   └── lexicons/       # core word lists (.toml)
+│   │   ├── language.py     # the `language` subcommand: claim framing, loaded words and unnamed sources from the lexicons
+│   │   ├── review.py       # `language --sample` and `--review`: review samples, precision and estimated recall
+│   │   └── lexicons/       # core word lists (.toml): attribution, hedges, denial, label_patterns, loaded_words, unnamed_sources
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   ├── provider.py     # requests and responses, agent handoff, HTTP and fake providers, plan and approval
 │   │   ├── log.py          # call log: prompt, input, response, parsed result and usage per request

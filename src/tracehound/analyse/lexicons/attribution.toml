@@ -1,0 +1,19 @@
+# Attribution cues: wording that ties a claim to a named or unnamed speaker.
+# Matching ignores case and spacing and is word-bounded.
+phrases = [
+    "according to",
+    "said",
+    "says",
+    "told",
+    "reported",
+    "reports",
+    "a report by",
+    "stated",
+    "claims that",
+    "in a statement",
+]
+
+# A quoted span of at least min_quoted_words words between one of these pairs also
+# counts as attribution (the claim is in quotation marks).
+quote_pairs = [["\"", "\""], ["\u201c", "\u201d"], ["\u2018", "\u2019"]]
+min_quoted_words = 2

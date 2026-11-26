@@ -1,0 +1,16 @@
+# Words counted as loaded wording when they appear in a headline or a sentence that
+# mentions the subject. The list only names the words; it does not grade them.
+# A run adds words with [language] loaded_words in run.toml.
+# Matching ignores case and is word-bounded.
+words = [
+    "bombshell",
+    "disgraced",
+    "explosive",
+    "shocking",
+    "scandal-hit",
+    "firestorm",
+    "downfall",
+    "betrayal",
+    "slammed",
+    "blasted",
+]
