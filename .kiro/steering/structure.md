@@ -20,6 +20,7 @@ tracehound/
 │   │   └── queries/        # one .cypher file per query, loaded by name
 │   │       └── schema/     # constraints and indexes, applied in file order
 │   ├── collect/            # discovery, fetching, extraction, dedup
+│   │   └── records.py      # shared collection records
 │   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
