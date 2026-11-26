@@ -93,7 +93,9 @@ if TYPE_CHECKING:
     from tracehound.profiles import SourceProfile
 
 DOMAIN = "news"
-NEWS_KINDS = ("news service", "newspaper", "broadcaster", "magazine")
+NEWS_KINDS = ("news service", "newspaper", "broadcaster", "magazine", "blog", "newsletter", "press office")
+# A press office publishes primary documents (press releases, statements) that coverage cites; they are not counted.
+PRIMARY_KINDS = frozenset({"press office"})
 LISTING_METHODS = ("news_sitemap", "sitemap_index", "rss", "topic_pages", "archive_pages")
 SEARCH_METHOD = "site_search"
 DISCOVERY_METHODS = (*LISTING_METHODS, SEARCH_METHOD)
@@ -491,7 +493,10 @@ _SHARED_KEYS = frozenset({"key", "name", "adapter", "kind", "region", "domains",
 
 
 def document_type(url: str, profile: SourceProfile) -> str:
-    """The first ``[types]`` entry whose URL substring occurs in ``url``; ``story`` otherwise."""
+    """``primary`` for a press office; else the first ``[types]`` entry whose URL substring occurs in ``url``;
+    ``story`` otherwise."""
+    if profile.kind in PRIMARY_KINDS:
+        return "primary"
     types = profile.adapter_section.get("types", {}) or {}
     for name, substrings in types.items():
         if name in _TYPE_NAMES and any(s and s in url for s in substrings):
