@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, Any
 from tracehound.analyse.registry import ANALYSES, AnalysisSpec, analyses_for_stage, skip_reason
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.config import DEFAULT_SOURCES_DIR, check_sources_dir
-from tracehound.errors import ExitCode, StoreError, UsageError, exit_code_for
+from tracehound.errors import ExitCode, StoreError, TracehoundError, UsageError, exit_code_for
 from tracehound.graph.interface import GraphStore, check_params, list_queries, open_store
 
 if TYPE_CHECKING:
@@ -816,6 +816,120 @@ def _configure_query(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--limit", type=int, default=None, metavar="N", help="print at most N rows")
 
 
+# -- run --------------------------------------------------------------------
+
+# The stages ``tracehound run`` runs, in order.
+PIPELINE: tuple[str, ...] = ("collect", "cite", "claims", "resolve", "tone", "language", "rank", "export", "report")
+
+# Exit codes after which ``run`` goes on to the next stage. Any other code stops it, and ``run`` returns that code.
+CONTINUE_CODES = frozenset({ExitCode.OK, ExitCode.PARTIAL})
+
+
+def stage_argv(stage: str, args: argparse.Namespace) -> list[str]:
+    """The arguments ``run`` passes to one stage: the run name and the ``run`` options that stage takes."""
+    argv = [args.run]
+    if stage == "collect":
+        if args.offline:
+            argv.append("--offline")
+        for url in args.seed:
+            argv += ["--seed", url]
+        if args.link_list is not None:
+            argv += ["--link-list", args.link_list]
+        if args.archive_fallback:
+            argv.append("--archive-fallback")
+    elif stage in ("claims", "tone") and args.approve_model_calls:
+        argv.append("--approve-model-calls")
+    return argv
+
+
+def _stage_status(outcome: CommandResult) -> str:
+    code = ExitCode(outcome.exit_code)
+    if code == ExitCode.OK:
+        return "skipped" if outcome.result.get("skipped") else "ok"
+    return code.name.lower()
+
+
+def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+    """``tracehound run <run>``: every stage from ``collect`` to ``report`` in order.
+
+    Each stage runs through its own subcommand handler, and so through
+    ``run_stage``, with the options given here that it takes: ``--offline``,
+    ``--seed``, ``--link-list`` and ``--archive-fallback`` for ``collect``,
+    ``--approve-model-calls`` for ``claims`` and ``tone``. A skipped stage
+    (exit OK, ``"skipped": true``) and a PARTIAL stage are followed by the
+    next stage. Any other exit code stops the run at that stage and is
+    returned: AWAITING_MODEL when the agent provider wrote requests that need
+    answers (run again after answering them), NOT_APPROVED, USAGE, LOCKED or
+    ERROR. The result lists each stage that ran with its exit code and status,
+    the stage it stopped at and the stages not run.
+    """
+    from tracehound.cli import registered_commands  # noqa: PLC0415
+    from tracehound.cli import _Parser  # noqa: PLC0415
+    from tracehound.errors import error_entry  # noqa: PLC0415
+
+    run_dir = _run_dir(ctx, args.run)
+    read_manifest(run_dir)
+    commands = registered_commands()
+    stages: list[dict[str, Any]] = []
+    warnings: list[str] = []
+    errors: list[dict[str, str]] = []
+    exit_code = ExitCode.OK
+    stopped_at: str | None = None
+    generation: int | None = None
+    for stage in PIPELINE:
+        command = commands[stage]
+        parser = _Parser(prog=f"tracehound {stage}")
+        command.configure(parser)
+        stage_args = parser.parse_args(stage_argv(stage, args))
+        for name in ("json", "quiet", "runs_dir", "sources_dir"):
+            setattr(stage_args, name, getattr(ctx, name))
+        try:
+            outcome = command.handler(stage_args, ctx)
+        except Exception as exc:  # the stage's failure becomes its exit code, as the CLI maps it
+            if not isinstance(exc, TracehoundError):
+                ctx.log.error("unexpected error in %s", stage, exc_info=True)
+            outcome = CommandResult(exit_code=exit_code_for(exc), errors=[error_entry(exc)])
+        code = ExitCode(outcome.exit_code)
+        if outcome.generation is not None:
+            generation = outcome.generation
+        entry: dict[str, Any] = {"stage": stage, "exit_code": int(code), "status": _stage_status(outcome)}
+        if outcome.result.get("skipped") and outcome.result.get("reason"):
+            entry["reason"] = outcome.result["reason"]
+        stages.append(entry)
+        warnings += [f"{stage}: {w}" for w in outcome.warnings]
+        errors += [dict(e, stage=stage) for e in outcome.errors]
+        ctx.log.info("run: %s %s", stage, entry["status"])
+        if code not in CONTINUE_CODES:
+            exit_code = code
+            stopped_at = stage
+            break
+        if code == ExitCode.PARTIAL:
+            exit_code = ExitCode.PARTIAL
+    not_run = list(PIPELINE[len(stages):])
+    result = {"stages": stages, "stopped_at": stopped_at, "not_run": not_run}
+    lines = [f"{e['stage']}: {e['status']} (exit {e['exit_code']})" for e in stages]
+    if stopped_at is not None:
+        lines.append(f"stopped at {stopped_at}; not run: {', '.join(not_run) or 'none'}")
+        if exit_code == ExitCode.AWAITING_MODEL:
+            lines.append(f"answer the requests under {MODEL_DIR}/ and run again")
+    return CommandResult(result=result, exit_code=exit_code, run=run_dir.name, generation=generation,
+                         warnings=warnings, errors=errors, text="\n".join(lines))
+
+
+def _configure_run(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", help="run name")
+    parser.add_argument("--offline", action="store_true", default=False,
+                        help="collect reads only from the run's cache; nothing is requested")
+    parser.add_argument("--approve-model-calls", action="store_true", default=False,
+                        help="approve the planned model calls of claims and tone")
+    parser.add_argument("--seed", action="append", default=[], metavar="URL",
+                        help="collect also reads this document URL and walks upstream from it (repeatable)")
+    parser.add_argument("--link-list", default=None, metavar="PATH",
+                        help="collect measures recall against this list of URLs")
+    parser.add_argument("--archive-fallback", action="store_true", default=False,
+                        help="collect reads failed, robots-allowed pages from the Internet Archive (off by default)")
+
+
 register(Command(name="init", help="create a run folder, its run.toml, its graph and the generation 1 Run node",
                  configure=_configure_init, handler=_init_handler))
 register(Command(name="status",
@@ -823,11 +937,14 @@ register(Command(name="status",
                  configure=_configure_run_only, handler=_status_handler))
 register(Command(name="query", help="run one saved read query over a run's graph",
                  configure=_configure_query, handler=_query_handler))
+register(Command(name="run", help="run every stage from collect to report in order, stopping at the first that "
+                                  "awaits model answers or fails",
+                 configure=_configure_run, handler=_run_handler))
 
 
 __all__ = [
-    "CONFIG_NAME", "FINISHED", "MANIFEST_NAME", "NODE_LABELS", "PREREQUISITES", "STAGES", "StageBody",
+    "CONFIG_NAME", "FINISHED", "MANIFEST_NAME", "NODE_LABELS", "PIPELINE", "PREREQUISITES", "STAGES", "StageBody",
     "StageContext", "StageOutcome", "check_run_name", "generation_entry", "graph_path", "init_config_data",
     "manifest_path", "missing_prerequisite", "new_manifest", "parse_query_params", "pending_model_requests",
-    "read_manifest", "record_stage", "run_id", "run_sources_dir", "run_stage", "stage_status", "write_manifest",
+    "read_manifest", "record_stage", "run_id", "run_sources_dir", "run_stage", "stage_argv", "stage_status", "write_manifest",
 ]

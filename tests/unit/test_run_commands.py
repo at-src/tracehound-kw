@@ -570,3 +570,89 @@ def test_stage_with_a_removed_profiles_folder_changes_nothing(workspace, capsys,
     assert str(tmp_path / "sources") in envelope["errors"][0]["message"]
     assert (run_dir / "manifest.json").read_bytes() == manifest_before
     assert _graph_with_run(run_dir) == graph_before
+
+
+def _run_records():
+    from tests.fakes.adapter import FakeRecord  # noqa: PLC0415
+
+    words = " ".join(f"w{i}" for i in range(80))
+    return [FakeRecord("alpha", "https://alpha.test/n/1", "Harbour Board approves the pier", "2025-03-02",
+                       f"The Harbour Board approved the pier. {words}.", summary="The board approved the pier."),
+            FakeRecord("alpha", "https://alpha.test/n/2", "Harbour Board pier approved", "2025-03-03",
+                       f"The Harbour Board approved the pier again. {words}.",
+                       cites=("https://alpha.test/n/1",))]
+
+
+def test_run_runs_every_stage_in_order(workspace, capsys, fake_adapter, tmp_path):
+    """`tracehound run` runs collect to report in order through each stage's handler, passes --offline to
+    collect and continues past skipped stages (task 6.21)."""
+    from tracehound.runs import PIPELINE  # noqa: PLC0415
+
+    fake_adapter.load(_run_records())
+    (tmp_path / "base.toml").write_text('[model]\nprovider = "fake"\n', encoding="utf-8")
+    _init(capsys, workspace, "--from-config", str(tmp_path / "base.toml"))
+    got, envelope = _cli(capsys, workspace, "run", "demo", "--offline")
+    assert got == ExitCode.OK, envelope
+    result = envelope["result"]
+    assert [s["stage"] for s in result["stages"]] == list(PIPELINE)
+    assert result["stopped_at"] is None and result["not_run"] == []
+    statuses = {s["stage"]: s["status"] for s in result["stages"]}
+    assert statuses["tone"] == statuses["language"] == "skipped"   # they do not apply to the fake adapter
+    assert set(statuses.values()) == {"ok", "skipped"}
+    manifest = read_manifest(workspace / "demo")["generations"]["1"]["stages"]
+    assert all(manifest[s]["status"] in ("ok", "skipped") for s in PIPELINE)
+    assert (workspace / "demo" / "report" / "index.html").is_file()
+
+
+@pytest.mark.parametrize("code", [ExitCode.AWAITING_MODEL, ExitCode.NOT_APPROVED, ExitCode.USAGE])
+def test_run_stops_at_the_first_stage_that_does_not_finish(workspace, capsys, fake_adapter, tmp_path,
+                                                           monkeypatch, code):
+    """`run` stops at the first stage exiting AWAITING_MODEL, NOT_APPROVED or USAGE, returns that code, lists
+    the stages not run, and passes --approve-model-calls to the model stages (task 6.21)."""
+    from tracehound import cli  # noqa: PLC0415
+    from tracehound.cli import CommandResult, registered_commands  # noqa: PLC0415
+    from tracehound.runs import PIPELINE  # noqa: PLC0415
+
+    fake_adapter.load(_run_records())
+    _init(capsys, workspace)
+    seen = {}
+    claims = registered_commands()["claims"]
+
+    def stopping(args, ctx):  # noqa: ANN001, ANN202
+        seen["approve"] = args.approve_model_calls
+        return CommandResult(result={"stage": "claims"}, exit_code=code, run="demo", generation=1)
+
+    monkeypatch.setitem(cli._COMMANDS, "claims", replace_handler(claims, stopping))
+    got, envelope = _cli(capsys, workspace, "run", "demo", "--offline", "--approve-model-calls")
+    assert got == code and seen == {"approve": True}
+    result = envelope["result"]
+    assert [s["stage"] for s in result["stages"]] == ["collect", "cite", "claims"]
+    assert result["stages"][-1] == {"stage": "claims", "exit_code": int(code), "status": code.name.lower()}
+    assert result["stopped_at"] == "claims" and result["not_run"] == list(PIPELINE[3:])
+    assert "resolve" not in read_manifest(workspace / "demo")["generations"]["1"]["stages"]
+
+
+def replace_handler(command, handler):  # noqa: ANN001, ANN201
+    from dataclasses import replace  # noqa: PLC0415
+
+    return replace(command, handler=handler)
+
+
+def test_run_stage_options():
+    """Each stage gets only the run options it takes (task 6.21)."""
+    import argparse  # noqa: PLC0415
+
+    from tracehound.runs import stage_argv  # noqa: PLC0415
+
+    args = argparse.Namespace(run="demo", offline=True, approve_model_calls=True, seed=["https://a.test/1"],
+                              link_list="links.csv", archive_fallback=True)
+    assert stage_argv("collect", args) == ["demo", "--offline", "--seed", "https://a.test/1", "--link-list",
+                                           "links.csv", "--archive-fallback"]
+    assert stage_argv("tone", args) == stage_argv("claims", args) == ["demo", "--approve-model-calls"]
+    assert stage_argv("rank", args) == stage_argv("export", args) == ["demo"]
+
+
+def test_run_stops_on_usage(workspace, capsys):
+    """An unknown run is refused with USAGE before any stage runs (task 6.21)."""
+    code, envelope = _cli(capsys, workspace, "run", "missing")
+    assert code == ExitCode.USAGE and envelope["errors"]
