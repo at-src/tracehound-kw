@@ -102,3 +102,24 @@ def test_count_mentions_counts_overlaps_once():
     """Mentions are word-bounded, case-insensitive, and an overlapping alias counts once (Requirement 10.1)."""
     subject = Subject("Example Person", ("Person",))
     assert count_mentions("example person met PERSON; Personal views aside.", subject) == 2
+
+
+@pytest.mark.parametrize("key", ["0\n", "plain", "has space", "dotted.key", 'quote"d', "back\\slash", "é", "tab\t", ""])
+def test_toml_key_round_trips(key):
+    """Any [adapter] key, including one ending in a newline, is written so TOML reads back the same key (Requirement 2.12)."""
+    import tomllib
+
+    from tracehound.config import _toml_key
+
+    assert tomllib.loads(f"{_toml_key(key)} = 1\n") == {key: 1}
+
+
+def test_trailing_newline_does_not_pass_whole_string_patterns(tmp_path):
+    """A statement key or variable name with a trailing newline is not accepted as valid (Requirements 2.9, 41.5)."""
+    from tracehound.config import looks_like_secret
+
+    assert looks_like_secret("SOME_VAR\n")
+    text = VALID_NEWS.replace('key = "agency_statement"', 'key = "agency_statement\\n"')
+    with pytest.raises(UsageError) as info:
+        load_run_config(_write(tmp_path, text), adapters=ADAPTERS)
+    assert info.value.field == "statements[0].key"

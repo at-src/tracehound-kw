@@ -362,7 +362,7 @@ def _path(t: Mapping[str, Any], where: str, key: str) -> Path | None:
 
 def looks_like_secret(value: str) -> bool:
     """True when a value is not a plain environment variable name or looks like a credential."""
-    return ENV_NAME.match(value) is None or value.lower().startswith(_SECRET_PREFIXES)
+    return ENV_NAME.fullmatch(value) is None or value.lower().startswith(_SECRET_PREFIXES)
 
 
 def check_seed_url(url: Any, field_name: str = "seeds.urls") -> str:
@@ -596,7 +596,7 @@ def _statements(raw: Any, window: Window) -> tuple[StatementSpec, ...]:
             raise _fail(where, f"statements entry {i + 1} must be a table")
         _check_keys(entry, where, ("key", "label", "date", "primary_url", "patterns"))
         key = _str(entry, where, "key")
-        if not STATEMENT_KEY.match(key):
+        if not STATEMENT_KEY.fullmatch(key):
             raise _fail(f"{where}.key", f"statements entry {i + 1}: key {key!r} must match ^[a-z0-9_]{{2,32}}$")
         if key in keys:
             raise _fail(f"{where}.key", f"statements entry {i + 1}: key {key!r} duplicates another entry's key")
@@ -713,7 +713,7 @@ def _toml_str(value: str) -> str:
 
 
 def _toml_key(key: str) -> str:
-    return key if _BARE_KEY.match(key) else _toml_str(key)
+    return key if _BARE_KEY.fullmatch(key) else _toml_str(key)
 
 
 def _toml_value(value: Any) -> str:
