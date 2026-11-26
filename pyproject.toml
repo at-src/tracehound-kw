@@ -20,6 +20,8 @@ test = [
     "pytest",
     "hypothesis",
     "networkx",
+    "numpy",
+    "scipy",
 ]
 embeddings = []
 
