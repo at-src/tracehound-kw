@@ -42,7 +42,8 @@ tracehound/
 │   │   ├── tone.py         # the `tone` subcommand: batches, three raters, response checks and retry, median and agreement
 │   │   ├── embed.py        # local hashed sentence embeddings for grouping claim sentences
 │   │   ├── claims.py       # the `claims` subcommand: subject sentences, local grouping, model naming, Claim and CARRIES
-│   │   ├── resolve.py      # the `resolve` subcommand: source credits resolved to documents through shared claims
+│   │   ├── resolve.py      # the `resolve` subcommand: source credits resolved to documents through shared claims, then later statements
+│   │   ├── statements.py   # later statements: Statement nodes and MENTIONS (link or phrase), found without a model
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   ├── provider.py     # requests and responses, agent handoff, HTTP and fake providers, plan and approval

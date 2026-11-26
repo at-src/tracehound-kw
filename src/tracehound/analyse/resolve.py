@@ -16,6 +16,11 @@ and ``later`` false; the source credit keeps the sentences left unresolved
 and is removed when none remain. Both writes run in one transaction. Because
 resolved sentences leave the source credit, running ``resolve`` again finds
 nothing new and the graph stays the same.
+
+After credit resolution the stage writes the ``[[statements]]`` entries as
+Statement nodes and replaces their MENTIONS relationships
+(``tracehound.analyse.statements``, Requirements 41.1-41.6); ``statements``
+is recorded as ran only when at least one statement is configured.
 """
 
 from __future__ import annotations
@@ -106,10 +111,16 @@ def _resolve_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     adapter = get_adapter(config.adapter)
 
     def body(sctx: Any) -> Any:
+        from tracehound.analyse.cite_stage import kept_documents  # noqa: PLC0415
+        from tracehound.analyse.statements import write_statements  # noqa: PLC0415
+
         stats = resolve_credits(sctx.store)
-        # Statements (also declared on this stage) are not found yet; only the resolution analysis ran.
-        return StageOutcome(result={"credits_resolved": stats.resolved, "credits_unresolved": stats.unresolved},
-                            ran=["resolution"])
+        docs = (kept_documents(run_dir, {r["id"] for r in sctx.store.read("counted_documents")})
+                if config.statements else [])
+        n_statements, n_mentions = write_statements(sctx.store, docs, config.statements)
+        ran = ["resolution", "statements"] if config.statements else ["resolution"]
+        return StageOutcome(result={"credits_resolved": stats.resolved, "credits_unresolved": stats.unresolved,
+                                    "statements": n_statements, "mentions": n_mentions}, ran=ran)
 
     outcome = run_stage(STAGE, run_dir, adapter, body)
     if outcome.text is None and "credits_resolved" in outcome.result:

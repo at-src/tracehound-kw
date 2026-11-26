@@ -1,6 +1,6 @@
 """Primary documents: filings, statements and datasets that coverage cites (Requirements 7.11, 11.1-11.6).
 
-The URLs in ``[primary] urls`` are fetched once during collect through the
+The URLs in ``[primary] urls``, and each ``[[statements]] primary_url``, are fetched once during collect through the
 shared fetcher and read with an extraction hook. Each becomes a Document of
 type ``primary`` that is not counted in coverage figures, with status ``ok``
 or ``unreadable`` and the reason; an unreadable primary document is kept so
@@ -137,9 +137,11 @@ def read_primary(url: str, config: RunConfig, fetcher: Any, generation: int, *,
 
 def collect_primary(config: RunConfig, fetcher: Any, generation: int, *,
                     extract: ExtractHook = default_extract) -> list[PrimaryDocument]:
-    """Every ``[primary] urls`` entry read once, ordered by document id; repeats of a canonical URL are read once."""
+    """Every ``[primary] urls`` entry and every ``[[statements]] primary_url`` read once, ordered by document id;
+    repeats of a canonical URL are read once (Requirements 11.2, 41.2)."""
     seen: dict[str, PrimaryDocument] = {}
-    for url in config.primary.urls:
+    statement_urls = tuple(s.primary_url for s in config.statements if s.primary_url)
+    for url in (*config.primary.urls, *statement_urls):
         canonical = canonicalise_url(url)
         if doc_id(canonical) not in seen:
             doc = read_primary(url, config, fetcher, generation, extract=extract)
