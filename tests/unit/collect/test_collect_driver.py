@@ -13,7 +13,6 @@ from tracehound.collect.records import doc_id
 from tracehound.collect.run import collect
 from tracehound.config import (
     CollectSettings,
-    ExcerptSettings,
     PrimarySettings,
     RunConfig,
     SourcesSettings,
@@ -61,8 +60,7 @@ def make_config(tmp_path, **over) -> RunConfig:
     values = dict(name="demo", adapter="fake", topic="t", subject=Subject("Harbour Board"),
                   window=Window(datetime.date(2025, 3, 1), datetime.date(2025, 3, 31)),
                   sources=SourcesSettings(("alpha", "beta"), tmp_path),
-                  primary=PrimarySettings(urls=(PRIMARY_URL,)),
-                  excerpts=ExcerptSettings(max_words=5, max_per_document=2))
+                  primary=PrimarySettings(urls=(PRIMARY_URL,)))
     values.update(over)
     return RunConfig(**values)
 
@@ -126,7 +124,7 @@ def test_collect_writes_documents_sources_counts_and_files(tmp_path):
     kept, copy_url = doc_id(url("alpha", 1)), url("beta", 1)
     assert docs[kept]["status"] == "ok" and docs[kept]["counted"] is True
     assert docs[kept]["copies"] == 1 and docs[kept]["copy_urls"] == [copy_url]
-    assert docs[kept]["summary"] == "s0 s1 s2 s3 s4\u2026" and "text" not in docs[kept]
+    assert docs[kept]["summary"] == " ".join(f"s{i}" for i in range(40)) and "text" not in docs[kept]
     assert doc_id(copy_url) not in docs and doc_id(url("alpha", 3)) not in docs
     paywalled = docs[doc_id(url("alpha", 2))]
     assert (paywalled["status"], paywalled["reason"], paywalled["counted"]) == ("unreadable", "paywall", False)

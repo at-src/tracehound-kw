@@ -41,7 +41,6 @@ from typing import Any
 
 from tracehound.analyse.embed import Embedder, HashedEmbedder, cosine
 from tracehound.cli import Command, CommandResult, Context, register
-from tracehound.collect.excerpts import clip
 from tracehound.config import Subject
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import GraphStore
@@ -52,7 +51,6 @@ GROUPS_FILE = Path("model") / "claims" / "groups.json"
 SENTENCE_CHARS = 400
 DEFAULT_THRESHOLD = 0.6
 MAX_LABEL_WORDS = 12
-QUOTE_WORDS = 25
 BANNED_WORDS = ("campaign", "smear", "coordinated", "hit piece", "propaganda", "misinformation", "agenda", "bias")
 _BANNED = re.compile(r"(?<!\w)(?:" + "|".join(r"\s+".join(map(re.escape, w.split())) for w in BANNED_WORDS)
                      + r")(?!\w)", re.IGNORECASE)
@@ -395,14 +393,13 @@ def apply_answers(groups: Iterable[SentenceGroup], answers: Mapping[str, ClaimAn
 # ---------------------------------------------------------------------------
 
 
-def claim_rows(groups: Iterable[SentenceGroup], generation: int, *, quote_words: int = QUOTE_WORDS,
-               quotes: bool = True) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def claim_rows(groups: Iterable[SentenceGroup], generation: int) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The Claim rows and the CARRIES rows of the named groups, in a fixed order.
 
     A claim's label is that of its group with the earliest leader. Each
     document holds one quote at most: the earliest of its carrying sentences,
-    clipped to ``quote_words`` words, on the CARRIES relationship of the
-    claim it carries; the others get none (Requirements 13.1, 23.9).
+    as extracted and uncut, on the CARRIES relationship of the claim it
+    carries; the others get none (Requirement 23.9).
     """
     named = sorted((g for g in groups if g.claim_key), key=lambda g: (g.leader.order(), g.group_id))
     claims: dict[str, dict[str, Any]] = {}
@@ -423,7 +420,7 @@ def claim_rows(groups: Iterable[SentenceGroup], generation: int, *, quote_words:
     carries = []
     for (doc, key), sentences in sorted(carried.items()):
         index = min(sentences)
-        quote = [clip(sentences[index], quote_words)] if quotes and first[doc] == (index, key) else []
+        quote = [sentences[index]] if first[doc] == (index, key) else []
         carries.append({"doc_id": doc, "claim_key": key, "sentence_indexes": sorted(sentences), "quotes": quote})
     return [claims[k] for k in sorted(claims)], carries
 
@@ -458,10 +455,9 @@ def write_sentences(store: GraphStore, sentences: Iterable[SubjectSentence],
     return len(rows)
 
 
-def write_claims(store: GraphStore, groups: Iterable[SentenceGroup], generation: int, *,
-                 quote_words: int = QUOTE_WORDS, quotes: bool = True) -> tuple[int, int]:
+def write_claims(store: GraphStore, groups: Iterable[SentenceGroup], generation: int) -> tuple[int, int]:
     """Merge the claims and CARRIES relationships and set claim stats in one transaction; returns the counts."""
-    claims, carries = claim_rows(groups, generation, quote_words=quote_words, quotes=quotes)
+    claims, carries = claim_rows(groups, generation)
     with store.transaction():
         store.write("upsert_claims", claims)
         store.write("upsert_carries", carries)
@@ -596,9 +592,7 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
     groups = apply_answers(prepared.update.groups, answers)
     save_groups(run_dir, groups, threshold)
     write_sentences(store, prepared.sentences, groups)
-    excerpts = config.excerpts
-    claims, carries = write_claims(store, groups, generation, quote_words=min(QUOTE_WORDS, excerpts.max_words),
-                                   quotes=excerpts.max_per_document >= 2)
+    claims, carries = write_claims(store, groups, generation)
     # Unnamed: every group with no name, including single-document groups, which are never sent to the model.
     unnamed = sum(1 for g in groups if g.label is None)
     props: dict[str, Any] = {"claims_unnamed_groups": unnamed}

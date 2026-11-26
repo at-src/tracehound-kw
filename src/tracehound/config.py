@@ -145,6 +145,7 @@ class ReportSettings:
     max_findings: int = 6
     findings_rules: Path | None = None
     min_n: int = 10
+    summary_words: int = 60   # words of a summary shown on report pages, cut by trim_words
 
 
 @dataclass(frozen=True)
@@ -170,11 +171,6 @@ class CitedSourceName:
     kind: str
     region: str | None = None
 
-
-@dataclass(frozen=True)
-class ExcerptSettings:
-    max_words: int = 25
-    max_per_document: int = 2
 
 
 @dataclass(frozen=True)
@@ -221,7 +217,6 @@ class RunConfig:
     relevance: RelevanceSettings = field(default_factory=RelevanceSettings)
     primary: PrimarySettings = field(default_factory=PrimarySettings)
     cited_sources: tuple[CitedSourceName, ...] = ()
-    excerpts: ExcerptSettings = field(default_factory=ExcerptSettings)
     language: LanguageSettings = field(default_factory=LanguageSettings)
     model: ModelSettings = field(default_factory=ModelSettings)
     seeds: SeedSettings = field(default_factory=SeedSettings)
@@ -488,7 +483,7 @@ def check_link_list(path: Path, field_name: str = "link_list.path") -> None:
 # ---------------------------------------------------------------------------
 
 _TOP_LEVEL = ("run", "subject", "window", "sources", "collect", "seeds", "link_list", "statements",
-              "report", "relevance", "primary", "cited_sources", "excerpts", "language", "model", "adapter")
+              "report", "relevance", "primary", "cited_sources", "language", "model", "adapter")
 
 _COLLECT_INTS = {
     "max_pages_per_source": 0, "max_listing_pages_per_source": 0, "max_response_bytes": 1,
@@ -639,11 +634,12 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
 
     # [report]
     rt = _table(data, "report", "report")
-    _check_keys(rt, "report", ("max_findings", "findings_rules", "min_n"))
+    _check_keys(rt, "report", ("max_findings", "findings_rules", "min_n", "summary_words"))
     report = ReportSettings(
         max_findings=_int(rt, "report", "max_findings", 6, 0, 12),
         findings_rules=_path(rt, "report", "findings_rules"),
         min_n=_int(rt, "report", "min_n", 10, 1),
+        summary_words=_int(rt, "report", "summary_words", 60, 1),
     )
 
     # [relevance]
@@ -664,13 +660,6 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
     # [[cited_sources]]
     cited = _cited_sources(data.get("cited_sources", []), sources)
 
-    # [excerpts]
-    et = _table(data, "excerpts", "excerpts")
-    _check_keys(et, "excerpts", ("max_words", "max_per_document"))
-    excerpts = ExcerptSettings(
-        max_words=_int(et, "excerpts", "max_words", 25, 1),
-        max_per_document=_int(et, "excerpts", "max_per_document", 2, 0),
-    )
 
     # [language]
     lgt = _table(data, "language", "language")
@@ -689,7 +678,7 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
 
     return RunConfig(
         name=name, adapter=adapter_name, topic=topic, subject=subject, window=window, sources=sources_settings,
-        collect=collect, relevance=relevance, primary=primary, cited_sources=cited, excerpts=excerpts,
+        collect=collect, relevance=relevance, primary=primary, cited_sources=cited,
         language=language, model=model, seeds=seeds, link_list=link_list, statements=statements,
         report=report, adapter_settings=dict(adapter_settings), project_url=project_url,
     )
@@ -909,9 +898,6 @@ listing_prefilter = {listing_prefilter}
 domains = {primary_domains}
 urls = {primary_urls}
 
-[excerpts]
-max_words = {max_words}
-max_per_document = {max_per_document}
 
 [language]
 loaded_words = {loaded_words}
@@ -919,6 +905,7 @@ loaded_words = {loaded_words}
 [report]
 max_findings = {max_findings}
 min_n = {min_n}
+summary_words = {summary_words}
 {findings_rules_line}
 [link_list]
 {link_list_path_line}add_missing = {add_missing}
@@ -945,9 +932,9 @@ def render_run_config(config: RunConfig) -> str:
         min_mentions=v(c.relevance.min_mentions), headline_counts_double=v(c.relevance.headline_counts_double),
         keywords_any=v(c.relevance.keywords_any), listing_prefilter=v(c.relevance.listing_prefilter),
         primary_domains=v(c.primary.domains), primary_urls=v(c.primary.urls),
-        max_words=v(c.excerpts.max_words), max_per_document=v(c.excerpts.max_per_document),
         loaded_words=v(c.language.loaded_words),
         max_findings=v(c.report.max_findings), min_n=v(c.report.min_n),
+        summary_words=v(c.report.summary_words),
         findings_rules_line=(f"findings_rules = {v(c.report.findings_rules)}\n"
                              if c.report.findings_rules is not None else ""),
         link_list_path_line=f"path = {v(c.link_list.path)}\n" if c.link_list.path is not None else "",

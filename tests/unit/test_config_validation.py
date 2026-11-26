@@ -141,7 +141,7 @@ def test_unknown_key_in_table(tmp_path, table, key):
 
 
 @pytest.mark.parametrize("table, key", [
-    ("collect", "max_page_per_source"), ("report", "max_finding"), ("excerpts", "words"),
+    ("collect", "max_page_per_source"), ("report", "max_finding"),
     ("language", "loaded"), ("primary", "domain"), ("link_list", "file"),
 ])
 def test_unknown_key_in_optional_table(tmp_path, table, key):
@@ -171,6 +171,29 @@ def test_unknown_top_level_table(tmp_path):
     data = _data()
     data["robots"] = {"ignore": True}
     _reject(data, tmp_path, "robots", "'robots'")
+
+
+def test_excerpts_table_is_refused(tmp_path):
+    """An [excerpts] table, which earlier versions used for the excerpt cap, fails with USAGE naming it."""
+    data = _data()
+    data["excerpts"] = {"max_words": 25}
+    _reject(data, tmp_path, "excerpts", "'excerpts'")
+
+
+@pytest.mark.parametrize("value", [0, -3, 2.5, "60", True])
+def test_report_summary_words_must_be_a_whole_number_of_at_least_1(tmp_path, value):
+    """report.summary_words must be a whole number of at least 1."""
+    data = _data()
+    data["report"] = {"summary_words": value}
+    _reject(data, tmp_path, "report.summary_words", "report.summary_words")
+
+
+def test_report_summary_words_default_and_value(tmp_path):
+    """report.summary_words defaults to 60 and takes a whole number of at least 1."""
+    assert parse_run_config(_data(), base_dir=tmp_path, adapters=ADAPTERS).report.summary_words == 60
+    data = _data()
+    data["report"] = {"summary_words": 1}
+    assert parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS).report.summary_words == 1
 
 
 def test_unknown_adapter_key_is_named_with_its_table(tmp_path):

@@ -39,7 +39,6 @@ from tracehound.collect import link_list as ll
 from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_rows, load_records, merge_records, \
     method_dict, save_records
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
-from tracehound.collect.excerpts import clip, clip_excerpts
 from tracehound.collect.fetch import Fetcher
 from tracehound.collect.primary import ExtractHook, collect_primary, default_extract, host_of, primary_source_for
 from tracehound.collect.records import Candidate, KnownDocuments, MethodReport, doc_id
@@ -190,7 +189,6 @@ def _kept_row(data: Mapping[str, Any], copies: Sequence[Mapping[str, Any]], gene
     if earliest is not None and data.get("published_at") and earliest >= data["published_at"]:
         earliest = None
     summary = data.get("summary") or ""
-    summary = clip(summary, config.excerpts.max_words) if config.excerpts.max_per_document >= 1 else ""
     return document_row(
         id=data["id"], status="ok", counted=data.get("type") != "primary", type=data.get("type"),
         text_status=data.get("text_status"), reason=None, url=data.get("url"), canonical_url=own,
@@ -403,8 +401,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     text_rows: list[dict[str, Any]] = []
     for did in sorted(kept_items):
         item = kept_items[did]
-        clipped = clip_excerpts(item.doc, config.excerpts)
-        data = _plain(clipped)
+        data = _plain(item.doc)
         doc_rows.append(_kept_row(data, copies_of.get(did, []), generation, config, item.mentions))
         text_rows.append(_text_row(did, item.doc.text))
     stored_kept = {r["id"]: r for r in sorted(old_extracted, key=lambda r: (r["generation"], str(r.get("scope"))))

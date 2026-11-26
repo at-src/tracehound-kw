@@ -2,9 +2,8 @@
 22.1-22.11).
 
 The items are the counted documents, ordered by id. Each item sent to the
-model is its id, its headline from the graph and its full summary from
-``collect/extracted.jsonl`` (the graph holds a clipped summary, used only when
-the extracted row is missing), and nothing else. With ``--only-unrated``, and
+model is its id and its headline and summary as stored in the graph (as
+extracted, uncut), and nothing else. With ``--only-unrated``, and
 always in a generation after the first, only documents with no tone yet are
 rated.
 
@@ -70,7 +69,6 @@ MISSING_SCORE = -99
 MAX_ATTEMPTS = 2
 PROMPT_NAME = "tone.system"
 USER_PROMPT_NAME = "tone.user"
-EXTRACTED_FILE = Path("collect") / "extracted.jsonl"
 RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {"scores": {"type": "array", "items": {
@@ -120,26 +118,12 @@ class ToneAgreement:
 # ---------------------------------------------------------------------------
 
 
-def full_summaries(run_dir: Path) -> dict[str, str]:
-    """The summary of the latest kept ``extracted.jsonl`` row of each document id."""
-    from tracehound.collect.run import read_jsonl  # noqa: PLC0415
-
-    latest: dict[str, Mapping[str, Any]] = {}
-    for row in read_jsonl(Path(run_dir) / EXTRACTED_FILE):
-        if row.get("outcome") != "kept" or not isinstance(row.get("id"), str):
-            continue
-        held = latest.get(row["id"])
-        if held is None or int(row.get("generation") or 0) >= int(held.get("generation") or 0):
-            latest[row["id"]] = row
-    return {k: str(v.get("summary") or "") for k, v in latest.items()}
-
-
-def tone_items(store: GraphStore, run_dir: Path, *, only_unrated: bool) -> list[ToneItem]:
-    """The counted documents to rate, ordered by id (Requirements 22.1, 22.10)."""
+def tone_items(store: GraphStore, run_dir: Path, *, only_unrated: bool) -> list[ToneItem]:  # noqa: ARG001
+    """The counted documents to rate, ordered by id, with the headline and summary stored in the graph
+    (Requirements 22.1, 22.10)."""
     rows = store.read("untoned_documents" if only_unrated else "tone_documents")
-    summaries = full_summaries(run_dir)
     items = [ToneItem(id=str(r["id"]), headline=str(r.get("headline") or ""),
-                      summary=summaries.get(str(r["id"]), str(r.get("summary") or ""))) for r in rows]
+                      summary=str(r.get("summary") or "")) for r in rows]
     return sorted(items, key=lambda i: i.id)
 
 

@@ -275,7 +275,9 @@ def test_claims_end_to_end_and_rerun(run, monkeypatch):
     _, _, carriers = graph(run_dir)
     assert [(c["label"], c["sentence_indexes"], c["how"]) for c in carriers] == [
         ("statement about the subject", [0], None)] * 2
-    assert all(len(c["quotes"]) == 1 and len(c["quotes"][0].split()) <= 25 for c in carriers)
+    assert all(len(c["quotes"]) == 1 for c in carriers)
+    texts = {s["text"] for s in stored_sentences(run_dir)}
+    assert all(c["quotes"][0] in texts for c in carriers)   # the carrying sentence as extracted, uncut
     store = open_store(graph_path(run_dir), read_only=True)
     try:
         reach = store.read("claim_reach", {"limit": 10})

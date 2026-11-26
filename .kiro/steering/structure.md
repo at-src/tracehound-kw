@@ -27,7 +27,7 @@ tracehound/
 │   │   ├── dedup.py        # URL canonicalisation and copy collapse
 │   │   ├── relevance.py    # relevance filter: subject mentions
 │   │   ├── completeness.py # per-source completeness records
-│   │   ├── excerpts.py     # excerpt limits for text stored in the graph
+│   │   ├── excerpts.py     # trim_words: word trimming for summaries shown on report pages
 │   │   ├── primary.py      # primary documents (filings, statements, datasets) cited by coverage
 │   │   ├── link_list.py    # recall against a link list
 │   │   ├── listings.py     # news sitemaps, sitemap indexes, RSS, HTML listings, site search

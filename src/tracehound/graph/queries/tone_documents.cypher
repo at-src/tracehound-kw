@@ -1,4 +1,4 @@
-// returns: one row per counted Document, ordered by id: id, headline and summary (the clipped summary held in the graph)
+// returns: one row per counted Document, ordered by id: id, headline and summary (the summary as extracted)
 // params: none
 // mode: read
 MATCH (d:Document)

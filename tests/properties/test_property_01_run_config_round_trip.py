@@ -21,7 +21,6 @@ from tracehound.config import (
     STATEMENT_KEY,
     CitedSourceName,
     CollectSettings,
-    ExcerptSettings,
     HttpProviderSettings,
     LanguageSettings,
     LinkListSettings,
@@ -156,6 +155,7 @@ relevance_settings = st.builds(
 report_settings = st.builds(
     ReportSettings,
     max_findings=st.integers(0, 12), findings_rules=st.none() | rel_path, min_n=at_least(1),
+    summary_words=at_least(1),
 )
 
 link_list_settings = st.one_of(
@@ -204,7 +204,6 @@ def run_configs(draw) -> RunConfig:
         relevance=draw(relevance_settings),
         primary=PrimarySettings(draw(nonblank_list), draw(nonblank_list)),
         cited_sources=draw(cited_sources(sources)),
-        excerpts=ExcerptSettings(draw(at_least(1)), draw(at_least(0))),
         language=LanguageSettings(draw(nonblank_list)),
         model=draw(model_settings),
         seeds=draw(seed_settings) if adapter == "news" else SeedSettings(),
