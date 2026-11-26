@@ -231,13 +231,13 @@ AdapterLookup = Callable[[str], Any]
 
 
 def default_adapter_lookup(name: str) -> Any:
-    """Look the adapter up in ``tracehound.adapters.registry``; None when it is not registered."""
-    if importlib.util.find_spec("tracehound.adapters.registry") is None:
+    """Look the adapter up in ``tracehound.adapters.base``; None when it is not registered."""
+    if importlib.util.find_spec("tracehound.adapters.base") is None:
         return None
-    from tracehound.adapters import registry  # noqa: PLC0415
+    from tracehound.adapters import base  # noqa: PLC0415
 
     try:
-        return registry.get_adapter(name)
+        return base.get_adapter(name)
     except KeyError:
         return None
 
@@ -249,11 +249,11 @@ def _registered_names(lookup: AdapterLookup) -> list[str] | None:
     ``get`` lists the mapping's keys.
     """
     if lookup is default_adapter_lookup:
-        if importlib.util.find_spec("tracehound.adapters.registry") is None:
+        if importlib.util.find_spec("tracehound.adapters.base") is None:
             return []
-        from tracehound.adapters import registry  # noqa: PLC0415
+        from tracehound.adapters import base  # noqa: PLC0415
 
-        return registry.adapter_names()
+        return base.adapter_names()
     owner = getattr(lookup, "__self__", None)
     if isinstance(owner, Mapping):
         return sorted(str(k) for k in owner)

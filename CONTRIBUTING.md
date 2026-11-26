@@ -46,7 +46,7 @@ Adapters are registered under the `tracehound.adapters` entry-point group. The e
 blogs = "tracehound_blogs.adapter:BlogsAdapter"
 ```
 
-tracehound's own adapters are registered the same way in its `pyproject.toml`. The registry is filled only from this group.
+tracehound's own adapters are registered the same way in its `pyproject.toml`. The registry, in `tracehound.adapters.base`, is filled only from this group.
 
 ### Registration checks
 

@@ -498,7 +498,7 @@ def _init_handler(args: argparse.Namespace, ctx: Context, *, clock: Clock = _utc
     profiles. A rejected configuration exits USAGE and leaves no run folder,
     ``run.toml`` or graph behind.
     """
-    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+    from tracehound.adapters.base import get_adapter  # noqa: PLC0415
     from tracehound.config import check_run_sources, parse_run_config, render_run_config  # noqa: PLC0415
 
     run = check_run_name(args.run)
@@ -593,7 +593,7 @@ def _status_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     of nodes of each type, the pending model requests and, for each analysis,
     whether it applies to the run's adapter. Opens the graph read-only.
     """
-    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+    from tracehound.adapters.base import get_adapter  # noqa: PLC0415
 
     run_dir = _run_dir(ctx, args.run)
     manifest = read_manifest(run_dir)

@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from tracehound.adapters import base, registry
+from tracehound.adapters import base
 from tracehound.cli import main, registered_commands
 from tracehound.config import default_adapter_lookup
 from tracehound.errors import ExitCode
@@ -22,24 +22,24 @@ MODULE = "tests.unit.adapters.sample_adapters"
 
 
 def _point(name: str, attribute: str) -> importlib.metadata.EntryPoint:
-    return importlib.metadata.EntryPoint(name=name, value=f"{MODULE}:{attribute}", group=registry.ENTRY_POINT_GROUP)
+    return importlib.metadata.EntryPoint(name=name, value=f"{MODULE}:{attribute}", group=base.ENTRY_POINT_GROUP)
 
 
 @pytest.fixture(autouse=True)
 def fresh_registry():
-    """Each test starts and ends with no loaded registry."""
-    registry.reset_registry()
+    """Each test starts and ends with no loaded base."""
+    base.reset_registry()
     yield
-    registry.reset_registry()
+    base.reset_registry()
 
 
 @pytest.fixture
 def installed(monkeypatch):
     """Install a registry built from the given entry points as the process registry."""
 
-    def install(*points: importlib.metadata.EntryPoint) -> registry.AdapterRegistry:
-        loaded = registry.load_registry(points, analyses=ANALYSES)
-        monkeypatch.setattr(registry, "_current", loaded)
+    def install(*points: importlib.metadata.EntryPoint) -> base.AdapterRegistry:
+        loaded = base.load_registry(points, analyses=ANALYSES)
+        monkeypatch.setattr(base, "_current", loaded)
         return loaded
 
     return install
@@ -54,7 +54,7 @@ def test_registry_is_filled_from_the_entry_point_group(monkeypatch):
         return [_point("samples", "SampleAdapter")]
 
     monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
-    loaded = registry.load_registry(analyses=ANALYSES)
+    loaded = base.load_registry(analyses=ANALYSES)
 
     assert asked == [{"group": "tracehound.adapters"}]
     assert loaded.names() == ["samples"]
@@ -63,7 +63,7 @@ def test_registry_is_filled_from_the_entry_point_group(monkeypatch):
 
 def test_failing_adapters_are_left_out_with_their_reasons():
     """Adapters failing a check are left out with each reason; the others are kept (Requirement 5.5)."""
-    loaded = registry.load_registry([
+    loaded = base.load_registry([
         _point("samples", "SampleAdapter"),
         _point("broken", "BrokenAdapter"),
         _point("noprimary", "NoPrimaryAdapter"),
@@ -82,7 +82,7 @@ def test_failing_adapters_are_left_out_with_their_reasons():
 @pytest.mark.parametrize("attribute", ["raising_factory", "NOT_CALLABLE", "NoSuchName"])
 def test_adapters_that_cannot_be_loaded_are_left_out(attribute):
     """An entry point that fails to import, is not callable or raises is left out with a load reason (Requirement 5.5)."""
-    loaded = registry.load_registry([_point("bad", attribute), _point("samples", "SampleAdapter")],
+    loaded = base.load_registry([_point("bad", attribute), _point("samples", "SampleAdapter")],
                                     analyses=ANALYSES)
 
     assert loaded.names() == ["samples"]
@@ -91,7 +91,7 @@ def test_adapters_that_cannot_be_loaded_are_left_out(attribute):
 
 def test_duplicate_entry_point_names_are_both_left_out():
     """Two entry points with one name leave that name out, naming both values (Requirement 5.5)."""
-    loaded = registry.load_registry([_point("samples", "SampleAdapter"), _point("samples", "OtherAdapter")],
+    loaded = base.load_registry([_point("samples", "SampleAdapter"), _point("samples", "OtherAdapter")],
                                     analyses=ANALYSES)
 
     assert loaded.names() == []
@@ -100,11 +100,12 @@ def test_duplicate_entry_point_names_are_both_left_out():
 
 
 def test_get_adapter_returns_the_registered_adapter(installed):
-    """get_adapter in base and in the registry return the registered adapter (Requirement 5.3)."""
-    loaded = installed(_point("samples", "SampleAdapter"))
+    """get_adapter returns the registered adapter, and REJECTED lists left-out adapters (Requirements 5.3, 5.5)."""
+    loaded = installed(_point("samples", "SampleAdapter"), _point("noprimary", "NoPrimaryAdapter"))
 
     assert base.get_adapter("samples") is loaded.adapters["samples"]
-    assert registry.get_adapter("samples") is loaded.adapters["samples"]
+    assert list(base.REJECTED) == ["noprimary"]
+    assert base.REJECTED["noprimary"][0].startswith("primary_type:")
 
 
 def test_get_adapter_unknown_name_lists_registered_names(installed):
@@ -129,7 +130,7 @@ def test_config_lookup_uses_the_registry(installed):
 def test_adapters_is_a_registered_subcommand():
     """`adapters` is among the built-in subcommands (Requirement 1.12)."""
     assert "adapters" in registered_commands()
-    assert "tracehound.adapters.registry" in sys.modules
+    assert "tracehound.adapters.base" in sys.modules
 
 
 def test_adapters_json_lists_every_adapter_sorted(installed, capsys):

@@ -72,21 +72,33 @@ the adapter. tracehound's own adapters are registered the same way::
     [project.entry-points."tracehound.adapters"]
     blogs = "tracehound_blogs.adapter:BlogsAdapter"
 
-When the registry loads an adapter it runs ``check_adapter``. An adapter that
-fails any check is left out of the registry, with every failed check reported
-by name; every other adapter is kept. See ``tracehound.adapters.registry``.
+The registry lives in this module. ``load_registry`` reads the entry-point
+group and runs ``check_adapter`` on every adapter it loads. An adapter that
+cannot be loaded, or fails any check, is left out of the registry with every
+failed check reported by name (``REJECTED``); every other adapter is kept. Two
+entry points with the same name are both left out, since neither can be chosen
+over the other. ``get_adapter`` looks a registered adapter up by name.
+
+The ``adapters`` subcommand (``adapters_command``) lists the registered
+adapters, sorted by name, with their domain, document types, citation kinds
+and analyses, and reports each adapter that was left out with its reasons.
+
+This is the only module under ``tracehound.adapters`` that the core imports.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib
+import importlib.metadata
 import importlib.util
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeAlias
 
+from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.errors import UsageError
 
 if TYPE_CHECKING:
@@ -362,17 +374,6 @@ class UnknownAdapter(UsageError, KeyError):
         return self.message
 
 
-def get_adapter(name: str) -> SourceAdapter:
-    """The registered adapter named ``name``.
-
-    Raises ``UnknownAdapter`` (a ``KeyError`` and a ``UsageError``) naming the
-    registered adapters when there is none by that name.
-    """
-    from tracehound.adapters import registry  # noqa: PLC0415  (the registry imports this module)
-
-    return registry.get_adapter(name)
-
-
 AdapterFactory = Callable[[], SourceAdapter]
 
 
@@ -388,9 +389,169 @@ def adapter_summary(name: str, adapter: SourceAdapter) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------------------
+# The registry, filled only from the ``tracehound.adapters`` entry-point group
+# ---------------------------------------------------------------------------
+
+ENTRY_POINT_GROUP = "tracehound.adapters"
+
+
+@dataclass(frozen=True)
+class RejectedAdapter:
+    """An entry point whose adapter was left out of the registry, with every reason."""
+
+    name: str
+    value: str                    # the entry point's value, e.g. "tracehound_blogs.adapter:BlogsAdapter"
+    problems: tuple[str, ...]     # "<check>: <message>"
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "value": self.value, "problems": list(self.problems)}
+
+
+@dataclass
+class AdapterRegistry:
+    """Registered adapters by name, and the adapters left out with their reasons."""
+
+    adapters: dict[str, SourceAdapter] = field(default_factory=dict)
+    rejected: dict[str, RejectedAdapter] = field(default_factory=dict)
+
+    def names(self) -> list[str]:
+        return sorted(self.adapters)
+
+    def get(self, name: str) -> SourceAdapter:
+        try:
+            return self.adapters[name]
+        except KeyError:
+            raise UnknownAdapter(name, self.names()) from None
+
+
+def _entry_points() -> list[importlib.metadata.EntryPoint]:
+    return list(importlib.metadata.entry_points(group=ENTRY_POINT_GROUP))
+
+
+def _load(entry_point: importlib.metadata.EntryPoint) -> tuple[Any, list[str]]:
+    try:
+        factory = entry_point.load()
+    except Exception as exc:  # an adapter that fails to import is left out, never fatal
+        return None, [f"load: cannot import {entry_point.value!r}: {type(exc).__name__}: {exc}"]
+    if not callable(factory):
+        return None, [f"load: {entry_point.value!r} is not a callable that returns an adapter"]
+    try:
+        return factory(), []
+    except Exception as exc:
+        return None, [f"load: {entry_point.value!r} raised {type(exc).__name__}: {exc}"]
+
+
+def load_registry(entry_points: Iterable[importlib.metadata.EntryPoint] | None = None, *,
+                  analyses: AnalysisDomains | None = None) -> AdapterRegistry:
+    """Build a registry from entry points (default: the ``tracehound.adapters`` group).
+
+    Each adapter goes through ``check_adapter``; those that pass are kept and
+    those that fail are recorded as rejected with every failed check.
+    ``analyses`` maps analysis names to their domains for ``check_adapter``;
+    by default it is read from the analysis registry.
+    """
+    points = _entry_points() if entry_points is None else list(entry_points)
+    by_name: dict[str, list[importlib.metadata.EntryPoint]] = {}
+    for point in points:
+        by_name.setdefault(point.name, []).append(point)
+
+    registry = AdapterRegistry()
+    for name in sorted(by_name):
+        group = by_name[name]
+        if len(group) > 1:
+            values = ", ".join(repr(p.value) for p in group)
+            registry.rejected[name] = RejectedAdapter(
+                name, group[0].value, (f"name: {name!r} is registered by more than one entry point: {values}",))
+            continue
+        point = group[0]
+        adapter, problems = _load(point)
+        if not problems:
+            problems = check_adapter(adapter, analyses=analyses)
+        if problems:
+            registry.rejected[name] = RejectedAdapter(name, point.value, tuple(problems))
+        else:
+            registry.adapters[name] = adapter
+    return registry
+
+
+_current: AdapterRegistry | None = None
+
+
+def current_registry() -> AdapterRegistry:
+    """The registry for this process, loaded from the entry-point group on first use."""
+    global _current
+    if _current is None:
+        _current = load_registry()
+    return _current
+
+
+def reset_registry() -> None:
+    """Forget the loaded registry, so the next lookup reads the entry points again."""
+    global _current
+    _current = None
+
+
+def __getattr__(name: str) -> Any:
+    """``REJECTED``: adapters left out of this process's registry, name -> every failed check."""
+    if name == "REJECTED":
+        rejected = current_registry().rejected
+        return {key: list(rejected[key].problems) for key in sorted(rejected)}
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def get_adapter(name: str) -> SourceAdapter:
+    """The registered adapter named ``name``.
+
+    Raises ``UnknownAdapter`` (a ``KeyError`` and a ``UsageError``) naming the
+    registered adapters when there is none by that name.
+    """
+    return current_registry().get(name)
+
+
+def adapter_names() -> list[str]:
+    """The names of the registered adapters, sorted."""
+    return current_registry().names()
+
+
+# ---------------------------------------------------------------------------
+# The `adapters` subcommand
+# ---------------------------------------------------------------------------
+
+
+def _line(row: dict[str, Any]) -> str:
+    def listed(values: list[str]) -> str:
+        return ", ".join(values) if values else "-"
+
+    return (f"{row['name']}\tdomain: {row['domain']}\tdocument types: {listed(row['document_types'])}"
+            f"\tcitation kinds: {listed(row['citation_kinds'])}\tanalyses: {listed(row['analyses'])}")
+
+
+def adapters_command(args: argparse.Namespace, ctx: Context) -> CommandResult:  # noqa: ARG001
+    """Handler of the ``adapters`` subcommand: every registered adapter sorted by name with its
+    domain, document types, citation kinds and analyses, and the rejected adapters with their failed checks."""
+    registry = current_registry()
+    rows = [adapter_summary(name, registry.adapters[name]) for name in registry.names()]
+    rejected = [registry.rejected[name] for name in sorted(registry.rejected)]
+    warnings = [f"adapter {r.name!r} ({r.value}) is left out: {'; '.join(r.problems)}" for r in rejected]
+    text = "\n".join(_line(row) for row in rows) if rows else "no adapters are registered"
+    return CommandResult(result={"adapters": rows, "rejected": [r.as_dict() for r in rejected]},
+                         warnings=warnings, text=text)
+
+
+def _configure_adapters(parser: argparse.ArgumentParser) -> None:  # noqa: ARG001
+    """The subcommand takes no arguments beyond the global options."""
+
+
+register(Command(name="adapters",
+                 help="list registered adapters with their domain, document types, citation kinds and analyses",
+                 configure=_configure_adapters, handler=adapters_command))
+
+
 __all__ = [
-    "ANALYSIS_REGISTRY_MODULE", "CITATION_KINDS", "OPERATIONS", "PRIMARY_TYPE",
-    "AdapterFactory", "CitationContext", "CitedDocument", "DocumentType", "Domain", "Nouns",
-    "SourceAdapter", "UnknownAdapter", "Unreadable", "adapter_summary", "check_adapter", "get_adapter",
-    "registered_analyses",
+    "ANALYSIS_REGISTRY_MODULE", "CITATION_KINDS", "ENTRY_POINT_GROUP", "OPERATIONS", "PRIMARY_TYPE",
+    "AdapterFactory", "AdapterRegistry", "CitationContext", "CitedDocument", "DocumentType", "Domain", "Nouns",
+    "RejectedAdapter", "SourceAdapter", "UnknownAdapter", "Unreadable", "adapter_names", "adapter_summary",
+    "adapters_command", "check_adapter", "current_registry", "get_adapter", "load_registry",
+    "registered_analyses", "reset_registry",
 ]

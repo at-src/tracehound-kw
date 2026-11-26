@@ -89,14 +89,14 @@ def fake_adapter(monkeypatch: pytest.MonkeyPatch):
     """
     import importlib.metadata  # noqa: PLC0415
 
-    from tracehound.adapters import registry  # noqa: PLC0415
+    from tracehound.adapters import base  # noqa: PLC0415
 
-    registry.reset_registry()
+    base.reset_registry()
     point = importlib.metadata.EntryPoint(name="fake", value=FAKE_ADAPTER_ENTRY_POINT,
-                                          group=registry.ENTRY_POINT_GROUP)
-    loaded = registry.load_registry([point])
+                                          group=base.ENTRY_POINT_GROUP)
+    loaded = base.load_registry([point])
     if loaded.rejected:
         pytest.fail(f"the fake adapter failed registration: {loaded.rejected['fake'].problems}", pytrace=False)
-    monkeypatch.setattr(registry, "_current", loaded)
+    monkeypatch.setattr(base, "_current", loaded)
     yield loaded.adapters["fake"]
-    registry.reset_registry()
+    base.reset_registry()

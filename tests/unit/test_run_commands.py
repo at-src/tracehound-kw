@@ -274,7 +274,7 @@ def _stage_command(stage, calls):
     """
     from pathlib import Path  # noqa: PLC0415
 
-    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+    from tracehound.adapters.base import get_adapter  # noqa: PLC0415
     from tracehound.cli import Command  # noqa: PLC0415
     from tracehound.runs import StageOutcome, run_stage  # noqa: PLC0415
 
