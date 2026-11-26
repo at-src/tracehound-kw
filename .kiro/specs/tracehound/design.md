@@ -765,7 +765,7 @@ def open_store(path: Path, *, read_only: bool = False, backend: str = "relate") 
 
 def snapshot_store(source: Path, target: Path, *, backend: str = "relate") -> None:
     """Write a complete, consistent copy of a closed store to target. The backend decides how
-    (for Relate: every file the store consists of, after any pending log is checkpointed)."""
+    (for Relate: a copy of the single .rl file, taken after the writing connection is closed)."""
 
 def load_query(name: str) -> str:
     """Read queries/<name>.cypher from package resources (importlib.resources). Unknown name raises KeyError."""
@@ -790,7 +790,7 @@ def list_queries() -> list[QueryInfo]:
 class RelateStore(GraphStore):
     def __init__(self, path: Path, *, read_only: bool = False) -> None:
         # relate.connect(str(path), read_only=read_only)
-        # relate's "storage locked" error -> StoreLocked
+        # relate.OperationalError, kind "StorageError", message starting "storage locked:" -> StoreLocked
         ...
 
 def relate_snapshot(source: Path, target: Path) -> None: ...
@@ -801,7 +801,9 @@ def relate_snapshot(source: Path, target: Path) -> None: ...
 - Run each `write()` batch with `autocommit = False` and `commit()`; roll back and raise `StoreError` on a relate error, carrying its `gql_status`.
 - Convert every cursor with `list(...)` before returning.
 - Convert relate errors with `retryable == True` (write-write conflict) into one retry; anything else is raised.
-- `relate_snapshot` opens the store once for writing and closes it so any write-ahead log (the `.rl-wal` file the `.gitignore` already names) is folded into the `.rl` file, then copies the store's files. The exact set of files and the checkpoint behaviour are checked against Relate's storage documentation during the build (see Testing Strategy, "Checking Relate behaviour"); Property 3 and Property 29 test that a snapshot reopens with the same query results.
+- Map a locked store to `StoreLocked`. Relate raises `relate.OperationalError` with `kind = "StorageError"` and `gql_status = "42000"` both for a locked store and for a missing store, so `RelateStore` tells them apart by the message, which starts with `storage locked:` for a lock (on Windows the path in the message carries the `\\?\` prefix). Any other `StorageError` becomes `StoreError`.
+- Locking (checked on relate-db 1.3.0, `docs/reviews/relate-checks.md`, note G): any open connection to a `.rl` file, including a `read_only=True` one, blocks a writable open from any process, the same process included. Several `read_only=True` connections can be open together. A writer blocks every other open.
+- A Relate store is a single `.rl` file; the write-ahead log is kept inside it, and no side file is written. `relate_snapshot` requires that the writing connection is closed, then copies that one file to `target`. Copying while a writer holds the file fails on Windows (`PermissionError`, the file is locked), so `snapshot_store` is never called with an open connection. Property 3 and Property 29 test that a snapshot reopens with the same query results.
 
 #### Component 1.5: Query files (`src/tracehound/graph/queries/`)
 
@@ -898,7 +900,7 @@ Schema statements live in `queries/schema/`, one statement per file, applied in 
 | `compare_daily.cypher` | read | per day: counted documents, with the run's window start and event date for alignment |
 | `compare_totals.cypher` | read | run totals for comparison: counted documents, sources with documents, read shares, estimated dates, rubric hashes |
 
-Rules carried from `cypher.md`: parameters only, never string formatting; every query that can return many rows has `ORDER BY` and, where the caller does not need everything, `LIMIT $limit`; path patterns are bounded (`{1,6}`); bulk writes use `UNWIND $rows AS r MERGE …`.
+Rules carried from `cypher.md`: parameters only, never string formatting; every query that can return many rows has `ORDER BY` and, where the caller does not need everything, `LIMIT $limit`; path patterns are bounded (`{1,6}`) and start from the bound node (see "Cypher: tracing queries"); bulk writes use `UNWIND $rows AS r MERGE …`.
 
 #### Component 1.6: Adapter interface and registry (`src/tracehound/adapters/base.py`)
 
@@ -1614,7 +1616,7 @@ Definitions used by every query and by the report:
 - **Upstream** of document `d`: every node reachable from `d` by following `CITES` forward, up to 6 hops.
 - **Downstream** of `d`: every counted document from which `d` is reachable by following `CITES` forward, up to 6 hops.
 - **Direct reach** of `d`: the number of distinct counted documents with a `CITES` edge to `d`.
-- **Total reach** of `d`: the number of distinct counted documents downstream of `d`.
+- **Total reach** of `d`: the number of distinct counted documents downstream of `d`. `reach.cypher` and `reach_of.cypher` find them by expanding backwards along `CITES` from `d`, which is already bound, up to 6 hops.
 - **Claim reach**: the number of distinct counted documents carrying the claim, and the number of distinct sources that published them.
 - **Upstream end point**: an upstream node with no outgoing `CITES` (a `Source` node, a primary or reference document, or a document that cites nothing found).
 
@@ -2206,7 +2208,7 @@ def snapshot_path(run_dir: Path, number: int) -> Path: ...
 **Responsibilities**:
 - `init` writes generation 1. Each `update` snapshots the graph as it stood (the finished previous generation) into `snapshots/g<NNNN>/`, together with that generation's `manifest.json` and `report.json`, then writes a new `Run` node.
 - The `Run` node of each generation keeps its own figures (model usage, rater agreement, PageRank convergence, new documents), so history is visible inside the graph. `run_info` returns the latest.
-- Snapshots are taken only when no process holds the store; otherwise `update` exits `LOCKED`.
+- Snapshots are taken only when no connection to the store is open: `begin_generation` calls `snapshot_store` before it opens the store to write the new `Run` node, and `update` exits `LOCKED` if another process holds the store.
 
 #### Component 7.2: Update (`src/tracehound/update.py`)
 
@@ -2422,7 +2424,7 @@ What the skill documents, as verified in Relate's documentation for release 1.1.
 - The skill gives one configuration block per supported agent with that command and placeholders for paths only. Stdio needs no credential, so no secret appears in any configuration.
 - The skill tells agents to use stdio and read-only only. The HTTP transport generates a token and stores it in a file next to the store (`<store>.auth-token`); the skill does not use it, so no token file is created inside a run or example folder.
 - Agents should prefer tracehound's saved queries (`tracehound query <run> <name> --json`) for every figure that appears in a report, so the agent quotes the same number as the report. Free Cypher through MCP is for exploration; the skill tells the agent to say when a number comes from its own query rather than a saved one.
-- Run the MCP server only while no tracehound stage is writing the run. Whether a read-only open of a `.rl` file blocks a writer is open question Q4; until it is settled, the skill tells agents to stop the server before `update` or any stage.
+- Run the MCP server only while no tracehound stage runs on the run. A read-only open of a `.rl` file blocks every writable open (design decision Q4), so the skill tells agents to stop the server before `update` or any stage; otherwise the stage exits `LOCKED`.
 
 #### Component 9.3: Skill installation (`src/tracehound/skill/install.py`)
 
@@ -3992,6 +3994,8 @@ LIMIT $limit
 
 ### Cypher: tracing queries
 
+Query-writing rule: a variable-length pattern starts from the node that is already bound (by `id`, by `key`, or by an earlier `MATCH` clause) and expands away from it. In `reach.cypher`, `d` is bound by the first `MATCH`, so total reach is written as `(d)<-[:CITES]-{1,6}(y:Document {counted: true})`. Written from the unbound `y` towards `d`, the same pattern returns the same counts but expands from every counted document for every `d`. On a sparse test graph of 2,000 documents that form took about 100 seconds, against 0.19 seconds for the form written from `d` (`docs/reviews/relate-checks.md`, note A). `upstream`, `downstream`, `reach_of` and `shortest_path` start from one document matched by `id`.
+
 ```cypher
 // upstream.cypher
 // returns: nodes upstream of $id: node, label, type, status, shortest depth, date, source, via_later, end_point
@@ -4033,7 +4037,7 @@ LIMIT $limit
 MATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})
 OPTIONAL MATCH (x:Document {counted: true})-[:CITES]->(d)
 WITH s, d, count(DISTINCT x) AS direct
-OPTIONAL MATCH (y:Document {counted: true})-[:CITES]->{1,6}(d)
+OPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})
 WHERE y <> d
 WITH s, d, direct, count(DISTINCT y) AS total
 RETURN d.id AS id, s.key AS source, d.headline AS headline, d.date AS date, d.copies AS copies, direct, total
@@ -4299,9 +4303,9 @@ ORDER BY source, side
 
 ### `snapshot_store(source, target)`
 
-**Preconditions:** no process holds `source`; `target` does not exist.
+**Preconditions:** no connection to `source` is open in any process (the writing connection has been closed); `target` does not exist.
 
-**Postconditions:** opening `target` read-only returns the same rows as `source` for every read query; `source` is unchanged.
+**Postconditions:** `target` is a byte copy of the single `.rl` file `source`; opening `target` read-only returns the same rows as `source` for every read query; `source` is unchanged.
 
 ### `detect_agents(base, registry) -> list[AgentTarget]`
 
@@ -4814,9 +4818,9 @@ For any two or more finished runs, `compare` leaves every run's `.rl` file and f
 
 ### Error Scenario 3: Graph file locked
 
-**Condition**: Another process holds the run's `.rl` file (a running stage, or a Relate server opened on it).
+**Condition**: Another connection holds the run's `.rl` file: a running stage, a read-only reader such as Relate's MCP server, or another connection in the same process. Any open connection, read-only included, blocks a writable open. Relate raises `relate.OperationalError` with `kind = "StorageError"` and a message starting `storage locked:`, which `RelateStore` maps to `StoreLocked`.
 **Response**: Exit `LOCKED` with the path.
-**Recovery**: Rerun after the other process ends. Stages are idempotent, so a rerun is safe.
+**Recovery**: Stop the other process (for example the MCP server) and rerun. Stages are idempotent, so a rerun is safe.
 
 ### Error Scenario 4: Page or record cannot be read
 
@@ -4962,7 +4966,7 @@ The model is `FakeProvider`, and a second run uses the agent provider with a scr
 
 ### Checking Relate behaviour
 
-During the build, Relate's MCP server is used as a development aid to check Relate's API, Cypher support and limits against the installed version: each query file is run with `EXPLAIN` through a read-only or scratch-store server (`relate serve --mcp stdio --database <scratch store>`), and points the design depends on are confirmed and recorded in `docs/reviews/`: quantified path patterns and `SHORTEST`, `CALL` and `DELETE` forms used by credit resolution, `percentileDisc` over nulls, vector and full-text index syntax, the files that make up a `.rl` store and how `snapshot_store` must copy them, and whether a read-only open blocks a writer (open question Q4). Scratch stores live in `scratch/`. The MCP server is not a runtime dependency and no test needs it; tests use the `relate` Python package only.
+During the build, Relate's MCP server is used as a development aid to check Relate's API, Cypher support and limits against the installed version: each query file is run with `EXPLAIN` through a read-only or scratch-store server (`relate serve --mcp stdio --database <scratch store>`), and points the design depends on are confirmed and recorded in `docs/reviews/`: quantified path patterns and `SHORTEST`, `CALL` and `DELETE` forms used by credit resolution, `percentileDisc` over nulls, vector and full-text index syntax, the files that make up a `.rl` store and how `snapshot_store` must copy them, and whether a read-only open blocks a writer (settled in Q4). The results for relate-db 1.3.0 are in `docs/reviews/relate-checks.md`; because the `relate-db` package does not install Relate's command-line tool, those checks ran `EXPLAIN` through the `relate` Python package. Scratch stores live in `scratch/`. The MCP server is not a runtime dependency and no test needs it; tests use the `relate` Python package only.
 
 ### Rules
 
@@ -4979,11 +4983,11 @@ During the build, Relate's MCP server is used as a development aid to check Rela
 - **Papers index budget**: without a key, the daily budget covers about 1,000 list calls of 100 results or 100 searches. Seeds are looked up with free single-record calls; references are fetched in batches of 100 ids per list call; search pages are used only when `search = true`. A run larger than one day's budget completes over several `update` runs, and the report shows what is still missing.
 - **Incremental updates** fetch only unknown documents, regroup only new sentences, and rate only new documents; PageRank and export run over the whole graph, which takes seconds at the target scale.
 - **Bulk writes** in batches of 500 rows with `UNWIND … MERGE`, after constraints and indexes exist.
-- **Path queries** are bounded to 6 hops. Upstream, downstream and reach enumerate paths before taking the minimum depth, which is fine at the target scale; if a run's citation graph is much denser, `reach.cypher` is the query to profile first (Relate supports `EXPLAIN` and `PROFILE`).
+- **Path queries** are bounded to 6 hops and written from the bound node, so each expansion starts at one known document and moves away from it. A pattern that starts from an unbound node expands from every matching node; in `reach.cypher` that form took about 100 seconds on a sparse graph of 2,000 documents, against 0.19 seconds for the form written from the bound document (`docs/reviews/relate-checks.md`, note A). Upstream, downstream and reach collect the paths from the bound node before taking the minimum depth. If a run's citation graph is much denser than the target scale, `reach.cypher` is the query to profile first (Relate supports `EXPLAIN` and `PROFILE`).
 - **PageRank** runs four short statements per iteration over a few thousand nodes; 100 iterations is the cap. The three sensitivity variants run the same loop again, so `rank` takes about four times as long as one variant; at the target scale that is still seconds.
 - **Archive fallback** is slow by design: one request per `archive_min_interval_seconds` (5 seconds by default) per Wayback host and at most `max_archive_requests_per_source` per profile. It runs only for robots-allowed listings and pages whose direct read was archive-eligible, and only when the user turned it on.
 - **Graph layout** at export is quadratic in the number of source-level nodes (usually tens to a few hundred) for 300 iterations; document views are laid out in columns without iteration.
-- **Snapshots** copy the `.rl` file once per `update`; at the target scale this is a few megabytes per generation.
+- **Snapshots** copy the `.rl` file once per `update`. A store with 256-dimension embeddings takes about 12 KB per document (about 24 MB at 2,000 documents, `docs/reviews/relate-checks.md`, note F), so at the target scale each snapshot is tens of megabytes. A `.rl` file grows to the most space its snapshot and log have needed at once and does not shrink.
 - **Model footprint**: tone sends headline and summary only, about 50 documents per call, three calls per batch; claims send at most five sentences per group and about 20 groups per call. `--plan` gives the counts before any call.
 - **Report**: `data.js` holds only figures, headlines and short excerpts, so it stays small enough to open from disk. The document list renders in pages of 200 rows. The explorer loads `graph.json` into memory in a worker; the WASM build has one thread and no statement timeout, so the free query box warns that a long statement blocks the worker until it finishes, and offers a stop button that ends the worker.
 
@@ -5018,11 +5022,11 @@ Everything else uses the standard library: `argparse`, `tomllib`, `urllib.reques
 
 **Optional extra**: `tracehound[embeddings]` for a stronger sentence embedder in claim grouping. Not needed by the default install.
 
-**Test only**: `pytest`, `hypothesis`, `networkx`.
+**Test only** (the `test` extra): `pytest`, `hypothesis`, `networkx`, `numpy`, `scipy`. `numpy` and `scipy` are needed by the networkx reference implementation: `networkx.pagerank` raises `ModuleNotFoundError` without them, and Properties 13 and 47 compare against it.
 
 **Browser**: the Relate WASM package files (`relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/`) shipped in `report/site/vendor/relate/` with their licence text and notices, when the build-time licence check passes (Component 6.4). No other JavaScript libraries.
 
-**User-installed, optional**: Relate's command-line tool, which provides the MCP server the skill documents. It is not a dependency of tracehound and no tracehound command calls it.
+**User-installed, optional**: Relate's command-line tool, which provides the MCP server the skill documents. The `relate-db` package does not install it; users install it separately. It is not a dependency of tracehound and no tracehound command calls it.
 
 **External services**: OpenAlex (papers adapter only), used without a key. The Internet Archive's public Wayback availability and CDX endpoints, only when the user turns on the archive fallback, used without a key. No other service is contacted except the sources' own sites and, when configured, the user's model provider.
 
@@ -5038,7 +5042,7 @@ Each question states the gap and the provisional answer this design uses until i
 
 **Q3. How `Run.window` is stored.** `cypher.md` lists `window` as a `Run` property. Property values cannot be maps. *Provisional*: two date strings, `window_start` and `window_end`, plus `event_date`. Please confirm.
 
-**Q4. Relate's command-line tool and concurrent access.** The MCP server is part of Relate's command-line tool. It could not be verified whether the `relate-db` Python package installs that tool, or whether a read-only open of a `.rl` file by the MCP server blocks a tracehound stage from writing. *Provisional*: the skill tells users to install Relate's command-line tool from Relate's own instructions, and to stop the server before running any stage or `update`. Both points are to be checked during the build.
+**Q4. Relate's command-line tool and concurrent access.** *Settled as a design decision* (checked on relate-db 1.3.0, `docs/reviews/relate-checks.md`, rows 41 to 45 and note G). Any open connection to a `.rl` file, including a read-only one, blocks a writable open, and several read-only opens can coexist. The MCP server therefore must be stopped before any stage or `update` runs; a stage started while it is open exits `LOCKED`. The `relate-db` package does not install Relate's command-line tool, which provides the MCP server; users install it separately from Relate's own instructions.
 
 **Q5. Which agents `skill --install` supports.** The detection markers and install locations of each agent are product facts that change between agent releases. *Provisional*: the list lives in `skill/agents.toml`, starting with the agents for which Relate's MCP documentation gives configuration blocks, each entry verified against that agent's documentation during the build. Which agents should version 1 list?
 
