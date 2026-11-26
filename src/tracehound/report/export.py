@@ -123,9 +123,10 @@ REPORT_SECTIONS: tuple[SectionSpec, ...] = (
                 requires=("claims",),
                 parts=(PartSpec("claim_spread", "claim_spread", base="documents_total"),)),
     SectionSpec("origin", "Where each claim came from", "origin", requires=("claims",)),
-    SectionSpec("reach", "How far each {document_noun} spread", "reach", base="others", requires=("citations",),
+    SectionSpec("reach", "How many other {documents_noun} reach each {document_noun} along citations", "reach",
+                base="others", requires=("citations",),
                 parts=(PartSpec("claim_reach", "claim_reach", requires=("claims",)),)),
-    SectionSpec("ranking", "Which sources the coverage leans on", "source_ranking", base="documents",
+    SectionSpec("ranking", "Which {sources_noun} the citation graph ranks highest", "source_ranking", base="documents",
                 requires=("rank",),
                 parts=(PartSpec("source_citation_share", "source_citation_share", base="counted",
                                 requires=("citations",)),)),
@@ -736,9 +737,6 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         return outcome
     outcome.text = (f"export: wrote {', '.join(outcome.result['files'])} to {out_dir.as_posix()}; "
                     f"{len(outcome.result['sections'])} sections, {outcome.result['findings']} findings")
-    return outcome
-    outcome.text = (f"export: wrote {', '.join(exported.files)} to {out_dir.as_posix()}; "
-                    f"{len(report['section_order'])} sections, {len(report['findings'])} findings")
     return outcome
 
 

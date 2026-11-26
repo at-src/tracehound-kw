@@ -34,8 +34,8 @@
     downstream: "Downstream, {hops} {hopNoun}",
     selected: "Selected",
     hop: ["hop", "hops"],
-    direct: "Direct reach: {count}",
-    total: "Total reach: {count}",
+    direct: "Cited directly by {count} of {others} other {documents}",
+    total: "Reached along citations by {count} of {others} other {documents}",
     readSaved: "Read saved copy",
     original: "Original",
     noun: ["document", "documents"]
@@ -377,12 +377,30 @@
   }
 
   function safeReader(path) {
-    return typeof path === "string" && /^[A-Za-z0-9_\-./]+$/.test(path) && path.indexOf("..") < 0
-      && path.charAt(0) !== "/";
+    return typeof path === "string" && /^articles\/[A-Za-z0-9_-]+\.html$/.test(path);
   }
 
   function safeOriginal(url) {
-    return typeof url === "string" && /^https?:\/\/[^\s]+$/i.test(url);
+    if (typeof url !== "string" || !/^https?:\/\/[^\s\u0000-\u001f\u007f]+$/i.test(url)) { return false; }
+    try {
+      var parsed = new URL(url);
+      return (parsed.protocol === "http:" || parsed.protocol === "https:") && !!parsed.host;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // The base of a document's reach: the other counted documents. Reach rows carry it; a document that is not
+  // counted is compared with every counted document.
+  function reachBase(r, row, reach) {
+    if (r.others !== undefined && r.others !== null) { return Number(r.others); }
+    for (var key in reach) {
+      if (Object.prototype.hasOwnProperty.call(reach, key) && reach[key].others !== undefined
+          && reach[key].others !== null) {
+        return Number(reach[key].others) + (row.counted === false ? 1 : 0);
+      }
+    }
+    return null;
   }
 
   function docBox(id, docs, reach, w, isCentre) {
@@ -402,9 +420,12 @@
     if (meta) { box.appendChild(html("p", "th-doc-meta", meta)); }
     if (row.summary) { box.appendChild(html("p", "th-doc-summary", row.summary)); }
     var r = reach[id] || row;
-    if (r.direct !== undefined && r.direct !== null) {
+    var others = reachBase(r, row, reach);
+    if (r.direct !== undefined && r.direct !== null && others !== null) {
+      var noun = plural(w.noun, others);
       box.appendChild(html("p", "th-doc-reach",
-        fmt(w.direct, { count: r.direct }) + "; " + fmt(w.total, { count: r.total })));
+        fmt(w.direct, { count: r.direct, others: others, documents: noun }) + "; "
+        + fmt(w.total, { count: r.total, others: others, documents: noun })));
     }
     var links = html("p", "th-doc-links");
     if (safeReader(row.reader)) {
