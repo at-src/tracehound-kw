@@ -9,7 +9,8 @@ nothing is fetched.
 
 The documents' outgoing CITES edges are removed and written again in one
 transaction, so running ``cite`` again over the same graph leaves it
-unchanged. Cited sources outside the corpus are merged as Sources that are
+unchanged; collected documents whose status is no longer ``ok`` lose their
+outgoing CITES edges. Cited sources outside the corpus are merged as Sources that are
 not in the corpus; primary documents cited by URL are merged as Documents of
 type ``primary`` with status ``reference``, not counted, with their Source and
 PUBLISHED relationship. ``analyse/citations.jsonl`` holds every edge in a
@@ -125,7 +126,8 @@ def cite(config: Any, adapter: Any, store: GraphStore, run_dir: Path, profiles: 
     matcher = SourceNameMatcher(profiles, config.cited_sources, tuple(shipped()) if callable(shipped) else ())
     ctx = CitationContext(corpus_by_url=by_url, corpus_by_external_id=by_external, profiles=profiles,
                           cited_sources=config.cited_sources, primary=config.primary, matcher=matcher)
-    batch = find_all_citations(docs, adapter, ctx, target_dates=dates)
+    known_sources = {r["key"] for r in store.read("source_keys")}
+    batch = find_all_citations(docs, adapter, ctx, target_dates=dates, known_sources=known_sources)
 
     targeted = {c.to_document for c in batch.citations if c.to_document is not None}
     source_rows: dict[str, dict[str, Any]] = {r["key"]: source_row(r) for r in batch.new_sources}
@@ -148,13 +150,15 @@ def cite(config: Any, adapter: Any, store: GraphStore, run_dir: Path, profiles: 
             access="direct", generation=generation, copies=0, copy_sources=[], copy_urls=[]))
         published.append({"source_key": src["key"], "document_id": did})
 
-    known_sources = {r["key"] for r in store.read("source_keys")}
     to_docs, to_sources = _edge_rows(batch)
+    # Kept documents get their edges again; collected documents no longer ok (now unreadable, say) keep none.
+    cleared = sorted({d.id for d in docs}
+                     | {r["id"] for r in targets if r.get("status") not in ("ok", "reference")})
     with store.transaction():
         store.write("upsert_sources", [source_rows[k] for k in sorted(source_rows)])
         store.write("upsert_documents", sorted(doc_rows, key=lambda r: r["id"]))
         store.write("upsert_published", sorted(published, key=lambda r: (r["source_key"], r["document_id"])))
-        store.run("delete_cites_from", {"ids": [d.id for d in docs]})
+        store.run("delete_cites_from", {"ids": cleared})
         store.write("upsert_cites_doc", to_docs)
         store.write("upsert_cites_source", to_sources)
 

@@ -116,6 +116,40 @@ def test_one_edge_per_target_and_kind():
     assert [c.later for c in batch.citations] == [False, False, True]
 
 
+def test_link_to_secondary_domain_resolves_with_owning_profile():
+    """A link to another domain form of a profile whose first domain is www.example.test resolves to the kept
+    Document by URL (Requirements 9.1, 17.7)."""
+    owned = dataclasses.replace(profile("gamma"), domains=("www.example.test", "example.test", "m.example.test"))
+    profiles = {**PROFILES, "gamma": owned}
+    context = dataclasses.replace(ctx(), profiles=profiles, matcher=SourceNameMatcher(profiles, CITED, ()),
+                                  corpus_by_url={**CORPUS, "https://www.example.test/story": "d-g"})
+    for href in ("https://example.test/story", "https://m.example.test/story/"):
+        batch = find_all_citations([A], StubAdapter({"d-a": [link(href)]}), context)
+        assert [(c.to_document, c.resolution) for c in batch.citations] == [("d-g", "url")], href
+
+
+@pytest.mark.parametrize("raw, expected", [
+    (link("https://beta.test/b", external_id="doi:10.9/unknown"), ("d-b", "url")),
+    (link("https://beta.test/elsewhere", kind="reference", external_id="doi:10.1/b"), ("d-b", "external_id")),
+])
+def test_resolution_names_what_matched(raw, expected):
+    """A target matched by URL has resolution url even when the citation has an external id; external_id only
+    when the external id matched (Requirement 17.7)."""
+    batch = find_all_citations([A], StubAdapter({"d-a": [raw]}), ctx())
+    assert [(c.to_document, c.resolution) for c in batch.citations] == [expected]
+
+
+def test_credit_of_unknown_source_is_dropped_or_given_a_row():
+    """A credit to a key neither the matcher nor the store knows is dropped; a credit the matcher knows brings a
+    Source row outside the corpus, of kind ``named`` when the entry has no kind (Requirements 17.1, 17.9)."""
+    cited = (*CITED, CitedSourceName("council", "City Council", (), (), None))
+    context = dataclasses.replace(ctx(), cited_sources=cited, matcher=SourceNameMatcher(PROFILES, cited, ()))
+    raws = [credit("ghost", 1), credit("stored", 2), credit("council", 3)]
+    batch = find_all_citations([A], StubAdapter({"d-a": raws}), context, known_sources={"stored"})
+    assert [c.to_source for c in batch.citations] == ["council", "stored"]
+    assert [(r["key"], r["kind"], r["in_corpus"]) for r in batch.new_sources] == [("council", "named", False)]
+
+
 def test_fake_adapter_links_resolve():
     """The fake adapter's raw link citations go through the same resolution (Requirements 4.3, 4.8)."""
     from tests.fakes.adapter import FakeAdapter, FakeDocument  # noqa: PLC0415
@@ -222,3 +256,15 @@ def test_cite_subcommand_end_to_end_and_rerun(tmp_path, monkeypatch, capsys, fak
     assert envelope["result"]["new_sources"] == [] and envelope["result"]["primary_documents"] == []
     assert graph(run_dir) == (nodes, rels, cites)
     assert (run_dir / "analyse" / "citations.jsonl").read_bytes() == lines
+
+    # A document that is no longer ok loses its outgoing CITES edges on the next cite.
+    store = open_store(graph_path(run_dir))
+    try:
+        store.write("upsert_documents", [{"id": doc_id(ALPHA1), "status": "unreadable", "counted": True,
+                                          "type": "note", "text_status": None, "reason": "http_404"}])
+    finally:
+        store.close()
+    code, envelope = cli("cite", "demo")
+    assert code == ExitCode.OK and envelope["result"]["citations"] == 1
+    _, _, after = graph(run_dir)
+    assert after[doc_id(ALPHA1)] == [] and after[doc_id(BETA1)] == cites[doc_id(BETA1)]

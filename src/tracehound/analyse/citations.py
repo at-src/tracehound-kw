@@ -8,11 +8,14 @@ order:
 
 - a credit (``credit`` or ``first_credit``) is an edge from the document to
   the credited Source (resolution ``name``); a credit of the document's own
-  source is dropped;
+  source, or of a source neither the matcher nor the graph knows, is dropped,
+  and a credited source the matcher knows gets a Source row outside the corpus
+  (kind ``named`` when its entry has none);
 - a link or reference whose URL or external id belongs to a document in the
   graph (kept documents and their collapsed copies) is an edge to that
-  Document (resolution ``url`` or ``external_id``); a citation of the
-  document itself is dropped;
+  Document (resolution ``url`` or ``external_id``, after what matched); a
+  citation of the document itself is dropped. A URL is canonicalised with
+  the profile that owns its host, as collection does;
 - a URL on a ``[primary] domains`` host is an edge to a primary Document,
   created outside the corpus as a reference when it is not in the graph yet
   (resolution ``url``);
@@ -30,19 +33,20 @@ true when the cited document is dated after the citing one.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 from urllib.parse import urlsplit
 
 from tracehound.adapters.base import PRIMARY_TYPE, CitationContext, CitedDocument
-from tracehound.collect.dedup import canonicalise_url
+from tracehound.collect.dedup import canonicalise_owned
 from tracehound.collect.primary import is_primary_host, site_key
 from tracehound.collect.records import doc_id
 
 CREDIT_KINDS = frozenset({"credit", "first_credit"})
 LINK_KINDS = frozenset({"link", "reference"})
 SITE_KIND = "site"
+NAMED_KIND = "named"
 CITATION_FOUND_BY = "citation"
 
 
@@ -204,17 +208,21 @@ def _raw_fields(raw: Any) -> tuple[str, str | None, str | None, str | None, str,
 
 
 def find_all_citations(docs: Iterable[Any], adapter: Any, ctx: CitationContext, *,
-                       target_dates: Mapping[str, str | None] | None = None, fetcher: Any = None) -> CitationBatch:
+                       target_dates: Mapping[str, str | None] | None = None, fetcher: Any = None,
+                       known_sources: Collection[str] = ()) -> CitationBatch:
     """Resolve every citation the adapter finds in ``docs``; see the module docstring.
 
     ``target_dates`` maps document ids in the graph to their dates, for the
-    ``later`` flag; the citing documents' own dates are used as well. The
-    result is the same for the same documents and context, in a fixed order.
+    ``later`` flag; the citing documents' own dates are used as well.
+    ``known_sources`` holds the Source keys already in the graph: a credit of a
+    source neither the matcher nor the graph knows is dropped. The result is
+    the same for the same documents and context, in a fixed order.
     """
     docs = sorted(docs, key=lambda d: d.id)
     dates: dict[str, str | None] = dict(target_dates or {})
     dates.update({d.id: d.date for d in docs})
     matcher = ctx.matcher
+    stored_sources = set(known_sources)
     batch = CitationBatch()
     sources: dict[str, dict[str, Any]] = {}
     primary_docs: dict[str, CitedDocument] = {}
@@ -230,18 +238,25 @@ def find_all_citations(docs: Iterable[Any], adapter: Any, ctx: CitationContext, 
                 resolution = "name"
                 named = matcher.sources.get(to_source) if matcher is not None else None
                 if named is not None:
-                    sources.setdefault(to_source, named.row())
+                    row = named.row()
+                    sources.setdefault(to_source, row | {"kind": row["kind"] or NAMED_KIND})
+                elif to_source not in stored_sources:
+                    continue
             else:
                 to_source = None
-                target = (ctx.corpus_by_url.get(href) if href else None) or (
-                    ctx.corpus_by_external_id.get(external_id) if external_id else None)
-                canonical = canonicalise_url(href) if href else None
+                target, resolution = None, "url"
+                if href:
+                    target = ctx.corpus_by_url.get(href)
+                if target is None and external_id:
+                    target = ctx.corpus_by_external_id.get(external_id)
+                    resolution = "external_id" if target is not None else "url"
+                canonical = canonicalise_owned(href, ctx.profiles) if href else None
                 if target is None and canonical is not None:
-                    target = ctx.corpus_by_url.get(canonical)
+                    target, resolution = ctx.corpus_by_url.get(canonical), "url"
                 if target is not None:
                     if target == doc.id:
                         continue
-                    to_document, resolution = target, "external_id" if external_id else "url"
+                    to_document = target
                 elif canonical is None:
                     continue
                 else:
