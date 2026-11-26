@@ -107,7 +107,9 @@ def _resolve_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 
     def body(sctx: Any) -> Any:
         stats = resolve_credits(sctx.store)
-        return StageOutcome(result={"credits_resolved": stats.resolved, "credits_unresolved": stats.unresolved})
+        # Statements (also declared on this stage) are not found yet; only the resolution analysis ran.
+        return StageOutcome(result={"credits_resolved": stats.resolved, "credits_unresolved": stats.unresolved},
+                            ran=["resolution"])
 
     outcome = run_stage(STAGE, run_dir, adapter, body)
     if outcome.text is None and "credits_resolved" in outcome.result:

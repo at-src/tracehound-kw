@@ -123,3 +123,24 @@ def test_resolve_subcommand_without_credits(run, monkeypatch):
     code, envelope = cli("resolve", "demo")
     assert code == ExitCode.OK, envelope["errors"]
     assert (envelope["result"]["credits_resolved"], envelope["result"]["credits_unresolved"]) == (0, 0)
+
+
+def test_resolve_records_only_the_analyses_it_ran(run, monkeypatch, fake_adapter):
+    """The resolve stage declares statements too, but until statements are found only resolution is added to
+    analyses_ran, even for an adapter that allows statements (Requirements 6.5, 6.7)."""
+    from tests.fakes.adapter import FAKE_ANALYSES  # noqa: PLC0415
+    from tests.unit.analyse.test_claims import run_props, use  # noqa: PLC0415
+    from tracehound.errors import ExitCode  # noqa: PLC0415
+    from tracehound.model.provider import FakeProvider  # noqa: PLC0415
+    from tracehound.runs import read_manifest  # noqa: PLC0415
+
+    cli, run_dir = run
+    monkeypatch.setattr(fake_adapter, "analyses", FAKE_ANALYSES | {"statements"})
+    use(monkeypatch, FakeProvider())
+    for stage in ("cite", "claims", "resolve"):
+        code, envelope = cli(stage, "demo")
+        assert code == ExitCode.OK, envelope["errors"]
+    ran = run_props(run_dir)["analyses_ran"]
+    assert "resolution" in ran and "statements" not in ran
+    record = read_manifest(run_dir)["generations"]["1"]["stages"]["resolve"]
+    assert record["analyses"] == ["resolution"]
