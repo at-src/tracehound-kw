@@ -4,12 +4,15 @@
 1. Every sentence of a counted document that mentions the subject's name or an
    alias (word-bounded, case-insensitive) is a subject sentence; sentence 0 is
    the headline. No whole article goes to a model (Requirement 23.1). Each
-   subject sentence is stored as a Sentence node with its 256-value embedding
-   and its group, linked from its document by HAS_SENTENCE.
-2. Subject sentences are grouped without a model: in order of
-   (published_at, document id, sentence index), each joins the group whose
-   leader is most similar to it (cosine of ``HashedEmbedder`` vectors, at
-   least the threshold, ties to the smaller group id), or leads a new group.
+   subject sentence is stored whole as a Sentence node with the 256-value
+   embedding of its first 400 characters, linked from its document by
+   HAS_SENTENCE.
+2. Subject sentences are grouped without a model, through the graph's vector
+   index: in order of (published_at, document id, sentence index), each joins
+   the group whose leader is most similar to it (exact cosine of the stored
+   FLOAT32 embeddings, at least the threshold, ties to the earliest-created
+   leader), or leads a new group. ``extend_groups`` is the same rule as a
+   Python loop, kept as the reference for tests.
    Groups are saved in ``model/claims/groups.json``; a later generation
    extends them, so existing groups keep their id, leader and claim.
 3. Groups with no name yet that span two or more documents are sent to the
@@ -29,6 +32,7 @@
 from __future__ import annotations
 
 import argparse
+import array
 import dataclasses
 import hashlib
 import json
@@ -50,6 +54,11 @@ STAGE = "claims"
 GROUPS_FILE = Path("model") / "claims" / "groups.json"
 SENTENCE_CHARS = 400
 DEFAULT_THRESHOLD = 0.6
+# Relate 1.3's vector index search is exact (docs/reviews/relate-checks.md, rows 47-49), so a window of the
+# K_ALL nearest leaders holds every leader within reach unless it fills up, in which case grouping reads
+# every leader. Up to K_ALL leaders, one search covers all of them.
+K_ALL = 4096
+CANDIDATE_MARGIN = 0.05
 MAX_LABEL_WORDS = 12
 BANNED_WORDS = ("campaign", "smear", "coordinated", "hit piece", "propaganda", "misinformation", "agenda", "bias")
 _BANNED = re.compile(r"(?<!\w)(?:" + "|".join(r"\s+".join(map(re.escape, w.split())) for w in BANNED_WORDS)
@@ -91,7 +100,11 @@ class ClaimDocument:
 
 @dataclass(frozen=True)
 class SubjectSentence:
-    """One sentence that mentions the subject; ``text`` is clipped to 400 characters."""
+    """One sentence that mentions the subject, as extracted; ``clipped`` is its first 400 characters.
+
+    The whole ``text`` is stored on the Sentence node and in CARRIES quotes; the
+    clipped text is what is embedded, hashed into a group id and sent to the model.
+    """
 
     doc_id: str
     index: int
@@ -101,6 +114,10 @@ class SubjectSentence:
     @property
     def key(self) -> tuple[str, int]:
         return (self.doc_id, self.index)
+
+    @property
+    def clipped(self) -> str:
+        return self.text[:SENTENCE_CHARS]
 
     def order(self) -> tuple[str, str, int]:
         return (self.published_at or _LAST, self.doc_id, self.index)
@@ -135,7 +152,7 @@ def subject_sentences(docs: Iterable[ClaimDocument], subject: Subject) -> list[S
         stamp = _timestamp(doc)
         for index, text in enumerate(doc.sentences):
             if text and any(p.search(text) for p in patterns):
-                out.append(SubjectSentence(doc.id, index, text[:SENTENCE_CHARS], stamp))
+                out.append(SubjectSentence(doc.id, index, text, stamp))
     return sorted(out, key=SubjectSentence.order)
 
 
@@ -191,48 +208,24 @@ def group_id_for(text: str, taken: set[str], sentence: SubjectSentence) -> str:
     return gid
 
 
-def extend_groups(groups: Sequence[SentenceGroup], new: Iterable[SubjectSentence], embedder: Embedder,
-                  threshold: float = DEFAULT_THRESHOLD) -> GroupUpdate:
-    """Add ``new`` sentences to ``groups`` (Requirements 23.2-23.4).
-
-    Sentences already in a group are ignored. The rest are taken in order of
-    (published_at or "9999", document id, index); each joins the group whose
-    leader it is most similar to, when that similarity is at least
-    ``threshold`` (ties go to the smaller group id), or else leads a new
-    group. Existing groups keep their id, leader, claim key and label.
-    ``to_name`` holds the touched groups with no name yet that span at least
-    two documents.
-    """
+def _fresh(groups: Sequence[SentenceGroup], new: Iterable[SubjectSentence]) -> list[SubjectSentence]:
+    """The sentences of ``new`` not already in a group, once each, in processing order."""
     known = {s.key for g in groups for s in g.members}
     fresh: dict[tuple[str, int], SubjectSentence] = {}
     for s in new:
         if s.key not in known:
             fresh.setdefault(s.key, s)
-    ordered = sorted(fresh.values(), key=SubjectSentence.order)
+    return sorted(fresh.values(), key=SubjectSentence.order)
 
-    work = sorted(groups, key=lambda g: g.group_id)
-    ids = [g.group_id for g in work]
-    leaders = [g.leader for g in work]
-    members = [list(g.members) for g in work]
-    leader_vecs = embedder.embed([s.text for s in leaders])
-    touched: set[int] = set()
-    for sentence, vec in zip(ordered, embedder.embed([s.text for s in ordered])):
-        best, best_sim = None, None
-        for i, leader_vec in enumerate(leader_vecs):
-            sim = cosine(vec, leader_vec)
-            if sim >= threshold and (best is None or sim > best_sim
-                                     or (sim == best_sim and ids[i] < ids[best])):
-                best, best_sim = i, sim
-        if best is None:
-            ids.append(group_id_for(sentence.text, set(ids), sentence))
-            leaders.append(sentence)
-            members.append([sentence])
-            leader_vecs.append(vec)
-            touched.add(len(ids) - 1)
-        else:
-            members[best].append(sentence)
-            touched.add(best)
 
+def _creation_order(groups: Sequence[SentenceGroup]) -> list[SentenceGroup]:
+    """Existing groups in creation order: by their leader's (published_at or "9999", document id, index)."""
+    return sorted(groups, key=lambda g: (g.leader.order(), g.group_id))
+
+
+def _update(work: Sequence[SentenceGroup], ids: Sequence[str], leaders: Sequence[SubjectSentence],
+            members: Sequence[Sequence[SubjectSentence]], touched: set[int]) -> GroupUpdate:
+    """The ``GroupUpdate`` for groups ``ids`` (existing ``work`` first, then new ones), sorted by group id."""
     result: list[SentenceGroup] = []
     touched_groups: list[SentenceGroup] = []
     for i, gid in enumerate(ids):
@@ -248,10 +241,155 @@ def extend_groups(groups: Sequence[SentenceGroup], new: Iterable[SubjectSentence
     return GroupUpdate(tuple(result), tuple(touched_groups), to_name)
 
 
+def extend_groups(groups: Sequence[SentenceGroup], new: Iterable[SubjectSentence], embedder: Embedder,
+                  threshold: float = DEFAULT_THRESHOLD) -> GroupUpdate:
+    """Reference grouping by a cosine loop in Python, used in tests (Requirements 23.2-23.4).
+
+    Sentences already in a group are ignored. The rest are taken in order of
+    (published_at or "9999", document id, index); each joins the group whose
+    leader it is most similar to, when that similarity is at least
+    ``threshold`` (ties go to the earliest-created leader: existing groups in
+    their leaders' order, then new groups as they are created), or else leads
+    a new group. Similarity is the cosine of the embeddings of the clipped
+    texts. Existing groups keep their id, leader, claim key and label.
+    ``to_name`` holds the touched groups with no name yet that span at least
+    two documents. ``extend_groups_indexed`` is the production path and gives
+    the same groups.
+    """
+    ordered = _fresh(groups, new)
+    work = _creation_order(groups)
+    ids = [g.group_id for g in work]
+    leaders = [g.leader for g in work]
+    members = [list(g.members) for g in work]
+    leader_vecs = embedder.embed([s.clipped for s in leaders])
+    touched: set[int] = set()
+    for sentence, vec in zip(ordered, embedder.embed([s.clipped for s in ordered])):
+        best, best_sim = None, None
+        for i, leader_vec in enumerate(leader_vecs):
+            sim = cosine(vec, leader_vec)
+            if sim >= threshold and (best is None or sim > best_sim):
+                best, best_sim = i, sim
+        if best is None:
+            ids.append(group_id_for(sentence.clipped, set(ids), sentence))
+            leaders.append(sentence)
+            members.append([sentence])
+            leader_vecs.append(vec)
+            touched.add(len(ids) - 1)
+        else:
+            members[best].append(sentence)
+            touched.add(best)
+    return _update(work, ids, leaders, members, touched)
+
+
+def float32(vector: Sequence[float]) -> list[float]:
+    """``vector`` rounded to FLOAT32, the values Relate stores for ``vector(..., FLOAT32)``."""
+    return list(array.array("f", vector))
+
+
+def _leader_rows(store: GraphStore, vector: list[float], leaders: int, k_max: int,
+                 threshold: float) -> list[dict[str, Any]]:
+    """Leader rows to decide on exactly: index candidates down to ``threshold - CANDIDATE_MARGIN``.
+
+    The vector index search is exact and filters on ``leader`` before its
+    LIMIT. When it returns a full window of ``k`` leaders, all of them within
+    the margin, while more leaders exist, a leader outside the window might
+    still reach the threshold, so every leader is read instead.
+    """
+    k = min(leaders, k_max)
+    if k < 1:
+        return []
+    rows = store.read("leader_candidates", {"vector": vector, "k": k})
+    floor = threshold - CANDIDATE_MARGIN
+    # The index's cosine score is (1 + cosine) / 2.
+    kept = [r for r in rows if 2.0 * float(r["score"]) - 1.0 >= floor]
+    if len(rows) == k and len(kept) == k and leaders > k:
+        return store.read("leader_embeddings")
+    return kept
+
+
+def extend_groups_indexed(store: GraphStore, groups: Sequence[SentenceGroup], new: Iterable[SubjectSentence],
+                          embedder: Embedder, threshold: float = DEFAULT_THRESHOLD, *,
+                          k_max: int = K_ALL) -> GroupUpdate:
+    """Add ``new`` sentences to ``groups`` through the graph's vector index (Requirements 23.2-23.4, 49.3-49.6).
+
+    The rules and the result are those of ``extend_groups``. Every grouped and
+    new sentence is first merged as a Sentence node with its FLOAT32
+    embedding, and the existing groups' ids and leader flags are set. Then, in
+    processing order, each new sentence asks ``leader_candidates`` for the
+    nearest leaders (``k`` is the number of leaders, at most ``k_max``), and
+    membership, the threshold and ties are decided on the exact cosine of the
+    stored FLOAT32 embeddings. A new leader is marked in the graph at once, so
+    the next search finds it; members' group ids are set at the end. Callers
+    run this inside one store transaction; leaders the graph holds for groups
+    not in ``groups`` are skipped.
+    """
+    ordered = _fresh(groups, new)
+    work = _creation_order(groups)
+    ids = [g.group_id for g in work]
+    leaders = [g.leader for g in work]
+    members = [list(g.members) for g in work]
+    rank = {gid: i for i, gid in enumerate(ids)}
+
+    grouped = [s for g in work for s in g.members]
+    store.write("upsert_sentences", sentence_rows([*grouped, *ordered], embedder))
+    store.write("set_sentence_groups", sentence_group_rows(work))
+    count = int(store.read("sentence_count")[0]["leaders"])
+
+    vectors = [float32(v) for v in embedder.embed([s.clipped for s in ordered])]
+    touched: set[int] = set()
+    for sentence, vec in zip(ordered, vectors):
+        best, best_sim = None, None
+        for row in _leader_rows(store, vec, count, k_max, threshold):
+            i = rank.get(row["group_id"])
+            if i is None:
+                continue
+            sim = cosine(vec, row["embedding"])
+            if sim >= threshold and (best is None or sim > best_sim or (sim == best_sim and i < best)):
+                best, best_sim = i, sim
+        if best is None:
+            gid = group_id_for(sentence.clipped, set(ids), sentence)
+            rank[gid] = len(ids)
+            ids.append(gid)
+            leaders.append(sentence)
+            members.append([sentence])
+            touched.add(len(ids) - 1)
+            store.write("set_sentence_groups",
+                        [{"key": sentence_key(*sentence.key), "group_id": gid, "leader": True}])
+            count += 1
+        else:
+            members[best].append(sentence)
+            touched.add(best)
+    update = _update(work, ids, leaders, members, touched)
+    store.write("set_sentence_groups", sentence_group_rows(update.touched))
+    return update
+
+
 def group_sentences(sentences: Iterable[SubjectSentence], embedder: Embedder,
                     threshold: float = DEFAULT_THRESHOLD) -> GroupUpdate:
-    """Group sentences from scratch; the result does not depend on the order of ``sentences`` (Requirement 23.2)."""
+    """Reference grouping from scratch; the result does not depend on the order of ``sentences`` (Requirement 23.2)."""
     return extend_groups([], sorted(sentences, key=SubjectSentence.order), embedder, threshold)
+
+
+def group_sentences_indexed(store: GraphStore, sentences: Iterable[SubjectSentence], embedder: Embedder,
+                            threshold: float = DEFAULT_THRESHOLD, *, k_max: int = K_ALL) -> GroupUpdate:
+    """Group sentences from scratch through the vector index; equal to ``group_sentences``."""
+    return extend_groups_indexed(store, [], sentences, embedder, threshold, k_max=k_max)
+
+
+def refresh_texts(groups: Iterable[SentenceGroup], sentences: Iterable[SubjectSentence]) -> list[SentenceGroup]:
+    """The groups with each member's text, and its leader's, taken from the current ``sentences`` when present.
+
+    Groups saved before whole sentences were kept hold clipped texts; their
+    ids, which hash the clipped leader text, do not change.
+    """
+    current = {s.key: s for s in sentences}
+
+    def fresh(s: SubjectSentence) -> SubjectSentence:
+        now = current.get(s.key)
+        return dataclasses.replace(s, text=now.text) if now is not None and now.text != s.text else s
+
+    return [dataclasses.replace(g, leader=fresh(g.leader), members=tuple(fresh(m) for m in g.members))
+            for g in groups]
 
 
 def load_groups(run_dir: Path) -> list[SentenceGroup]:
@@ -284,7 +422,7 @@ def sample_for_model(group: SentenceGroup, k: int) -> list[str]:
         if s.doc_id in seen:
             continue
         seen.add(s.doc_id)
-        out.append(s.text)
+        out.append(s.clipped)
         if len(out) >= k:
             break
     return out
@@ -431,9 +569,10 @@ def sentence_key(doc_id: str, index: int) -> str:
 
 
 def sentence_rows(sentences: Iterable[SubjectSentence], embedder: Embedder | None = None) -> list[dict[str, Any]]:
-    """One Sentence row per subject sentence, ordered by key, with its 256-value ``HashedEmbedder`` vector."""
+    """One Sentence row per subject sentence, ordered by key: its whole text and the 256-value
+    ``HashedEmbedder`` vector of its clipped text."""
     ordered = sorted({s.key: s for s in sentences}.values(), key=lambda s: sentence_key(*s.key))
-    vectors = (embedder or HashedEmbedder()).embed([s.text for s in ordered])
+    vectors = (embedder or HashedEmbedder()).embed([s.clipped for s in ordered])
     return [{"key": sentence_key(s.doc_id, s.index), "doc_id": s.doc_id, "index": s.index, "text": s.text,
              "published_at": s.published_at, "embedding": list(v)} for s, v in zip(ordered, vectors)]
 
@@ -443,16 +582,6 @@ def sentence_group_rows(groups: Iterable[SentenceGroup]) -> list[dict[str, Any]]
     rows = [{"key": sentence_key(s.doc_id, s.index), "group_id": g.group_id, "leader": s.key == g.leader.key}
             for g in groups for s in g.members]
     return sorted(rows, key=lambda r: r["key"])
-
-
-def write_sentences(store: GraphStore, sentences: Iterable[SubjectSentence],
-                    groups: Iterable[SentenceGroup]) -> int:
-    """Merge the subject sentences as Sentence nodes and set their groups in one transaction; returns the count."""
-    rows = sentence_rows(sentences)
-    with store.transaction():
-        store.write("upsert_sentences", rows)
-        store.write("set_sentence_groups", sentence_group_rows(groups))
-    return len(rows)
 
 
 def write_claims(store: GraphStore, groups: Iterable[SentenceGroup], generation: int) -> tuple[int, int]:
@@ -501,15 +630,33 @@ def unnamed_to_send(groups: Iterable[SentenceGroup]) -> tuple[SentenceGroup, ...
 
 
 def prepare(config: Any, store: GraphStore, run_dir: Path, generation: int,
-            embedder: Embedder | None = None, threshold: float = DEFAULT_THRESHOLD) -> Prepared:
-    """Subject sentences, the extended groups and the requests that would name them. Writes nothing."""
-    sentences = subject_sentences(claim_documents(store, run_dir), config.subject)
-    update = extend_groups(load_groups(run_dir), sentences, embedder or HashedEmbedder(), threshold)
+            embedder: Embedder | None = None, threshold: float = DEFAULT_THRESHOLD,
+            docs: Sequence[ClaimDocument] | None = None) -> Prepared:
+    """Subject sentences, the extended groups and the requests that would name them.
+
+    Grouping goes through ``extend_groups_indexed``, which writes the Sentence
+    nodes and their groups to ``store``; callers run this inside a
+    transaction and roll it back when nothing is to be kept. ``docs`` defaults
+    to the counted documents of ``store``.
+    """
+    if docs is None:
+        docs = claim_documents(store, run_dir)
+    sentences = subject_sentences(docs, config.subject)
+    groups = refresh_texts(load_groups(run_dir), sentences)
+    update = extend_groups_indexed(store, groups, sentences, embedder or HashedEmbedder(), threshold)
     update = dataclasses.replace(update, to_name=unnamed_to_send(update.groups))
     requests = build_requests(update.to_name, config.subject, generation,
                               groups_per_call=config.model.claim_groups_per_call,
                               samples_per_group=config.model.samples_per_group)
     return Prepared(sentences, update, requests)
+
+
+class _Pending(Exception):
+    """Raised inside the stage's transaction so that it rolls back while model answers are pending."""
+
+    def __init__(self, result: dict[str, Any]) -> None:
+        super().__init__("model answers pending")
+        self.result = result
 
 
 def _group_ids(request: Any) -> list[str]:
@@ -565,41 +712,44 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
     from tracehound.model.log import CallLog  # noqa: PLC0415
     from tracehound.model.provider import AwaitingResponse, Plan, require_approval  # noqa: PLC0415
 
-    prepared = prepare(config, store, run_dir, generation, embedder, threshold)
-    require_approval(provider, Plan.for_requests(prepared.requests), approved=approved, plan_only=False)
-    log = CallLog(run_dir, generation)
-    answers: dict[str, ClaimAnswer] = {}
-    pending: list[AwaitingResponse] = []
-    failed = 0
-    for request in prepared.requests:
-        try:
-            got = ask(provider, log, request)
-        except AwaitingResponse as waiting:
-            pending.append(waiting)
-            continue
-        if got is None:
-            failed += 1
-        else:
-            answers.update(got)
-    if pending:
-        # Nothing is written to the graph or the groups file until every request is answered.
-        listed = [{"request_id": p.request_id, "prompt": Path(p.prompt_path).as_posix(),
-                   "response": Path(p.response_path).as_posix()} for p in pending]
-        result = {"sentences": len(prepared.sentences), "groups": len(prepared.update.groups),
-                  "requests": len(prepared.requests), "pending": listed}
-        return result, ExitCode.AWAITING_MODEL
+    try:
+        # One transaction holds the grouping writes and the claims; it is rolled back while answers are pending.
+        with store.transaction():
+            prepared = prepare(config, store, run_dir, generation, embedder, threshold)
+            require_approval(provider, Plan.for_requests(prepared.requests), approved=approved, plan_only=False)
+            log = CallLog(run_dir, generation)
+            answers: dict[str, ClaimAnswer] = {}
+            pending: list[AwaitingResponse] = []
+            failed = 0
+            for request in prepared.requests:
+                try:
+                    got = ask(provider, log, request)
+                except AwaitingResponse as waiting:
+                    pending.append(waiting)
+                    continue
+                if got is None:
+                    failed += 1
+                else:
+                    answers.update(got)
+            if pending:
+                # Nothing is written to the graph or the groups file until every request is answered.
+                listed = [{"request_id": p.request_id, "prompt": Path(p.prompt_path).as_posix(),
+                           "response": Path(p.response_path).as_posix()} for p in pending]
+                raise _Pending({"sentences": len(prepared.sentences), "groups": len(prepared.update.groups),
+                                "requests": len(prepared.requests), "pending": listed})
 
-    groups = apply_answers(prepared.update.groups, answers)
+            groups = apply_answers(prepared.update.groups, answers)
+            claims, carries = write_claims(store, groups, generation)
+            # Unnamed: every group with no name, including single-document groups, which are never sent to the model.
+            unnamed = sum(1 for g in groups if g.label is None)
+            props: dict[str, Any] = {"claims_unnamed_groups": unnamed}
+            if prepared.requests:
+                props |= log.usage()
+                props["claims_failed_batches"] = failed
+            store.run("upsert_run", {"id": run_id, "props": props})
+    except _Pending as waiting:
+        return waiting.result, ExitCode.AWAITING_MODEL
     save_groups(run_dir, groups, threshold)
-    write_sentences(store, prepared.sentences, groups)
-    claims, carries = write_claims(store, groups, generation)
-    # Unnamed: every group with no name, including single-document groups, which are never sent to the model.
-    unnamed = sum(1 for g in groups if g.label is None)
-    props: dict[str, Any] = {"claims_unnamed_groups": unnamed}
-    if prepared.requests:
-        props |= log.usage()
-        props["claims_failed_batches"] = failed
-    store.run("upsert_run", {"id": run_id, "props": props})
     result = {
         "sentences": len(prepared.sentences),
         "groups": len(groups),
@@ -614,8 +764,14 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
 
 
 def plan_claims(config: Any, run_dir: Path) -> dict[str, Any]:
-    """The requests ``claims`` would make, from a read-only open of the graph; writes nothing, calls nothing."""
-    from tracehound.graph.interface import open_store  # noqa: PLC0415
+    """The requests ``claims`` would make; writes nothing to the run, calls nothing.
+
+    The run's graph is opened read-only for its counted documents. Grouping
+    then runs in an in-memory store that holds those documents' ids and the
+    grouped and new subject sentences, so it follows the same indexed path as
+    the stage.
+    """
+    from tracehound.graph.interface import open_memory_store, open_store  # noqa: PLC0415
     from tracehound.model.provider import Plan  # noqa: PLC0415
     from tracehound.runs import graph_path  # noqa: PLC0415
 
@@ -623,9 +779,17 @@ def plan_claims(config: Any, run_dir: Path) -> dict[str, Any]:
     try:
         run = store.read("run_info")
         generation = int(run[0]["generation"]) if run else 1
-        prepared = prepare(config, store, run_dir, generation)
+        docs = claim_documents(store, run_dir)
     finally:
         store.close()
+    work = open_memory_store()
+    try:
+        work.ensure_schema()
+        known = {s.doc_id for g in load_groups(run_dir) for s in g.members}
+        work.write("upsert_documents", [{"id": i} for i in sorted(known | {d.id for d in docs})])
+        prepared = prepare(config, work, run_dir, generation, docs=docs)
+    finally:
+        work.close()
     plan = Plan.for_requests(prepared.requests)
     return {"plan": {"requests": plan.requests, "input_tokens": plan.input_tokens},
             "sentences": len(prepared.sentences), "groups": len(prepared.update.groups),
@@ -708,8 +872,9 @@ register(Command(name="claims", help="group subject sentences and name the claim
 
 
 __all__ = [
-    "BANNED_WORDS", "GROUPS_FILE", "ClaimAnswer", "ClaimDocument", "GroupUpdate", "SentenceGroup", "SubjectSentence",
-    "ValidationError", "apply_answers", "build_requests", "claim_key", "claim_rows", "extend_groups", "find_claims",
-    "group_sentences", "load_groups", "normalise_label", "plan_claims", "sample_for_model", "save_groups",
-    "subject_sentences", "validate_claims_response", "write_claims",
+    "BANNED_WORDS", "GROUPS_FILE", "K_ALL", "ClaimAnswer", "ClaimDocument", "GroupUpdate", "SentenceGroup",
+    "SubjectSentence", "ValidationError", "apply_answers", "build_requests", "claim_key", "claim_rows",
+    "extend_groups", "extend_groups_indexed", "find_claims", "group_sentences", "group_sentences_indexed",
+    "load_groups", "normalise_label", "plan_claims", "sample_for_model", "save_groups", "subject_sentences",
+    "validate_claims_response", "write_claims",
 ]

@@ -47,7 +47,7 @@ def s(doc, index, text, at=None):
 
 def test_subject_sentences_only_counted_mentions():
     """Only counted documents' sentences that mention the name or an alias, word-bounded and case-insensitive,
-    clipped to 400 characters; the headline is sentence 0 (Requirement 23.1)."""
+    kept whole with a 400-character clipped form; the headline is sentence 0 (Requirement 23.1)."""
     docs = [
         ClaimDocument("d-1", None, "2025-03-02", True,
                       ("HARBOUR BOARD votes", "The Harbour Boardroom was empty.", "The board said no.",
@@ -56,7 +56,8 @@ def test_subject_sentences_only_counted_mentions():
     ]
     got = subject_sentences(docs, SUBJECT)
     assert [(x.doc_id, x.index) for x in got] == [("d-1", 0), ("d-1", 2), ("d-1", 4)]
-    assert len(got[2].text) == 400 and got[0].published_at == "2025-03-02T00:00:00Z"
+    assert len(got[2].text) == 514 and len(got[2].clipped) == 400
+    assert got[0].published_at == "2025-03-02T00:00:00Z"
 
 
 SENTENCES = [

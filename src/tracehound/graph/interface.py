@@ -43,6 +43,7 @@ __all__ = [
     "WriteStats",
     "list_queries",
     "load_query",
+    "open_memory_store",
     "open_store",
     "schema_queries",
     "snapshot_store",
@@ -295,6 +296,15 @@ def open_store(path: Path, *, read_only: bool = False, backend: str = DEFAULT_BA
         from tracehound.graph.relate_store import RelateStore
 
         return RelateStore(Path(path), read_only=read_only)
+    raise _unknown_backend(backend)
+
+
+def open_memory_store(*, backend: str = DEFAULT_BACKEND) -> GraphStore:
+    """A writable store that lives in memory and is gone when closed, for work that must not touch a run's graph."""
+    if backend == "relate":
+        from tracehound.graph.relate_store import RelateStore
+
+        return RelateStore(Path(":memory:"))
     raise _unknown_backend(backend)
 
 
