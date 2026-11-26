@@ -133,7 +133,12 @@ seed_settings = st.builds(
 http_settings = st.builds(
     HttpProviderSettings,
     base_url=nonblank, model=nonblank, api_key_env=st.none() | env_name,
-    paid=st.booleans(), temperature=float_at_least(0.0),
+    paid=st.just(True), temperature=float_at_least(0.0),
+) | st.builds(
+    # paid = false is valid only for a loopback server.
+    HttpProviderSettings,
+    base_url=st.sampled_from(["http://127.0.0.1:8000/v1", "http://localhost:11434/v1", "http://[::1]:8080/v1"]),
+    model=nonblank, api_key_env=st.none() | env_name, paid=st.just(False), temperature=float_at_least(0.0),
 )
 
 model_settings = st.builds(
