@@ -376,7 +376,7 @@ sequenceDiagram
     end
     loop per source profile (downstream and parallel coverage)
         AD->>F: own listings, then site search pages where robots.txt allows
-        alt archive_fallback is on and some listings or pages that robots.txt allows failed directly (403, 404, 410, 5xx after back-off, timeout)
+        alt archive_fallback is on and some listings or pages that robots.txt allows failed directly (404, 410, 5xx after back-off, timeout)
             AD->>W: captures of those listings and pages within the window (robots-disallowed URLs are never looked up)
             W->>F: Wayback CDX and availability requests (archive's robots.txt, same rate limits and caps)
             W-->>AD: archived listings and pages (access = "archived")
@@ -1108,6 +1108,7 @@ class Fetcher:
 **Responsibilities**:
 - Send the user agent `tracehound/<version> (+https://github.com/at-src/tracehound)` on every request.
 - Read and cache `robots.txt` per host with `urllib.robotparser`. A disallowed URL is never requested; it is recorded with outcome `robots`. A `Crawl-delay` raises the host's interval.
+- An unreachable `robots.txt` means disallow-all. When a host's `robots.txt` answers 5xx after back-off, times out, fails at the network level or exceeds the size cap, every URL on that host is treated as disallowed for the rest of the run and recorded with outcome `robots` and reason "robots.txt unreachable". A 404 or 410 for `robots.txt` means the host sets no rules, so its URLs are allowed. A 401 or 403 for `robots.txt` means every URL on the host is disallowed. The decision is made once per host per run and no other route reads a URL it disallows.
 - The user agent, the per-host intervals, back-off, caps, `robots.txt` and the access rules below are the same whatever `archive_fallback` says. No setting changes the user agent.
 - Keep at least the host's interval between two requests to the same host. The interval comes from the profile (`min_interval_seconds`), never lower than 1 second.
 - On 429 or 503, wait for `Retry-After` (capped at 300 seconds) or an exponential delay (`interval × 2^attempt`), up to `max_retries`; then record `http_error`. A response that states a usage budget is used up (for example OpenAlex's "insufficient budget" answer) is recorded as `budget` at once and the host is not asked again in this run.
@@ -1518,7 +1519,7 @@ class WaybackClient:
     def read(self, capture: Capture, kind: Literal["page", "listing"]) -> FetchResult:
         """The raw archived body (https://web.archive.org/web/<timestamp>id_/<original>), via_archive = True."""
 
-ARCHIVE_ELIGIBLE_STATUSES = frozenset({403, 404, 410})     # plus every 5xx
+ARCHIVE_ELIGIBLE_STATUSES = frozenset({404, 410})     # plus every 5xx; a 403 is an access control and is never eligible
 ARCHIVE_INELIGIBLE_OUTCOMES = frozenset({"paywall", "login", "bot_check", "robots", "too_large",
                                          "too_many_redirects", "budget", "network", "offline_miss"})
 
@@ -1532,14 +1533,16 @@ def budget_for(profile: SourceProfile, generation: int, settings: CollectSetting
     """The one RequestBudget of this profile in this generation (max_archive_requests_per_source, default 200)."""
 
 def fallback_applies(result: FetchResult, settings: CollectSettings) -> bool:
-    """True only when archive_fallback is on and this direct read of a robots-allowed URL failed
-    for a reason other than an access control: http_error with status 403, 404, 410 or 5xx
-    (5xx after back-off), or timeout."""
+    """True only when archive_fallback is on and this direct read of a robots-allowed URL on the
+    profile's own domains failed for a reason other than an access control: http_error with status
+    404, 410 or 5xx (5xx after back-off), or timeout. A 403 is an access control and is never eligible."""
 ```
 
 **Responsibilities**:
 - Every Wayback request goes through the shared fetcher with the same user agent, caps, cache, back-off on 429 and 503 and `robots.txt` handling as any host, so the Internet Archive's own `robots.txt` is followed. The interval for each Wayback host is `archive_min_interval_seconds` (default 5.0 seconds, never lower than 1.0). CDX, availability and capture requests together are limited to `max_archive_requests_per_source` (default 200) per profile per generation, counted by one `RequestBudget` per profile and generation.
-- The fallback applies only when `archive_fallback` is on, and only to a listing or page on the source's own domains whose direct read failed with an archive-eligible outcome (`fallback_applies`): `http_error` with status 403, 404 or 410 (a removed listing page or article gives 404 or 410), `http_error` with a 5xx status after back-off, or `timeout`. A 403 is eligible only when the fetcher recorded it as `http_error`, that is, without login, subscription or bot-check markers. The profile's `access.status` does not by itself turn the fallback on.
+- The fallback applies only when `archive_fallback` is on, and only to a listing or page on the source's own domains whose direct read failed with an archive-eligible outcome (`fallback_applies`): `http_error` with status 404 or 410 (a removed listing page or article gives 404 or 410), `http_error` with a 5xx status after back-off, or `timeout`. The profile's `access.status` does not by itself turn the fallback on.
+- A 403 is an access control and is never archive-eligible. It stays recorded with its direct outcome (`http_error`, or `login`, `paywall` or `bot_check` when markers are present), and no CDX, availability or capture request is made for it.
+- The fallback applies only to URLs on the domains of the profile being collected. Seed URLs and upstream pages that lie outside every included profile's domains are never looked up in the archive; when unreadable, they are recorded as missing with their direct outcome (Component 2.9).
 - The fallback never applies to a URL that the source's `robots.txt` disallows for tracehound. Such a URL is recorded as missing with outcome `robots`, is not requested on the source's host, and is not looked up in the Internet Archive: no CDX, availability or capture request is made for it. The check is made with `Fetcher.disallowed` before any archive lookup, for listings, for candidates and for every URL a CDX prefix query returns.
 - The fallback never applies to outcomes `paywall`, `login`, `bot_check`, `robots`, `too_large`, `too_many_redirects`, `budget`, `network` or `offline_miss` (`ARCHIVE_INELIGIBLE_OUTCOMES`): those listings and pages stay recorded as missing with their reason, and no archive lookup is made for them.
 - Listings: for each of the profile's listing URLs (news sitemap, sitemap index, RSS, topic pages) whose direct read was archive-eligible, the captures within the window are read as listings with the usual readers, giving candidates with `method = "wayback"`. When no listing capture exists, and the fixed prefix of the profile's article URL pattern is allowed by `robots.txt`, a CDX prefix query over that prefix lists archived article URLs, filtered by `article_url_pattern`; each listed URL that `robots.txt` disallows is recorded with outcome `robots` and never read.
@@ -2806,9 +2809,9 @@ class LinkListRecord(TypedDict):            # collect/link_list.jsonl
 | Value | Where | Meaning |
 |---|---|---|
 | `ok` | `FetchResult.outcome` | read |
-| `robots` | outcome, `unreadable` reason | disallowed by `robots.txt`, not requested, and never looked up in an archive in any mode |
+| `robots` | outcome, `unreadable` reason | disallowed by `robots.txt`, or on a host whose `robots.txt` was unreachable (reason "robots.txt unreachable") or answered 401 or 403; not requested, and never looked up in an archive in any mode |
 | `paywall`, `login`, `bot_check` | outcome, reason | the page needs a subscription, a login or passing a bot check; never bypassed, never read from an archive |
-| `http_error`, `timeout`, `network` | outcome, reason | transient or status failure after back-off; retried by the next `update`. With `archive_fallback` on, an `http_error` with status 403, 404, 410 or 5xx, or a `timeout`, on a URL `robots.txt` allows, is also tried from an archived capture (Algorithm A14) |
+| `http_error`, `timeout`, `network` | outcome, reason | transient or status failure after back-off; retried by the next `update`. With `archive_fallback` on, an `http_error` with status 404, 410 or 5xx, or a `timeout`, on a robots-allowed URL on the profile's own domains, is also tried from an archived capture (Algorithm A14). An `http_error` with status 403 is an access control and is never looked up in the archive |
 | `too_large`, `too_many_redirects` | outcome, reason | a cap was reached |
 | `budget` | outcome, reason | an index reported its usage budget used up |
 | `offline_miss` | outcome | not in cache during an offline run |
@@ -2834,8 +2837,12 @@ def fetch(self, url: str, *, kind: str, host_interval: float | None = None) -> F
     host = host_of(url)
     if host in self.exhausted_hosts:
         return FetchResult.missing(url, "budget", "the host reported its usage budget used up earlier in this run")
-    if kind != "robots" and not self.robots.allowed(host, url, self.user_agent):
-        return self.cache.put(FetchResult.missing(url, "robots", "disallowed by robots.txt"))
+    if kind != "robots":
+        rules = self.robots.rules_for(host)   # read once per host per run, see below
+        if rules.unreachable:                 # 5xx after back-off, timeout, network failure or over the size cap
+            return self.cache.put(FetchResult.missing(url, "robots", "robots.txt unreachable"))
+        if not rules.allowed(url, self.user_agent):   # 401 or 403 gives disallow-all; 404 or 410 gives no rules
+            return self.cache.put(FetchResult.missing(url, "robots", "disallowed by robots.txt"))
 
     interval = max(1.0, host_interval or self.default_interval, self.robots.crawl_delay(host) or 0.0)
     attempt = 0
@@ -2867,6 +2874,7 @@ def fetch(self, url: str, *, kind: str, host_interval: float | None = None) -> F
 **Postconditions:**
 - Exactly one `FetchResult` is returned; it is stored in the cache except for `offline_miss` and `budget`.
 - No request is sent for a URL disallowed by `robots.txt`, for a non-HTTP(S) scheme, for a host whose budget is used up, or in offline mode. A `robots` result is final for the URL in every mode: no archive lookup is made for it.
+- A host's `robots.txt` is read once per run. When that read answers 5xx after back-off, times out, fails at the network level or exceeds the size cap, every URL on the host is recorded with outcome `robots` and reason "robots.txt unreachable" for the rest of the run, and no request is sent for it. A 404 or 410 gives no rules (every URL allowed); a 401 or 403 disallows every URL on the host.
 - Every request carries the same user agent, whatever the settings.
 - The number of requests for one call is at most `max_retries + 1`.
 - No response body longer than the cap for `kind` is kept.
@@ -3557,7 +3565,7 @@ def read_with_fallback(candidate, profile, window, fetcher, settings, adapter) -
 **Postconditions:**
 - With `archive_fallback` off, no request goes to a Wayback host and every document has `access = "direct"`.
 - No URL that the source's `robots.txt` disallows for tracehound is requested on the source's host or looked up in the Internet Archive: it is recorded with outcome `robots`, and no CDX, availability or capture request names it, as a URL or as a prefix.
-- Only a robots-allowed URL whose direct read gave `http_error` with status 403, 404, 410 or 5xx, or `timeout`, is looked up in the archive; no URL with an outcome in `ARCHIVE_INELIGIBLE_OUTCOMES` is.
+- Only a robots-allowed URL on the profile's own domains whose direct read gave `http_error` with status 404, 410 or 5xx, or `timeout`, is looked up in the archive; no URL with status 403 and no URL with an outcome in `ARCHIVE_INELIGIBLE_OUTCOMES` is, and no seed or upstream page outside every included profile's domains is.
 - No page whose direct outcome was `paywall`, `login` or `bot_check` is read from an archive; an archived capture showing paywall, login, CAPTCHA or bot-check markers yields no text and is recorded as missing with the matching outcome.
 - When no usable capture is found, the cap is reached or the lookup fails, the URL keeps its direct-read outcome and is counted once in `attempted` and once in `archive_missed`.
 - Every document read from a capture has `access = "archived"`, keeps its original URL as `url` and `canonical_url`, takes its date from page metadata, and is counted once in `read_archived`.
@@ -4409,7 +4417,7 @@ ORDER BY source, side
 
 **Preconditions:** `result` is the `FetchResult` of one direct read of a listing or page on the profile's own domains.
 
-**Postconditions:** false whenever `settings.archive_fallback` is false or `result.via_archive` is true; otherwise true if and only if `result.outcome` is `timeout`, or `result.outcome` is `http_error` with status 403, 404, 410 or 5xx. False for every other outcome, including every outcome in `ARCHIVE_INELIGIBLE_OUTCOMES` (`paywall`, `login`, `bot_check`, `robots`, `too_large`, `too_many_redirects`, `budget`, `network`, `offline_miss`), so a URL that `robots.txt` disallows is never looked up in an archive, and pages behind a paywall, login or bot check are never read from one.
+**Postconditions:** false whenever `settings.archive_fallback` is false or `result.via_archive` is true; otherwise true if and only if `result.outcome` is `timeout`, or `result.outcome` is `http_error` with status 404, 410 or 5xx. False for an `http_error` with status 403, which is an access control, and for every other outcome, including every outcome in `ARCHIVE_INELIGIBLE_OUTCOMES` (`paywall`, `login`, `bot_check`, `robots`, `too_large`, `too_many_redirects`, `budget`, `network`, `offline_miss`), so a URL that `robots.txt` disallows is never looked up in an archive, and pages behind a paywall, login or bot check are never read from one.
 
 ### `measure_recall(entries, known, candidates)`
 
@@ -4616,9 +4624,9 @@ For any set of listing entries, any window and any set of known documents, every
 
 ### Property 7: Polite fetching
 
-For any sequence of requests to one host through the fetcher with a fake clock, consecutive request start times differ by at least the host interval, disallowed URLs are never requested, at most `max_retries + 1` requests are made per fetch, and no request is made to a host after it reported its budget used up. [Part 2]
+For any sequence of requests to one host through the fetcher with a fake clock, consecutive request start times differ by at least the host interval, disallowed URLs are never requested, no URL is requested on a host whose `robots.txt` read answered 5xx after back-off, timed out, failed at the network level, exceeded the size cap or answered 401 or 403 (each such URL is recorded with outcome `robots`, with reason "robots.txt unreachable" for the unreachable cases), a `robots.txt` answering 404 or 410 allows every URL, at most `max_retries + 1` requests are made per fetch, and no request is made to a host after it reported its budget used up. [Part 2]
 
-**Validates: Requirements 7.2, 7.3, 7.4, 7.5, 7.12**
+**Validates: Requirements 7.2, 7.3, 7.4, 7.5, 7.12, 7.16**
 
 ### Property 8: Size caps
 
@@ -4826,7 +4834,7 @@ For any run configuration, with `archive_fallback` on or off, and any set of `ro
 
 ### Property 42: Archive fallback is off by default and marks what it reads
 
-For any run without `archive_fallback`, no request goes to a Wayback host and every document has `access = "direct"`. For any run with it on, a URL is looked up in the archive only when `robots.txt` allows it and its direct read gave `http_error` with status 403, 404, 410 or 5xx, or `timeout`; every document read from a capture has `access = "archived"` and is counted in `read_archived`, no Wayback request count for a profile in a generation exceeds `max_archive_requests_per_source`, and no page whose direct outcome is in `ARCHIVE_INELIGIBLE_OUTCOMES` (including `robots`, `paywall`, `login` and `bot_check`) is looked up in or read from the archive. [Part 2]
+For any run without `archive_fallback`, no request goes to a Wayback host and every document has `access = "direct"`. For any run with it on, a URL is looked up in the archive only when it is on the profile's own domains, `robots.txt` allows it and its direct read gave `http_error` with status 404, 410 or 5xx, or `timeout` (never for status 403); every document read from a capture has `access = "archived"` and is counted in `read_archived`, no Wayback request count for a profile in a generation exceeds `max_archive_requests_per_source`, and no page whose direct outcome is in `ARCHIVE_INELIGIBLE_OUTCOMES` (including `robots`, `paywall`, `login` and `bot_check`) is looked up in or read from the archive. [Part 2]
 
 **Validates: Requirements 48.3, 48.4, 48.5**
 
@@ -4925,7 +4933,7 @@ For any sequence of `upsert_sources` and `upsert_documents` rows for the same ke
 ### Error Scenario 4: Page or record cannot be read
 
 **Condition**: robots.txt disallows it, it needs a login or subscription, a bot check appears, a status error persists after backoff, the body is too large, it times out, or the content is malformed.
-**Response**: The candidate is recorded as unreadable with its reason, a `Document` node with `status = "unreadable"` is written, and the profile's completeness counts include it. With `archive_fallback` on and a direct outcome of `http_error` with status 403, 404, 410 or 5xx, or `timeout`, on a URL that `robots.txt` allows, the closest archived capture is tried (Algorithm A14); the document is unreadable only if that also fails, and is then counted in `archive_missed`. A `robots` outcome is never looked up in the archive.
+**Response**: The candidate is recorded as unreadable with its reason, a `Document` node with `status = "unreadable"` is written, and the profile's completeness counts include it. With `archive_fallback` on and a direct outcome of `http_error` with status 404, 410 or 5xx, or `timeout`, on a URL on the profile's own domains that `robots.txt` allows, the closest archived capture is tried (Algorithm A14); the document is unreadable only if that also fails, and is then counted in `archive_missed`. A `robots` outcome and an `http_error` with status 403 are never looked up in the archive.
 **Recovery**: None attempted for robots, login, paywall and bot-check outcomes in any mode. Transient outcomes (`http_error`, `timeout`, `network`) are retried by the next `update`. The report lists every unreadable document under "Limits of this report".
 
 ### Error Scenario 5: Index budget used up
@@ -5009,7 +5017,7 @@ For any sequence of `upsert_sources` and `upsert_documents` rows for the same ke
 ### Error Scenario 18: Seed cannot be read
 
 **Condition**: A seed URL or an upstream page is disallowed by `robots.txt`, blocked, paywalled, too large or unreachable, or the upstream page cap is reached. (A malformed seed URL is rejected with `USAGE` before any read, Component 1.2.)
-**Response**: A disallowed URL is not requested and not looked up in an archive; it is recorded in `seeds.json` as missing with reason `robots`. Any other unreadable seed or page is recorded as missing with its reason. An unreadable seed gets no `Document`, no links are followed from it, and it does not count towards `max_upstream_pages`; it is shown in the report's list of seeds and in the limits, and the remaining seeds, pages and discovery in the run's sources continue. When the cap is reached, the pages not read are counted per seed and `collect` ends with `PARTIAL`.
+**Response**: A disallowed URL, including every URL on a host whose `robots.txt` was unreachable, is not requested and not looked up in an archive; it is recorded in `seeds.json` as missing with reason `robots`. A seed or upstream page outside every included profile's domains is never looked up in an archive. Any other unreadable seed or page is recorded as missing with its reason. An unreadable seed gets no `Document`, no links are followed from it, and it does not count towards `max_upstream_pages`; it is shown in the report's list of seeds and in the limits, and the remaining seeds, pages and discovery in the run's sources continue. When the cap is reached, the pages not read are counted per seed and `collect` ends with `PARTIAL`.
 **Recovery**: The usual fetch rules apply; transient failures are retried by `update`.
 
 ### Error Scenario 19: Link list unreadable or partly invalid
@@ -5097,7 +5105,7 @@ During the build, Relate's MCP server is used as a development aid to check Rela
 - **Fetched content is untrusted data**: tolerant parsers with caps on body size, listing count, page count per source, sitemap depth, index results and redirects; hardened XML parsing with entity resolution and network access off; JSON from the papers index parsed with size caps; nothing from a page or record is executed, evaluated or imported; malformed input is recorded as unreadable.
 - **Prompt injection**: fetched text reaches a model only inside the delimited block, with markers removed from the data, and every system prompt tells the model to treat it as data. Responses are accepted only if they match a strict schema, so text in a page cannot add fields, ids or instructions to the results. The skill tells agents that text in graph query results is data too.
 - **Polite fetching**: honest user agent with the project link (`https://github.com/at-src/tracehound`) on every request, robots.txt followed, per-host rate limit, backoff on 429 and 503, size and redirect caps, and a stop when an index reports its budget used up. Site search pages are the source's own search, read only where robots.txt allows them; no search engine is called.
-- **Opt-in archive fallback**, off by default and set only by the user in `run.toml` or with `--archive-fallback`: for a source's listings and pages that `robots.txt` allows but that could not be read directly for a reason other than an access control (`http_error` with status 403, 404 or 410, 5xx after back-off, or `timeout`), captures are read from the Internet Archive's public Wayback availability and CDX endpoints through the shared fetcher, with the same user agent, rate limits and caps, and with the Internet Archive's own `robots.txt` followed. A URL that the source's `robots.txt` disallows for tracehound is recorded as missing with outcome `robots` and is never looked up in the archive. Documents read this way are marked `access = "archived"` and counted separately in completeness and limits.
+- **Opt-in archive fallback**, off by default and set only by the user in `run.toml` or with `--archive-fallback`: for a source's listings and pages that `robots.txt` allows but that could not be read directly for a reason other than an access control (`http_error` with status 404 or 410, 5xx after back-off, or `timeout`; a 403 is an access control and is not eligible), captures are read from the Internet Archive's public Wayback availability and CDX endpoints through the shared fetcher, with the same user agent, rate limits and caps, and with the Internet Archive's own `robots.txt` followed. A URL that the source's `robots.txt` disallows for tracehound is recorded as missing with outcome `robots` and is never looked up in the archive. Documents read this way are marked `access = "archived"` and counted separately in completeness and limits.
 - **The access line, unchanged in every mode**: robots.txt is followed, and robots-disallowed URLs are read by no route; paywalls, logins, CAPTCHAs and bot checks are never bypassed; the user agent is never changed or spoofed; no archive or other service that requires a CAPTCHA is used; pages behind a paywall, login or bot check are never read from an archive. Such pages are recorded as missing with the reason, and the report shows them.
 - **Agent use of the archive fallback**: the skill tells agents never to turn it on unless the user asks.
 - **Relate MCP**: the skill documents only the stdio transport with `--read-only`, which needs no credential and cannot write the store. The HTTP transport writes a token file next to the store; the skill does not use it, and the `.gitignore` should list `*.auth-token` so no token file inside `examples/` can be committed by accident (open question Q6).
@@ -5167,7 +5175,7 @@ Each question states the gap and the provisional answer this design uses until i
 
 **Q15. Wayback endpoint limits and behaviour.** The public Wayback availability API (`https://archive.org/wayback/available`) and CDX API (`https://web.archive.org/cdx/search/cdx`) publish no request limits that could be verified for this design, nor a stable statement of how they answer when a rate is exceeded. *Design decision* for the limits: `archive_min_interval_seconds` defaults to 5.0 seconds between requests per Wayback host and is never lower than 1.0 second, and `max_archive_requests_per_source` defaults to 200 CDX, availability and capture requests per profile per generation. *Provisional* for the endpoint use: CDX queries with `output=json`, `from`/`to` set to the window, `filter=statuscode:200`, `collapse=digest` and `limit=500`, raw captures read with the `id_` form, and `robots.txt` of the Wayback hosts applied like any host's. A 429 or 503 is handled with the usual back-off; an answer that asks for a CAPTCHA or a login stops the fallback for the profile. These parameters are checked against the Internet Archive's current documentation during the build.
 
-**Q16. Which pages the archive fallback may read.** *Settled*: the fallback applies only to a source's own listings and pages that `robots.txt` allows for tracehound and whose direct read failed for a reason other than an access control: `http_error` with status 403 (without login, subscription or bot-check markers), 404 or 410, `http_error` with a 5xx status after back-off, or `timeout`. A URL that the source's `robots.txt` disallows is recorded as missing with outcome `robots` and is not looked up in the Internet Archive. Paywalled, login-gated, CAPTCHA and bot-check pages are never read from an archive. Archive lookups follow the Internet Archive's own `robots.txt` and rate limits through the shared fetcher.
+**Q16. Which pages the archive fallback may read.** *Settled*: the fallback applies only to a source's own listings and pages that `robots.txt` allows for tracehound and whose direct read failed for a reason other than an access control: `http_error` with status 404 or 410, `http_error` with a 5xx status after back-off, or `timeout`. A 403 is an access control: it stays recorded with its outcome and is not looked up in the archive. Seed and upstream pages outside every included profile's domains are not looked up in the archive. A URL that the source's `robots.txt` disallows is recorded as missing with outcome `robots` and is not looked up in the Internet Archive. Paywalled, login-gated, CAPTCHA and bot-check pages are never read from an archive. Archive lookups follow the Internet Archive's own `robots.txt` and rate limits through the shared fetcher.
 
 **Q17. `Statement` and `MENTIONS` in the graph model.** `cypher.md` does not list a node or relationship for later statements. *Provisional*: a `Statement` node keyed by `key` and a `MENTIONS` relationship (Document → Statement) with `via` and `sentence_indexes`, plus a uniqueness constraint file. This needs the `cypher.md` tables updated together with the spec. Please confirm, or name the model to use.
 
