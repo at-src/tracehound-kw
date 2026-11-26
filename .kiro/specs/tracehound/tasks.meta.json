@@ -1,0 +1,322 @@
+{
+  "pbtResults": {
+    "1.5 Write property test for the run configuration round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795687933075
+    },
+    "1.12 Write property test for idempotent loading": {
+      "status": "passed",
+      "lastRunTimestamp": 1795682702194
+    },
+    "1.14 Write property test for query headers and bodies": {
+      "status": "passed",
+      "lastRunTimestamp": 1795682717765
+    },
+    "1.13 Write property test for save, snapshot and reopen": {
+      "status": "passed",
+      "lastRunTimestamp": 1795682731517
+    },
+    "1.20 Write property test for profiles checked by their own adapter": {
+      "status": "passed",
+      "lastRunTimestamp": 1795685126871
+    }
+  },
+  "executionHistory": {
+    "1.1 Set up the project, the environment and the package layout": [
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795678769610
+      },
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679094267
+      }
+    ],
+    "1.2 Implement exit codes, the JSON envelope and the CLI skeleton": [
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679101492
+      },
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679288066
+      }
+    ],
+    "1.3 Write unit tests for the CLI skeleton": [
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679296833
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679578352
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679584817
+      },
+      {
+        "executionId": "86e682e7-1be1-419b-bde7-0cdc40610a7b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795691644378
+      },
+      {
+        "executionId": "86e682e7-1be1-419b-bde7-0cdc40610a7b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795691648754
+      },
+      {
+        "executionId": "86e682e7-1be1-419b-bde7-0cdc40610a7b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795691796660
+      },
+      {
+        "executionId": "86e682e7-1be1-419b-bde7-0cdc40610a7b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795691805177
+      }
+    ],
+    "1.4 Implement the run configuration in `config.py`": [
+      {
+        "executionId": "121c86db-3663-45dc-b2ae-8c42bdee7642",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679296928
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679927090
+      }
+    ],
+    "1.5 Write property test for the run configuration round trip": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679938869
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680327410
+      }
+    ],
+    "1.6 Write unit tests for configuration validation": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679938957
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680327514
+      }
+    ],
+    "1.7 Implement the source profile loader and the `sources` subcommand": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795679939038
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680327634
+      }
+    ],
+    "1.8 Implement the graph store interface in `graph/interface.py`": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680346444
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680575793
+      }
+    ],
+    "1.9 Check the Relate behaviour the design depends on": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795680590514
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795681896065
+      }
+    ],
+    "1.10 Implement `RelateStore` in `graph/relate_store.py`": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795681911727
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682159838
+      }
+    ],
+    "1.11 Write the schema and Part 1 query files": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682199901
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682586688
+      }
+    ],
+    "1.12 Write property test for idempotent loading": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682608275
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683064978
+      }
+    ],
+    "1.13 Write property test for save, snapshot and reopen": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682608393
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683065125
+      }
+    ],
+    "1.14 Write property test for query headers and bodies": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682608544
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683065809
+      }
+    ],
+    "1.15 Write unit tests for the store": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682608621
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683066447
+      }
+    ],
+    "1.16 Implement the adapter interface, the registry and the `adapters` subcommand": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795682608735
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683067140
+      }
+    ],
+    "1.17 Implement the analysis registry and stage gating": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795683279417
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795684015678
+      }
+    ],
+    "1.18 Implement the fake adapter for tests": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795684071268
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795684323401
+      }
+    ],
+    "1.19 Implement the run folder, `init`, `status` and `query`": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795684388729
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795684923438
+      }
+    ],
+    "1.20 Write property test for profiles checked by their own adapter": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795685034585
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795685399049
+      }
+    ],
+    "1.21 Write unit tests for adapters, the analysis registry and the run commands": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795685034871
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795685399199
+      }
+    ],
+    "1.22 Checkpoint: Part 1": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795685502520
+      },
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795689354287
+      }
+    ],
+    "1. Part 1: Foundation": [
+      {
+        "executionId": "4f2e73ad-78d2-4b84-a7df-c42db36a5671",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795689354334
+      }
+    ]
+  }
+}

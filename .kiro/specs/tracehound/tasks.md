@@ -6,7 +6,7 @@ The plan follows the nine build parts of the design in order. Each part depends 
 
 All code is Python 3.11+. Every Python, pip and pytest command runs through the single project environment: `.venv/Scripts/python -m …` on Windows, `.venv/bin/python -m …` elsewhere.
 
-Every test task is required, as the design's testing rules state. Each property test lives in `tests/properties/`, is named after its design property, runs at least 100 Hypothesis examples, sets `deadline=None` when it uses the store or threads, carries the comment `# tracehound-v1 Property N: <title>`, and states the requirements it validates in its docstring. Unit tests mirror the package under `tests/unit/`. No test touches the network: fetching and models are faked, and integration tests use a local HTTP server on `127.0.0.1` and are marked `integration`.
+Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic tests for its own code, and each top-level task ends with one test pass over the whole task, then the full suite, a round of fixes and the full suite again. Property tests are kept for Properties 2, 3, 9, 13, 16, 24, 41, 43, 47 and 54; each lives in `tests/properties/`, is named after its design property, runs 100 Hypothesis examples, sets `deadline=None` when it uses the store or threads, carries the comment `# tracehound-v1 Property N: <title>`, and states the requirements it validates in its docstring. Every other design property is covered by an ordinary or shared test. Unit tests mirror the package under `tests/unit/`. No test touches the network: fetching and models are faked, and integration tests use a local HTTP server on `127.0.0.1` and are marked `integration`.
 
 ## Tasks
 
@@ -132,14 +132,13 @@ Every test task is required, as the design's testing rules state. Each property 
     - Cache in the run folder keyed by SHA-256 (listings keyed per generation); offline mode serves only the cache; hardened parsing limits
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 37.2, 48.1, 48.6_
 
-  - [ ] 2.2 Write property test for polite fetching
-    - **Property 7: Polite fetching**
-    - Tag: `# tracehound-v1 Property 7: Polite fetching`; fake clock and fake transport
+  - [ ] 2.2 Write tests for polite fetching
+    - Covers design Property 7 (Polite fetching) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - fake clock and fake transport
     - **Validates: Requirements 7.2, 7.3, 7.4, 7.5, 7.12**
 
-  - [ ] 2.3 Write property test for size caps
-    - **Property 8: Size caps**
-    - Tag: `# tracehound-v1 Property 8: Size caps`
+  - [ ] 2.3 Write tests for size caps
+    - Covers design Property 8 (Size caps) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 7.6**
 
   - [ ] 2.4 Write unit tests for the fetcher
@@ -150,9 +149,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - `canonicalise_url(url, profile)`; rules in order: canonical URL or external id, adapter rules, near-duplicate text by MinHash word 5-gram Jaccard at or above 0.9; `copies` count on kept documents, no chains, no node for a copy; `collect/signatures.jsonl` and `collect/copies.jsonl`; comparison against stored signatures for later generations
     - _Requirements: 9.1, 9.2, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10_
 
-  - [ ] 2.6 Write property test for URL canonicalisation
-    - **Property 5: URL canonicalisation**
-    - Tag: `# tracehound-v1 Property 5: URL canonicalisation`
+  - [ ] 2.6 Write tests for URL canonicalisation
+    - Covers design Property 5 (URL canonicalisation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 9.1**
 
   - [ ] 2.7 Write property test for copy collapse
@@ -183,9 +181,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - Tested against the fake adapter only
     - _Requirements: 4.5, 4.6, 4.15, 7.11, 8.1, 8.2, 8.4, 8.6, 8.8, 8.9, 8.10, 11.3_
 
-  - [ ] 2.13 Write property test for excerpt limits in the graph
-    - **Property 36: Excerpt limits**
-    - Tag: `# tracehound-v1 Property 36: Excerpt limits`; this task covers the graph; task 6.4 extends it to `report.json` and `graph.json`
+  - [ ] 2.13 Write tests for excerpt limits in the graph
+    - Covers design Property 36 (Excerpt limits) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - this task covers the graph; task 6.4 extends it to `report.json` and `graph.json`
     - **Validates: Requirements 13.1, 13.4, 13.7, 27.5, 38.2**
 
   - [ ] 2.14 Write unit tests for the collection driver with the fake adapter
@@ -196,9 +194,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - Parse text and CSV link lists; canonicalise entries; `invalid` and `out_of_scope` entries recorded and left out of recall; `found`, `seen_not_kept`, `not_found` per profile and overall; `--link-list` and `--add-missing` (missing links read as seeds with `found_by = "link_list"`); `collect/link_list.jsonl`; `link_list_recall.cypher`
     - _Requirements: 43.1, 43.2, 43.3, 43.4, 43.5, 43.6_
 
-  - [ ] 2.16 Write property test for link-list recall
-    - **Property 46: Link-list recall**
-    - Tag: `# tracehound-v1 Property 46: Link-list recall`
+  - [ ] 2.16 Write tests for link-list recall
+    - Covers design Property 46 (Link-list recall) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 43.1, 43.2, 43.3, 43.4**
 
   - [ ] 2.17 Implement the news profile check and the news adapter shell
@@ -214,14 +211,12 @@ Every test task is required, as the design's testing rules state. Each property 
     - `NewsAdapter.discover`: methods in the profile's order; window filter in the window's timezone with undated entries kept; listing prefilter; unique canonical URLs on the profile's domains; known documents skipped and counted; `max_pages_per_source`, `max_listing_pages_per_source` and `max_search_pages_per_source`; site search only on the profile's own domains and only where `robots.txt` allows; methods and results in `discovery.json`
     - _Requirements: 8.7, 8.8, 10.5, 15.1, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 48.7_
 
-  - [ ] 2.20 Write property test for discovery and the window
-    - **Property 6: Discovery respects the window and counts every entry**
-    - Tag: `# tracehound-v1 Property 6: Discovery respects the window and counts every entry`
+  - [ ] 2.20 Write tests for discovery and the window
+    - Covers design Property 6 (Discovery respects the window and counts every entry) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 8.6, 15.5, 15.6, 15.7, 15.9, 32.4**
 
-  - [ ] 2.21 Write property test for site search
-    - **Property 44: Site search stays on the source's own site**
-    - Tag: `# tracehound-v1 Property 44: Site search stays on the source's own site`
+  - [ ] 2.21 Write tests for site search
+    - Covers design Property 44 (Site search stays on the source's own site) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 48.7**
 
   - [ ] 2.22 Implement HTML extraction and news reading
@@ -237,9 +232,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - `adapters/news_seeds.py`: seeds from `[seeds] urls` and `--seed`, canonicalised and merged; every readable seed kept as `found_by = "seed"`; body links followed up to `follow_depth` hops, `max_links_per_document` per page and `max_upstream_pages` in total; no URL read twice; order-independent; seeds outside the included sources under a run-local `site_<host>` source (design Q18); upstream pages outside the profiles stored as reference or primary documents; `collect/seeds.json`; robots-disallowed seeds and pages recorded with outcome `robots`
     - _Requirements: 46.1, 46.2, 46.3, 46.4, 46.5, 10.6_
 
-  - [ ] 2.25 Write property test for seeds and the upstream walk
-    - **Property 45: Seeds are kept and the upstream walk is bounded**
-    - Tag: `# tracehound-v1 Property 45: Seeds are kept and the upstream walk is bounded`
+  - [ ] 2.25 Write tests for seeds and the upstream walk
+    - Covers design Property 45 (Seeds are kept and the upstream walk is bounded) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 46.1, 46.2, 46.3, 46.4**
 
   - [ ] 2.26 Implement the opt-in archive fallback (Algorithm A14)
@@ -248,9 +242,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - Availability and CDX requests and capture reads through the shared fetcher with the same user agent, the Internet Archive's own `robots.txt`, `archive_min_interval_seconds` and `max_archive_requests_per_source`; a CAPTCHA or login answer stops the fallback for the profile; documents marked `access = "archived"` and counted in `read_archived`
     - _Requirements: 7.15, 48.2, 48.3, 48.4, 48.5, 48.8, 48.9_
 
-  - [ ] 2.27 Write property test for the archive fallback
-    - **Property 42: Archive fallback is off by default and marks what it reads**
-    - Tag: `# tracehound-v1 Property 42: Archive fallback is off by default and marks what it reads`
+  - [ ] 2.27 Write tests for the archive fallback
+    - Covers design Property 42 (Archive fallback is off by default and marks what it reads) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 48.3, 48.4, 48.5**
 
   - [ ] 2.28 Write property test for robots.txt
@@ -263,9 +256,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - Tag: `# tracehound-v1 Property 43: The access line holds in every mode`
     - **Validates: Requirements 48.5, 48.6**
 
-  - [ ] 2.30 Write property test for the completeness funnel
-    - **Property 10: Completeness funnel**
-    - Tag: `# tracehound-v1 Property 10: Completeness funnel`; synthetic sources with seeds and with the archive fallback on; task 7.4 extends it to runs extended by `update`
+  - [ ] 2.30 Write tests for the completeness funnel
+    - Covers design Property 10 (Completeness funnel) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - synthetic sources with seeds and with the archive fallback on; task 7.4 extends it to runs extended by `update`
     - **Validates: Requirements 11.2, 11.4, 11.8**
 
   - [ ] 2.31 Write unit tests for seeds and the Wayback client
@@ -292,19 +285,17 @@ Every test task is required, as the design's testing rules state. Each property 
     - `NewsAdapter.find_citations`: hyperlinks and credits from attribution phrases (`adapters/lexicons/*.toml`) matched against source names; `kind` values `link`, `credit`, `first_credit`; `cited_documents` for primary documents
     - _Requirements: 4.3, 17.8_
 
-  - [ ] 3.3 Write property test for self-citations and edge kinds
-    - **Property 11: No self-citations and one edge per kind**
-    - Tag: `# tracehound-v1 Property 11: No self-citations and one edge per kind`
+  - [ ] 3.3 Write tests for self-citations and edge kinds
+    - Covers design Property 11 (No self-citations and one edge per kind) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 4.8, 17.4, 17.5**
 
-  - [ ] 3.4 Write property test for attribution matching
-    - **Property 12: Attribution matching**
-    - Tag: `# tracehound-v1 Property 12: Attribution matching`
+  - [ ] 3.4 Write tests for attribution matching
+    - Covers design Property 12 (Attribution matching) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 17.8**
 
-  - [ ] 3.5 Write property test for idempotent citation detection
-    - **Property 39: Citation detection is idempotent**
-    - Tag: `# tracehound-v1 Property 39: Citation detection is idempotent`; uses the store, `deadline=None`
+  - [ ] 3.5 Write tests for idempotent citation detection
+    - Covers design Property 39 (Citation detection is idempotent) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 17.7, 17.10**
 
   - [ ] 3.6 Write unit tests for citations
@@ -316,14 +307,14 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound trace <run>` with `--id` or `--url` (including a seed's URL as given) and `--direction`; unknown id or URL exits USAGE
     - _Requirements: 1.10, 1.16, 12.5, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11, 46.7_
 
-  - [ ] 3.8 Write property test for reach
-    - **Property 14: Reach counts distinct documents**
-    - Tag: `# tracehound-v1 Property 14: Reach counts distinct documents`; uses the store, `deadline=None`
+  - [ ] 3.8 Write tests for reach
+    - Covers design Property 14 (Reach counts distinct documents) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 9.6, 9.11, 18.3, 18.4, 18.5**
 
-  - [ ] 3.9 Write property test for upstream and downstream depths
-    - **Property 15: Upstream and downstream depths**
-    - Tag: `# tracehound-v1 Property 15: Upstream and downstream depths`; networkx as reference; uses the store, `deadline=None`
+  - [ ] 3.9 Write tests for upstream and downstream depths
+    - Covers design Property 15 (Upstream and downstream depths) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - networkx as reference; uses the store, `deadline=None`
     - **Validates: Requirements 18.1, 18.2, 18.11**
 
   - [ ] 3.10 Write unit tests for the traversal queries
@@ -380,19 +371,17 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound tone <run>` with `--plan` and `--approve-model-calls`, gated to news and posts
     - _Requirements: 21.7, 21.8, 22.1, 22.2, 22.3, 22.4, 22.5, 22.6, 22.8, 22.10, 22.11_
 
-  - [ ] 4.6 Write property test for tone response validation
-    - **Property 17: Tone response validation**
-    - Tag: `# tracehound-v1 Property 17: Tone response validation`
+  - [ ] 4.6 Write tests for tone response validation
+    - Covers design Property 17 (Tone response validation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 21.7, 22.4**
 
-  - [ ] 4.7 Write property test for tone aggregation
-    - **Property 18: Tone aggregation bounds**
-    - Tag: `# tracehound-v1 Property 18: Tone aggregation bounds`
+  - [ ] 4.7 Write tests for tone aggregation
+    - Covers design Property 18 (Tone aggregation bounds) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 22.6**
 
-  - [ ] 4.8 Write property test for agent handoff
-    - **Property 20: Agent handoff equivalence**
-    - Tag: `# tracehound-v1 Property 20: Agent handoff equivalence`; scripted fake agent; uses the store, `deadline=None`
+  - [ ] 4.8 Write tests for agent handoff
+    - Covers design Property 20 (Agent handoff equivalence) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - scripted fake agent; uses the store, `deadline=None`
     - **Validates: Requirements 20.2, 20.3**
 
   - [ ] 4.9 Implement claim finding and the `claims` subcommand
@@ -401,14 +390,12 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound claims <run>` with `--plan` and `--approve-model-calls`
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5, 23.6, 23.8, 23.9, 23.10_
 
-  - [ ] 4.10 Write property test for sentence grouping
-    - **Property 19: Sentence grouping and extension**
-    - Tag: `# tracehound-v1 Property 19: Sentence grouping and extension`
+  - [ ] 4.10 Write tests for sentence grouping
+    - Covers design Property 19 (Sentence grouping and extension) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 23.2, 23.6**
 
-  - [ ] 4.11 Write property test for allowed model input fields
-    - **Property 21: Model inputs carry only allowed fields**
-    - Tag: `# tracehound-v1 Property 21: Model inputs carry only allowed fields`
+  - [ ] 4.11 Write tests for allowed model input fields
+    - Covers design Property 21 (Model inputs carry only allowed fields) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 21.6, 22.1, 23.1**
 
   - [ ] 4.12 Write unit tests for tone and claims
@@ -420,9 +407,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound resolve <run>`; no-op when there are no credits
     - _Requirements: 4.10, 24.1, 24.2, 24.3, 24.4, 24.5, 24.7, 24.8, 24.9_
 
-  - [ ] 4.14 Write property test for credit resolution
-    - **Property 32: Credit resolution**
-    - Tag: `# tracehound-v1 Property 32: Credit resolution`; uses the store, `deadline=None`
+  - [ ] 4.14 Write tests for credit resolution
+    - Covers design Property 32 (Credit resolution) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 24.1, 24.2, 24.4, 24.5**
 
   - [ ] 4.15 Write unit tests for credit resolution
@@ -440,18 +427,16 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound language <run>`, gated to news and posts
     - _Requirements: 4.4, 4.9, 25.1, 25.2, 25.3, 25.4, 25.9_
 
-  - [ ] 5.2 Write property test for framing classification
-    - **Property 22: Framing classification**
-    - Tag: `# tracehound-v1 Property 22: Framing classification`
+  - [ ] 5.2 Write tests for framing classification
+    - Covers design Property 22 (Framing classification) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 25.1**
 
   - [ ] 5.3 Implement language-rule review samples
     - `analyse/review.py` (Algorithm A20): `--sample <n>` with half of each family's sample drawn from misses; `--holdout` sample sharing no item with the main sample; `--review <csv>` scoring; rows with empty marks left out; precision and recall stored separately for main and held-out samples on the latest `Run` node; mismatched review files refused
     - _Requirements: 25.5, 25.7, 25.8, 25.10, 44.1, 44.2, 44.3, 44.4, 44.5, 44.6, 44.7_
 
-  - [ ] 5.4 Write property test for the language-rule recall estimate
-    - **Property 48: Language-rule recall estimate**
-    - Tag: `# tracehound-v1 Property 48: Language-rule recall estimate`
+  - [ ] 5.4 Write tests for the language-rule recall estimate
+    - Covers design Property 48 (Language-rule recall estimate) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 44.1, 44.2, 44.3, 44.4**
 
   - [ ] 5.5 Write unit tests for language rules and review
@@ -462,27 +447,27 @@ Every test task is required, as the design's testing rules state. Each property 
     - `analyse/stats.py` and query files `first_reporter`, `claim_framing`, `tone_by_source`, `tone_agreement`, `loaded_words`, `unnamed_sources`, `timeline_daily`, `source_table`
     - _Requirements: 26.2, 26.3, 26.4_
 
-  - [ ] 5.7 Write property test for first reporter
-    - **Property 23: First reporter**
-    - Tag: `# tracehound-v1 Property 23: First reporter`; uses the store, `deadline=None`
+  - [ ] 5.7 Write tests for first reporter
+    - Covers design Property 23 (First reporter) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 26.2**
 
   - [ ] 5.8 Implement the before-and-after comparison
     - `queries/event_split.cypher` and its use in `analyse/stats.py`: before, on-or-after and undated counts per source for documents, citations, tone and framing
     - _Requirements: 26.5, 26.6, 26.8_
 
-  - [ ] 5.9 Write property test for the event split
-    - **Property 35: Event split covers every document once**
-    - Tag: `# tracehound-v1 Property 35: Event split covers every document once`; uses the store, `deadline=None`
+  - [ ] 5.9 Write tests for the event split
+    - Covers design Property 35 (Event split covers every document once) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 26.5, 26.8**
 
   - [ ] 5.10 Implement the region breakdowns
     - Query files `timeline_region` and `region_compare`, with sources that have no region grouped as `unknown`
     - _Requirements: 42.1, 42.2, 42.4_
 
-  - [ ] 5.11 Write property test for region breakdowns
-    - **Property 49: Region breakdowns add up**
-    - Tag: `# tracehound-v1 Property 49: Region breakdowns add up`; this task covers the query sums and bases; task 6.4 adds the "By region" section clauses; uses the store, `deadline=None`
+  - [ ] 5.11 Write tests for region breakdowns
+    - Covers design Property 49 (Region breakdowns add up) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - this task covers the query sums and bases; task 6.4 adds the "By region" section clauses; uses the store, `deadline=None`
     - **Validates: Requirements 42.1, 42.2, 42.3**
 
   - [ ] 5.12 Implement later statements carried
@@ -490,9 +475,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - Query files `upsert_statements`, `upsert_mentions`, `document_targets`, `later_statements`, `later_statements_by_source`
     - _Requirements: 4.12, 4.13, 41.1, 41.2, 41.3, 41.6_
 
-  - [ ] 5.13 Write property test for later statements
-    - **Property 50: Later statements carried**
-    - Tag: `# tracehound-v1 Property 50: Later statements carried`; this task covers the counts and mentions; task 6.4 adds the section text clauses; uses the store, `deadline=None`
+  - [ ] 5.13 Write tests for later statements
+    - Covers design Property 50 (Later statements carried) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - this task covers the counts and mentions; task 6.4 adds the section text clauses; uses the store, `deadline=None`
     - **Validates: Requirements 41.1, 41.2, 41.3, 41.4**
 
   - [ ] 5.14 Write unit tests for the coverage queries
@@ -516,9 +501,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - Tag: `# tracehound-v1 Property 24: Export round trip`; uses the store, `deadline=None`
     - **Validates: Requirements 27.4, 27.8**
 
-  - [ ] 6.3 Write property test for domain declarations
-    - **Property 33: Domain declarations decide stages and sections**
-    - Tag: `# tracehound-v1 Property 33: Domain declarations decide stages and sections`; uses the fake adapter here; task 8.5 adds the papers clauses; uses the store, `deadline=None`
+  - [ ] 6.3 Write tests for domain declarations
+    - Covers design Property 33 (Domain declarations decide stages and sections) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the fake adapter here; task 8.5 adds the papers clauses; uses the store, `deadline=None`
     - **Validates: Requirements 6.2, 6.4, 27.3, 34.14**
 
   - [ ] 6.4 Extend the property tests for excerpts, regions and later statements to the export
@@ -531,9 +516,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - `report/findings.py` (Algorithm A17), `report/findings.toml` with the shipped rules of Component 6.5 (design Q20), and the finding templates in `report/site/text.json`; `load_rules` with the run-local rules file checked for readability, valid TOML, template keys and banned words; rules in priority order with ties by key; minimum bases; at most `max_findings`; figures copied from saved-query rows with query, parameters, count and base; percentages with count and base in the same sentence; partial-data clause below 80% read in full; no model use
     - _Requirements: 39.1, 39.3, 39.4, 39.6, 39.7, 39.8_
 
-  - [ ] 6.6 Write property test for headline findings
-    - **Property 51: Headline findings are neutral, based and reproducible**
-    - Tag: `# tracehound-v1 Property 51: Headline findings are neutral, based and reproducible`
+  - [ ] 6.6 Write tests for headline findings
+    - Covers design Property 51 (Headline findings are neutral, based and reproducible) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 39.1, 39.2, 39.3, 39.4, 39.5**
 
   - [ ] 6.7 Implement the citation graph layout
@@ -541,9 +525,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - Query files `citation_graph` and `unnamed_ties`; `graph_view` in `report.json` with nodes, edges, legend, seed, width and height
     - _Requirements: 40.1, 40.2, 40.5_
 
-  - [ ] 6.8 Write property test for the citation graph view
-    - **Property 52: Citation graph view is deterministic and faithful**
-    - Tag: `# tracehound-v1 Property 52: Citation graph view is deterministic and faithful`; uses the store, `deadline=None`
+  - [ ] 6.8 Write tests for the citation graph view
+    - Covers design Property 52 (Citation graph view is deterministic and faithful) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 40.1, 40.2, 40.5**
 
   - [ ] 6.9 Implement the static site and the `report` subcommand
@@ -552,14 +536,12 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound report <run>` with `--out`
     - _Requirements: 11.5, 22.7, 22.9, 23.7, 24.6, 25.6, 26.9, 28.1, 28.2, 28.3, 28.4, 28.6, 28.7, 28.8, 28.9, 28.10, 28.11, 39.2, 39.5, 41.4, 42.3, 43.7, 45.5_
 
-  - [ ] 6.10 Write property test for safe embedding
-    - **Property 25: Safe embedding of report data**
-    - Tag: `# tracehound-v1 Property 25: Safe embedding of report data`
+  - [ ] 6.10 Write tests for safe embedding
+    - Covers design Property 25 (Safe embedding of report data) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 28.2**
 
-  - [ ] 6.11 Write property test for neutral generated text
-    - **Property 26: Neutral generated text**
-    - Tag: `# tracehound-v1 Property 26: Neutral generated text`
+  - [ ] 6.11 Write tests for neutral generated text
+    - Covers design Property 26 (Neutral generated text) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 28.6**
 
   - [ ] 6.12 Implement the interactive citation graph
@@ -586,9 +568,9 @@ Every test task is required, as the design's testing rules state. Each property 
     - `report/site/explorer.html`, `explorer.js`, `worker.js`: Relate's WASM engine in one dedicated module worker; an in-memory store loaded from `graph.json` with `UNWIND` statements and the same indexes; the saved read queries copied as text into the report folder with parameter fields; a free Cypher box on the in-memory copy; results with `textContent`; error strings shown; a new worker after a trap; stop button and notice while a statement runs; pages other than the explorer unchanged and sending no request under `vendor/relate/` when the files are absent
     - _Requirements: 30.1, 30.2, 30.3, 30.4, 30.5, 30.9, 31.4_
 
-  - [ ] 6.18 Write property test for explorer data
-    - **Property 27: Explorer data matches the graph**
-    - Tag: `# tracehound-v1 Property 27: Explorer data matches the graph`; loads `graph.json` into an in-memory Relate store from Python; uses the store, `deadline=None`
+  - [ ] 6.18 Write tests for explorer data
+    - Covers design Property 27 (Explorer data matches the graph) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - loads `graph.json` into an in-memory Relate store from Python; uses the store, `deadline=None`
     - **Validates: Requirements 30.8**
 
   - [ ] 6.19 Implement local serving
@@ -622,48 +604,48 @@ Every test task is required, as the design's testing rules state. Each property 
     - `tracehound update <run>` with `--end`, `--offline`, `--source`, `--archive-fallback` and stage options
     - _Requirements: 8.6, 9.8, 11.4, 22.8, 23.6, 32.1, 32.2, 32.3, 32.4, 32.5, 32.6, 32.7, 32.8, 32.9, 32.10, 32.11, 32.12, 32.13_
 
-  - [ ] 7.3 Write property test for update with no new documents
-    - **Property 30: Update without new documents leaves figures unchanged**
-    - Tag: `# tracehound-v1 Property 30: Update without new documents leaves figures unchanged`; uses the store, `deadline=None`
+  - [ ] 7.3 Write tests for update with no new documents
+    - Covers design Property 30 (Update without new documents leaves figures unchanged) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 32.7**
 
-  - [ ] 7.4 Write property test for stable documents on update, and extend the completeness funnel test
-    - **Property 31: Update keeps existing documents stable**
-    - Tag: `# tracehound-v1 Property 31: Update keeps existing documents stable`; uses the store, `deadline=None`
+  - [ ] 7.4 Write tests for stable documents on update, and extend the completeness funnel test
+    - Covers design Property 31 (Update keeps existing documents stable) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - Extend the Property 10 test to runs extended by `update`
     - **Validates: Requirements 32.6, 11.4**
 
-  - [ ] 7.5 Write property test for update against a full run
-    - **Property 38: Update equals a full run**
-    - Tag: `# tracehound-v1 Property 38: Update equals a full run`; uses the store, `deadline=None`
+  - [ ] 7.5 Write tests for update against a full run
+    - Covers design Property 38 (Update equals a full run) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 32.12**
 
   - [ ] 7.6 Implement `diff` and the `diff` subcommand
     - `report/diff.py` (Algorithm A11): current graph and the chosen snapshot opened read-only; `diff_documents`, `diff_sources`, `claim_reach`, `first_reporter` compared by key; lists sorted by id; `changed`; result written to `diff/g<from>-g<to>.json`; neutral wording from templates; USAGE when no previous generation exists or `--against` or `--limit` is invalid; LOCKED when a store is held
     - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 33.8, 33.9, 33.10, 33.11_
 
-  - [ ] 7.7 Write property test for an empty diff
-    - **Property 29: Diff reports nothing when nothing changed**
-    - Tag: `# tracehound-v1 Property 29: Diff reports nothing when nothing changed`; uses the store, `deadline=None`
+  - [ ] 7.7 Write tests for an empty diff
+    - Covers design Property 29 (Diff reports nothing when nothing changed) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 32.7, 33.7**
 
-  - [ ] 7.8 Write property test for deterministic diff output
-    - **Property 40: Diff output is deterministic**
-    - Tag: `# tracehound-v1 Property 40: Diff output is deterministic`; uses the store, `deadline=None`
+  - [ ] 7.8 Write tests for deterministic diff output
+    - Covers design Property 40 (Diff output is deterministic) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 33.4, 33.11**
 
-  - [ ] 7.9 Write property test for adapter isolation over the full pipeline
-    - **Property 28: Adapter isolation**
-    - Tag: `# tracehound-v1 Property 28: Adapter isolation`; fake adapter from `init` to `report`, then `update` and `diff`; `sys.modules` checked for adapter modules other than `base`; reach, PageRank, first reporter and completeness compared with networkx and plain Python; uses the store, `deadline=None`
+  - [ ] 7.9 Write tests for adapter isolation over the full pipeline
+    - Covers design Property 28 (Adapter isolation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - fake adapter from `init` to `report`, then `update` and `diff`; `sys.modules` checked for adapter modules other than `base`; reach, PageRank, first reporter and completeness compared with networkx and plain Python; uses the store, `deadline=None`
     - **Validates: Requirements 5.6, 5.8**
 
   - [ ] 7.10 Implement run comparison and the `compare` subcommand
     - `compare.py` (Algorithm A19) and query files `compare_totals`, `compare_sources`, `compare_daily`: every run opened read-only; figures taken from each run's saved queries with their bases; alignment by window start or event date; rubric hashes decide comparability of tone, framing and loaded words (design Q19); caveats; small cells below `--min-n` listed as anecdotal; `comparison.json` with sorted keys; `--page` writes `comparison.html` and `data.js` under the report's safe embedding rules; output in `default_out` or `--out`, never inside a run folder; USAGE cases of Component 7.4 write nothing; neutral wording
     - _Requirements: 1.18, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7, 47.8_
 
-  - [ ] 7.11 Write property test for run comparison
-    - **Property 53: Run comparison is read-only and deterministic**
-    - Tag: `# tracehound-v1 Property 53: Run comparison is read-only and deterministic`; uses the store, `deadline=None`
+  - [ ] 7.11 Write tests for run comparison
+    - Covers design Property 53 (Run comparison is read-only and deterministic) with an ordinary or shared test in the part's end-of-task test pass, not a property test
+    - uses the store, `deadline=None`
     - **Validates: Requirements 47.1, 47.2, 47.3, 47.4, 47.5**
 
   - [ ] 7.12 Write unit tests for generations, update, diff and compare
@@ -715,9 +697,8 @@ Every test task is required, as the design's testing rules state. Each property 
     - `skill/agents.toml` (design Q5) and `skill/install.py`: `load_agent_registry`, `detect_agents`, `install`; `--print`, `--install [<dir>]`, `--user`, `--force`; no agent detected exits USAGE with the supported agents and a `--install <dir>` suggestion; differing files kept without `--force`; writes only inside detected or named locations; outcomes `written`, `skipped`, `unchanged` listed under `--json`; write errors reported
     - _Requirements: 36.1, 36.2, 36.3, 36.4, 36.5, 36.6, 36.7, 36.8, 36.9_
 
-  - [ ] 9.3 Write property test for skill installation
-    - **Property 37: Skill installation writes only where agents were detected**
-    - Tag: `# tracehound-v1 Property 37: Skill installation writes only where agents were detected`
+  - [ ] 9.3 Write tests for skill installation
+    - Covers design Property 37 (Skill installation writes only where agents were detected) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 36.1, 36.3, 36.4, 36.5**
 
   - [ ] 9.4 Write unit tests for the skill
@@ -749,7 +730,7 @@ Every test task is required, as the design's testing rules state. Each property 
 
 ## Notes
 
-- Every test task is required, as the design's testing rules state; none is marked optional.
+- Test effort follows `.kiro/steering/testing.md`; no task is marked optional.
 - Each task references the requirement criteria it satisfies; each property test names its design property and the criteria it validates.
 - Property tests that cover more than one part are written where their code first exists and extended later: Property 36 (tasks 2.13 and 6.4), Property 49 and Property 50 (tasks 5.11, 5.13 and 6.4), Property 10 (tasks 2.30 and 7.4), Property 33 (tasks 6.3 and 8.5). Property 28 runs the full fake-adapter pipeline once `update` and `diff` exist (task 7.9).
 - `robots.txt` is followed in every mode; no task adds a way to change robots handling, the user agent or the access rules.
