@@ -15,7 +15,7 @@ from tracehound.cli import main
 from tracehound.config import load_run_config
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import open_store
-from tracehound.runs import graph_path, read_manifest
+from tracehound.runs import graph_path, read_manifest, record_stage, write_manifest
 
 PROFILE = """\
 key = "{key}"
@@ -261,3 +261,176 @@ def test_query_usage_errors(workspace, capsys, argv, named):
     assert code == ExitCode.USAGE
     assert named in envelope["errors"][0]["message"]
     assert graph_path(workspace / "demo").read_bytes() == before
+
+
+# --- stages through the CLI on a real run folder ------------------------------
+
+
+def _stage_command(stage, calls):
+    """A test-only subcommand that runs ``stage`` through the shared runner with the run's own adapter.
+
+    The real stage subcommands come later; this one has the same shape: it looks up the adapter
+    named in the manifest and hands a body to ``run_stage``.
+    """
+    from pathlib import Path  # noqa: PLC0415
+
+    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+    from tracehound.cli import Command  # noqa: PLC0415
+    from tracehound.runs import StageOutcome, run_stage  # noqa: PLC0415
+
+    def body(ctx):
+        calls.append(ctx)
+        return StageOutcome(result={"written": 0})
+
+    def handler(args, ctx):
+        run_dir = Path(ctx.runs_dir) / args.run
+        return run_stage(stage, run_dir, get_adapter(read_manifest(run_dir)["adapter"]), body)
+
+    return Command(name=stage, help=f"test {stage}", configure=lambda p: p.add_argument("run"), handler=handler)
+
+
+def _with_stages(*commands):
+    from tracehound.cli import registered_commands  # noqa: PLC0415
+
+    return registered_commands() | {c.name: c for c in commands}
+
+
+def _stage_cli(capsys, runs, commands, *argv):
+    code = main(["--json", "--runs-dir", str(runs), *argv], commands=commands)
+    envelope = json.loads(capsys.readouterr().out)
+    assert envelope["exit_code"] == code
+    return code, envelope
+
+
+def _graph_without_run(run_dir):
+    nodes, rels = _graph_with_run(run_dir)
+    return [n for n in nodes if n["label"] != "Run"], rels
+
+
+def _graph_with_run(run_dir):
+    """Every node and relationship with its properties (content, not file bytes: opening a store
+    for writing updates its file header without changing data)."""
+    store = open_store(graph_path(run_dir), read_only=True)
+    try:
+        return store.read("graph_nodes"), store.read("graph_relationships")
+    finally:
+        store.close()
+
+
+def test_stage_out_of_order_on_an_initialised_run(workspace, capsys):
+    """A stage run before its prerequisite on a run made by init exits USAGE naming the missing
+    stage, does not run, and leaves manifest.json and the graph unchanged (Requirement 1.7)."""
+    _init(capsys, workspace)
+    run_dir = workspace / "demo"
+    manifest_before = (run_dir / "manifest.json").read_bytes()
+    graph_before = _graph_with_run(run_dir)
+    calls = []
+
+    code, envelope = _stage_cli(capsys, workspace, _with_stages(_stage_command("rank", calls)), "rank", "demo")
+
+    assert code == ExitCode.USAGE and calls == []
+    error = envelope["errors"][0]
+    assert error["code"] == "usage.stage_order" and "stage cite" in error["message"]
+    assert envelope["run"] == "demo"
+    assert (run_dir / "manifest.json").read_bytes() == manifest_before
+    assert _graph_with_run(run_dir) == graph_before
+
+
+def test_skipped_stage_end_to_end_with_the_fake_adapter(workspace, capsys, fake_adapter):
+    """With the fake adapter, tone does not apply: the tone stage exits OK with skipped: true and the
+    reason, records the stage as skipped in manifest.json and the reason in analyses_skipped on the
+    Run node, changes nothing else in the graph, and status then shows it (Requirements 1.11, 1.15,
+    6.2, 6.3, 6.6)."""
+    _init(capsys, workspace)
+    run_dir = workspace / "demo"
+    collect_calls, tone_calls = [], []
+    commands = _with_stages(_stage_command("collect", collect_calls), _stage_command("tone", tone_calls))
+    reason = "tone applies to news and posts; this run uses fake"
+
+    code, _ = _stage_cli(capsys, workspace, commands, "collect", "demo")
+    assert code == ExitCode.OK and len(collect_calls) == 1 and collect_calls[0].adapter is fake_adapter
+    graph_before = _graph_without_run(run_dir)
+
+    code, envelope = _stage_cli(capsys, workspace, commands, "tone", "demo")
+
+    assert code == ExitCode.OK and envelope["ok"] is True and tone_calls == []
+    assert envelope["run"] == "demo" and envelope["generation"] == 1
+    assert envelope["result"] == {"stage": "tone", "skipped": True, "reason": reason, "analyses": ["tone"]}
+    record = read_manifest(run_dir)["generations"]["1"]["stages"]["tone"]
+    assert record["status"] == "skipped" and record["exit_code"] == 0 and record["reason"] == reason
+    assert record["skipped_analyses"] == {"tone": reason}
+    assert _graph_without_run(run_dir) == graph_before
+
+    code, envelope = _cli(capsys, workspace, "status", "demo")
+    assert code == ExitCode.OK
+    result = envelope["result"]
+    assert result["stages"]["tone"] == "skipped" and result["stages"]["collect"] == "ok"
+    assert result["analyses_skipped"] == {"tone": reason} and result["analyses_ran"] == []
+
+
+def test_skipped_stage_plain_text_names_the_reason(workspace, capsys):
+    """Without --json a skipped stage prints one line with the stage and the reason (Requirement 1.15)."""
+    _init(capsys, workspace)
+    commands = _with_stages(_stage_command("collect", []), _stage_command("language", []))
+    _stage_cli(capsys, workspace, commands, "collect", "demo")
+    manifest = read_manifest(workspace / "demo")
+    record_stage(manifest, 1, "claims", status="ok", exit_code=0, started_at="2025-04-01T00:00:00Z",
+                 finished_at="2025-04-01T00:00:00Z")
+    write_manifest(workspace / "demo", manifest)
+
+    code = main(["--runs-dir", str(workspace), "language", "demo"], commands=commands)
+
+    out = capsys.readouterr().out
+    assert code == ExitCode.OK
+    assert out == "language: skipped: language applies to news and posts; this run uses fake\n"
+
+
+# --- status and query: plain text and a held graph -----------------------------
+
+
+def test_status_plain_text(workspace, capsys):
+    """Without --json status prints the generation, adapter, stages, node counts, pending requests and
+    the analyses that apply, one item per line (Requirement 1.11)."""
+    _init(capsys, workspace)
+
+    code = main(["--runs-dir", str(workspace), "status", "demo"])
+
+    lines = capsys.readouterr().out.splitlines()
+    assert code == ExitCode.OK
+    assert lines[0] == "run demo, generation 1, adapter fake (fake)"
+    assert lines[1].startswith("stages: init ok, collect not_run")
+    assert lines[2] == "nodes: Source 0, Run 1, Document 0, Claim 0, Statement 0"
+    assert lines[3] == "pending model requests: 0"
+    assert lines[4] == "analyses that apply: citations, claims, resolution, rank, timeline, findings"
+
+
+def test_query_plain_text_prints_one_json_row_per_line(workspace, capsys):
+    """Without --json query prints each row as one JSON line, at most --limit rows (Requirement 1.9)."""
+    _init(capsys, workspace)
+
+    code = main(["--runs-dir", str(workspace), "query", "demo", "run_info"])
+    lines = capsys.readouterr().out.splitlines()
+    assert code == ExitCode.OK and len(lines) == 1
+    assert json.loads(lines[0])["id"] == "demo-g0001"
+
+    code = main(["--runs-dir", str(workspace), "query", "demo", "run_info", "--limit", "0"])
+    assert code == ExitCode.OK and capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize("argv", [["status", "demo"], ["query", "demo", "run_info"]])
+def test_status_and_query_on_a_held_graph_exit_locked(workspace, capsys, argv):
+    """status and query on a graph held by another connection exit LOCKED with store.locked under
+    --json, name the run, and leave the run folder unchanged (Requirements 1.9, 1.11, 1.17)."""
+    _init(capsys, workspace)
+    run_dir = workspace / "demo"
+    manifest_before = (run_dir / "manifest.json").read_bytes()
+    holder = open_store(graph_path(run_dir))
+    try:
+        code, envelope = _cli(capsys, workspace, *argv)
+    finally:
+        holder.close()
+
+    assert code == ExitCode.LOCKED and envelope["ok"] is False
+    assert envelope["run"] == "demo" and envelope["errors"][0]["code"] == "store.locked"
+    assert envelope["result"] == {}
+    assert (run_dir / "manifest.json").read_bytes() == manifest_before
