@@ -1,7 +1,9 @@
 """The polite fetcher: robots.txt, per-host rate limits, size and redirect caps, and a disk cache.
 
 Every request goes out with the same honest user agent. A URL that robots.txt
-disallows is never requested. A page behind a paywall, login or bot check is
+disallows is never requested; a host whose robots.txt cannot be read (a 5xx
+after back-off, a timeout, a network error or too large) is treated as
+disallowing every URL for the run. A page behind a paywall, login or bot check is
 recorded with the reason and never requested again by the same ``Fetcher``.
 """
 
@@ -35,6 +37,7 @@ _CAPTCHA_FORMS = ("captcha", "cf-challenge", "g-recaptcha")
 _BLOCKING_OUTCOMES = ("paywall", "login", "bot_check")
 _MAX_BACKOFF_SECONDS = 300.0
 _MIN_INTERVAL_SECONDS = 1.0
+ROBOTS_UNREACHABLE = "robots.txt unreachable"
 _BUDGET_TEXT = re.compile(
     r"insufficient budget|budget\s+(?:has\s+been\s+|is\s+|was\s+)?(?:exhausted|exceeded|used up|depleted)|out of budget")
 
@@ -245,6 +248,7 @@ class Fetcher:
         self.exhausted_hosts: set[str] = set()
         self._blocked: dict[str, FetchResult] = {}
         self._robots: dict[tuple[str, str], urllib.robotparser.RobotFileParser] = {}
+        self._robots_unreachable: set[tuple[str, str]] = set()
         self._robots_locks: dict[tuple[str, str], threading.Lock] = {}
         self._lock = threading.Lock()
         self._limiter = _HostLimiter(self.clock)
@@ -281,7 +285,10 @@ class Fetcher:
         if kind != "robots":
             parser = self._robots_for(parts.scheme.lower(), parts.netloc.lower(), host_interval)
             if not parser.can_fetch(self.user_agent, url):
-                result = FetchResult.missing(url, "robots", "disallowed by robots.txt")
+                with self._lock:
+                    unreachable = (parts.scheme.lower(), parts.netloc.lower()) in self._robots_unreachable
+                result = FetchResult.missing(url, "robots", ROBOTS_UNREACHABLE if unreachable
+                                             else "disallowed by robots.txt")
                 self._write_cache(key, result)
                 return result
             crawl_delay = float(parser.crawl_delay(self.user_agent) or 0)
@@ -319,14 +326,20 @@ class Fetcher:
                 return parser
             result = self.fetch(f"{scheme}://{netloc}/robots.txt", kind="robots", host_interval=host_interval)
             parser = urllib.robotparser.RobotFileParser()
+            unreachable = False
             if result.outcome == "ok" and result.body is not None:
                 parser.parse(result.body.decode("utf-8", errors="ignore").splitlines())
             elif result.status in (401, 403):
                 parser.disallow_all = True
-            else:  # 404, 410 or unreadable: allow all
+            elif _robots_unreachable(result):
+                parser.disallow_all = True
+                unreachable = True
+            else:  # 404, 410 and other answers: allow all
                 parser.allow_all = True
             with self._lock:
                 self._robots[site] = parser
+                if unreachable:
+                    self._robots_unreachable.add(site)
             return parser
 
     # -- request ------------------------------------------------------------
@@ -445,6 +458,13 @@ class Fetcher:
         elif body_path.exists():
             body_path.unlink()
         _atomic_write(self.cache_dir / f"{key}.meta.json", json.dumps(meta, sort_keys=True).encode("utf-8"))
+
+
+def _robots_unreachable(result: FetchResult) -> bool:
+    """True when robots.txt could not be read: a 5xx after back-off, a timeout, a network error or too large."""
+    if result.outcome in ("timeout", "network", "too_large"):
+        return True
+    return result.outcome == "http_error" and result.status is not None and 500 <= result.status <= 599
 
 
 def _match_markers(body: bytes, markers: AccessMarkers, *, captcha: bool) -> tuple[Outcome, str] | None:

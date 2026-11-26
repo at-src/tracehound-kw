@@ -41,13 +41,28 @@ def test_robots_disallow_sends_no_request_and_is_cached(tmp_path):
     assert cached.outcome == "robots" and cached.from_cache and transport2.requests == []
 
 
-@pytest.mark.parametrize("status, outcome", [(404, "ok"), (410, "ok"), (500, "ok"), (401, "robots"), (403, "robots")])
-def test_robots_status_rules(tmp_path, status, outcome):
-    """Requirement 7.2: robots.txt 404/410/unreadable allows all; 401/403 disallows all."""
-    fetcher, transport, _ = make(tmp_path, {"https://a.test/robots.txt": [response(status, b"")]})
-    assert fetcher.fetch("https://a.test/story", kind="page").outcome == outcome
+@pytest.mark.parametrize("reply, outcome, reason", [
+    (response(404, b""), "ok", "HTTP 200"), (response(410, b""), "ok", "HTTP 200"),
+    (response(401, b""), "robots", "disallowed by robots.txt"),
+    (response(403, b""), "robots", "disallowed by robots.txt"),
+    (response(500, b""), "robots", "robots.txt unreachable"),
+    (response(503, b""), "robots", "robots.txt unreachable"),
+    (TransportTimeout("timed out"), "robots", "robots.txt unreachable"),
+    (TransportError("connection refused"), "robots", "robots.txt unreachable"),
+    (response(200, b"x" * 1000, truncated=True), "robots", "robots.txt unreachable"),
+])
+def test_robots_status_rules(tmp_path, reply, outcome, reason):
+    """Requirement 7.2: robots.txt 404/410 allows all; 401/403 disallows all; a robots.txt that cannot be read
+    (5xx after back-off, timeout, network error, too large) disallows all for the run."""
+    settings = CollectSettings(max_retries=1)
+    fetcher, transport, _ = make(tmp_path, {"https://a.test/robots.txt": [reply]}, settings=settings)
+    result = fetcher.fetch("https://a.test/story", kind="page")
+    assert (result.outcome, result.reason) == (outcome, reason)
+    robots_requests = transport.urls().count("https://a.test/robots.txt")
+    assert fetcher.disallowed("https://a.test/story2") is (outcome == "robots")
     fetcher.fetch("https://a.test/story2", kind="page")
-    assert transport.urls().count("https://a.test/robots.txt") == 1
+    assert transport.urls().count("https://a.test/robots.txt") == robots_requests
+    assert ("https://a.test/story2" in transport.urls()) is (outcome == "ok")
 
 
 def test_crawl_delay_raises_interval_and_hosts_are_independent(tmp_path):
