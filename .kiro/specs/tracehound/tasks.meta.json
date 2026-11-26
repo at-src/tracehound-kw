@@ -880,6 +880,138 @@
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795711375405
       }
+    ],
+    "5.1 Implement the language rules and the `language` subcommand": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795715081485
+      },
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716251923
+      }
+    ],
+    "5.6 Implement the coverage queries and statistics": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795715081544
+      },
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716252852
+      }
+    ],
+    "5.12 Implement later statements carried": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795715081600
+      },
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716253021
+      }
+    ],
+    "5.2 Write tests for framing classification": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716261395
+      }
+    ],
+    "5.3 Implement language-rule review samples": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716262263
+      }
+    ],
+    "5.4 Write tests for the language-rule recall estimate": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716263589
+      }
+    ],
+    "5.5 Write unit tests for language rules and review": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716263897
+      }
+    ],
+    "5.7 Write tests for first reporter": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716264768
+      }
+    ],
+    "5.8 Implement the before-and-after comparison": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716265291
+      }
+    ],
+    "5.9 Write tests for the event split": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716266195
+      }
+    ],
+    "5.10 Implement the region breakdowns": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716267252
+      }
+    ],
+    "5.11 Write tests for region breakdowns": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716268401
+      }
+    ],
+    "5.13 Write tests for later statements": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716269192
+      }
+    ],
+    "5.14 Write unit tests for the coverage queries": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716269721
+      }
+    ],
+    "5.15 Checkpoint: Part 5": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795716270226
+      },
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795717419781
+      }
+    ],
+    "5. Part 5: Coverage analysis": [
+      {
+        "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795717419853
+      }
     ]
   }
 }

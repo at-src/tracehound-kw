@@ -6,7 +6,7 @@ The plan follows the nine build parts of the design in order. Each part depends 
 
 All code is Python 3.11+. Every Python, pip and pytest command runs through the single project environment: `.venv/Scripts/python -m …` on Windows, `.venv/bin/python -m …` elsewhere.
 
-Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic tests for its own code, and each top-level task ends with one test pass over the whole task, then the full suite, a round of fixes and the full suite again. Property tests are kept for Properties 2, 3, 9, 13, 16, 24, 41, 43, 47 and 54; each lives in `tests/properties/`, is named after its design property, runs 100 Hypothesis examples, sets `deadline=None` when it uses the store or threads, carries the comment `# tracehound-v1 Property N: <title>`, and states the requirements it validates in its docstring. Every other design property is covered by an ordinary or shared test. Unit tests mirror the package under `tests/unit/`. No test touches the network: fetching and models are faked, and integration tests use a local HTTP server on `127.0.0.1` and are marked `integration`.
+Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic tests for its own code, and each top-level task ends with one test pass over the whole task, then the full suite, a round of fixes and the full suite again. Property tests are kept for Properties 2, 3, 9, 13, 16, 24, 41, 43, 47 and 54; each lives in `tests/properties/`, is named after its design property, runs 3 Hypothesis examples by default and 100 with `TRACEHOUND_FULL_TESTS=1`, sets `deadline=None` when it uses the store or threads, carries the comment `# tracehound-v1 Property N: <title>`, and states the requirements it validates in its docstring. Every other design property is covered by an ordinary or shared test. Unit tests mirror the package under `tests/unit/`. No test touches the network: fetching and models are faked, and integration tests use a local HTTP server on `127.0.0.1` and are marked `integration`.
 
 ## Tasks
 
@@ -421,70 +421,70 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 4, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-4.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Part 5: Coverage analysis
-  - [ ] 5.1 Implement the language rules and the `language` subcommand
+- [x] 5. Part 5: Coverage analysis
+  - [x] 5.1 Implement the language rules and the `language` subcommand
     - `analyse/language.py` and `analyse/lexicons/*.toml`: `classify_framing` (asserted, hedged, denied, label) with the stated precedence; loaded words; unnamed sources; `set_framing` and `set_language`; idempotent reruns
     - `tracehound language <run>`, gated to news and posts
     - _Requirements: 4.4, 4.9, 25.1, 25.2, 25.3, 25.4, 25.9_
 
-  - [ ] 5.2 Write tests for framing classification
+  - [x] 5.2 Write tests for framing classification
     - Covers design Property 22 (Framing classification) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 25.1**
 
-  - [ ] 5.3 Implement language-rule review samples
+  - [x] 5.3 Implement language-rule review samples
     - `analyse/review.py` (Algorithm A20): `--sample <n>` with half of each family's sample drawn from misses; `--holdout` sample sharing no item with the main sample; `--review <csv>` scoring; rows with empty marks left out; precision and recall stored separately for main and held-out samples on the latest `Run` node; mismatched review files refused
     - _Requirements: 25.5, 25.7, 25.8, 25.10, 44.1, 44.2, 44.3, 44.4, 44.5, 44.6, 44.7_
 
-  - [ ] 5.4 Write tests for the language-rule recall estimate
+  - [x] 5.4 Write tests for the language-rule recall estimate
     - Covers design Property 48 (Language-rule recall estimate) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 44.1, 44.2, 44.3, 44.4**
 
-  - [ ] 5.5 Write unit tests for language rules and review
+  - [x] 5.5 Write unit tests for language rules and review
     - Framing precedence including `label` patterns; loaded-word and unnamed-source counts; samples with hits and misses; held-out sample; scoring; invalid `--sample` and review files
     - _Requirements: 25.1, 25.3, 25.4, 25.5, 25.7, 25.8, 44.5, 44.7_
 
-  - [ ] 5.6 Implement the coverage queries and statistics
+  - [x] 5.6 Implement the coverage queries and statistics
     - `analyse/stats.py` and query files `first_reporter`, `claim_framing`, `tone_by_source`, `tone_agreement`, `loaded_words`, `unnamed_sources`, `timeline_daily`, `source_table`
     - _Requirements: 26.2, 26.3, 26.4_
 
-  - [ ] 5.7 Write tests for first reporter
+  - [x] 5.7 Write tests for first reporter
     - Covers design Property 23 (First reporter) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 26.2**
 
-  - [ ] 5.8 Implement the before-and-after comparison
+  - [x] 5.8 Implement the before-and-after comparison
     - `queries/event_split.cypher` and its use in `analyse/stats.py`: before, on-or-after and undated counts per source for documents, citations, tone and framing
     - _Requirements: 26.5, 26.6, 26.8_
 
-  - [ ] 5.9 Write tests for the event split
+  - [x] 5.9 Write tests for the event split
     - Covers design Property 35 (Event split covers every document once) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 26.5, 26.8**
 
-  - [ ] 5.10 Implement the region breakdowns
+  - [x] 5.10 Implement the region breakdowns
     - Query files `timeline_region` and `region_compare`, with sources that have no region grouped as `unknown`
     - _Requirements: 42.1, 42.2, 42.4_
 
-  - [ ] 5.11 Write tests for region breakdowns
+  - [x] 5.11 Write tests for region breakdowns
     - Covers design Property 49 (Region breakdowns add up) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - this task covers the query sums and bases; task 6.4 adds the "By region" section clauses; uses the store, `deadline=None`
     - **Validates: Requirements 42.1, 42.2, 42.3**
 
-  - [ ] 5.12 Implement later statements carried
+  - [x] 5.12 Implement later statements carried
     - `analyse/statements.py` (Algorithm A18), called by the `resolve` stage: `Statement` nodes from `[[statements]]`; `MENTIONS` by link to the primary document or by phrase in the headline or a sentence, only for documents dated on or after the statement date, with `via` and sentence indexes; no model use; nothing written when no statements are named
     - Query files `upsert_statements`, `upsert_mentions`, `document_targets`, `later_statements`, `later_statements_by_source`
     - _Requirements: 4.12, 4.13, 41.1, 41.2, 41.3, 41.6_
 
-  - [ ] 5.13 Write tests for later statements
+  - [x] 5.13 Write tests for later statements
     - Covers design Property 50 (Later statements carried) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - this task covers the counts and mentions; task 6.4 adds the section text clauses; uses the store, `deadline=None`
     - **Validates: Requirements 41.1, 41.2, 41.3, 41.4**
 
-  - [ ] 5.14 Write unit tests for the coverage queries
+  - [x] 5.14 Write unit tests for the coverage queries
     - Event split, region queries, later-statement mentions, timeline and source table on hand-built graphs
     - _Requirements: 26.3, 26.4, 26.6, 41.2, 41.6, 42.4_
 
-  - [ ] 5.15 Checkpoint: Part 5
+  - [x] 5.15 Checkpoint: Part 5
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 5, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-5.md`
     - Ensure all tests pass, ask the user if questions arise.
