@@ -95,6 +95,21 @@ def test_ids_limit_resolution(store):
     assert [c[:2] for c in cites(store) if c[3] == "claim_date"] == [("d-a2", "d-b2")]
 
 
+def test_resolved_sentences_merge_into_an_existing_edge(store):
+    """When the resolved edge already exists, its sentence indexes are merged (union, sorted) and its count
+    is their number; resolving again changes nothing (Requirements 24.5, 24.9)."""
+    store.write("resolve_credits", [{"from_id": "d-a1", "to_id": "d-b2", "kind": "credit",
+                                     "credited_source": "beta", "sentence_indexes": [7, 4]}])
+    resolve_credits(store)
+    edge = next(c for c in cites(store) if c[:3] == ("d-a1", "d-b2", "credit"))
+    assert edge[3:7] == ("claim_date", (1, 4, 7), 3, "beta")
+    before = (store.read("graph_nodes"), store.read("graph_relationships"))
+    resolve_credits(store)
+    store.write("resolve_credits", [{"from_id": "d-a1", "to_id": "d-b2", "kind": "credit",
+                                     "credited_source": "beta", "sentence_indexes": [1, 4]}])
+    assert (store.read("graph_nodes"), store.read("graph_relationships")) == before
+
+
 def test_no_credits_is_a_no_op(tmp_path):
     """Without credits nothing changes and both counts are 0 (Requirement 24.8)."""
     s = build(tmp_path / "g.rl", DOCS[:2], [], [("d-a1", "c-one", (0,))])
