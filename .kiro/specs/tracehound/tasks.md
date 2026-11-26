@@ -274,74 +274,74 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 2, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-2.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 3. Part 3: Citations and graph analysis
-  - [ ] 3.1 Implement the citation core and the `cite` subcommand
+- [x] 3. Part 3: Citations and graph analysis
+  - [x] 3.1 Implement the citation core and the `cite` subcommand
     - `analyse/citations.py` (Algorithm A4): link resolution in order (known document, copy URL, primary domain, profile domain, cited source, other host); the source-name matcher built from profiles and `cited_sources`; cited-but-not-collected sources (`site_<host>` with `in_corpus = false`); no self-citations; one edge per (from, to, kind) with counts; evidence stored within excerpt limits; `delete_cites_from` before re-detection; `later` flag
     - Query files `delete_cites_from`, `upsert_cites_document`, `upsert_cites_source`
     - `tracehound cite <run>`; tested with the fake adapter's citation kind
     - _Requirements: 4.8, 9.11, 13.3, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.9, 17.10_
 
-  - [ ] 3.2 Implement the news citation rules
+  - [x] 3.2 Implement the news citation rules
     - `NewsAdapter.find_citations`: hyperlinks and credits from attribution phrases (`adapters/lexicons/*.toml`) matched against source names; `kind` values `link`, `credit`, `first_credit`; `cited_documents` for primary documents
     - _Requirements: 4.3, 17.8_
 
-  - [ ] 3.3 Write tests for self-citations and edge kinds
+  - [x] 3.3 Write tests for self-citations and edge kinds
     - Covers design Property 11 (No self-citations and one edge per kind) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 4.8, 17.4, 17.5**
 
-  - [ ] 3.4 Write tests for attribution matching
+  - [x] 3.4 Write tests for attribution matching
     - Covers design Property 12 (Attribution matching) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 17.8**
 
-  - [ ] 3.5 Write tests for idempotent citation detection
+  - [x] 3.5 Write tests for idempotent citation detection
     - Covers design Property 39 (Citation detection is idempotent) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 17.7, 17.10**
 
-  - [ ] 3.6 Write unit tests for citations
+  - [x] 3.6 Write unit tests for citations
     - Link resolution order; credit detection on synthetic sentences; self-citation rules; `later` flag; cited-source nodes
     - _Requirements: 17.2, 17.3, 17.4, 17.6, 17.8, 17.9_
 
-  - [ ] 3.7 Implement the traversal queries and the `trace` subcommand
+  - [x] 3.7 Implement the traversal queries and the `trace` subcommand
     - Query files `upstream`, `downstream`, `reach`, `reach_of`, `claim_reach`, `shortest_path`, `origin`, bounded to 6 hops, primary documents handled as end points, copies counted once
     - `tracehound trace <run>` with `--id` or `--url` (including a seed's URL as given) and `--direction`; unknown id or URL exits USAGE
     - _Requirements: 1.10, 1.16, 12.5, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11, 46.7_
 
-  - [ ] 3.8 Write tests for reach
+  - [x] 3.8 Write tests for reach
     - Covers design Property 14 (Reach counts distinct documents) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 9.6, 9.11, 18.3, 18.4, 18.5**
 
-  - [ ] 3.9 Write tests for upstream and downstream depths
+  - [x] 3.9 Write tests for upstream and downstream depths
     - Covers design Property 15 (Upstream and downstream depths) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - networkx as reference; uses the store, `deadline=None`
     - **Validates: Requirements 18.1, 18.2, 18.11**
 
-  - [ ] 3.10 Write unit tests for the traversal queries
+  - [x] 3.10 Write unit tests for the traversal queries
     - Each query on small hand-built graphs with known answers; unknown ids; `trace` output under `--json`
     - _Requirements: 18.6, 18.7, 18.8, 18.9, 18.10, 1.10_
 
-  - [ ] 3.11 Implement the PageRank driver and the `rank` subcommand
+  - [x] 3.11 Implement the PageRank driver and the `rank` subcommand
     - `analyse/rank.py` (Algorithms A8 and A21): iterative Cypher through the `pagerank_*` query files; weights as summed `CITES.count` per pair (design Q14) and unit weights for the unweighted variant; main, `d50`, `d95` and `unweighted` variants; tolerance and iteration cap with non-convergence recorded; empty set handled; `source_ranking` and `pagerank_scores`; `spearman` with ties and rank agreement on the latest `Run` node
     - `tracehound rank <run>` with `--iterations` and `--tolerance` validated
     - _Requirements: 4.14, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 45.1, 45.2, 45.3, 45.4, 45.6_
 
-  - [ ] 3.12 Write property test for PageRank against networkx
+  - [x] 3.12 Write property test for PageRank against networkx
     - **Property 13: PageRank matches networkx**
     - Install `numpy` and `scipy` with `python -m pip install -U numpy scipy` through `.venv`, and add both to the `test` extra in `pyproject.toml` without pins; the networkx reference `networkx.pagerank` needs them
     - Tag: `# tracehound-v1 Property 13: PageRank matches networkx`; uses the store, `deadline=None`
     - **Validates: Requirements 19.1, 19.3**
 
-  - [ ] 3.13 Write property test for PageRank sensitivity and rank agreement
+  - [x] 3.13 Write property test for PageRank sensitivity and rank agreement
     - **Property 47: PageRank sensitivity variants and rank agreement**
     - Tag: `# tracehound-v1 Property 47: PageRank sensitivity variants and rank agreement`; uses the store, `deadline=None`
     - **Validates: Requirements 45.1, 45.2, 45.3**
 
-  - [ ] 3.14 Write unit tests for PageRank
+  - [x] 3.14 Write unit tests for PageRank
     - Each variant on hand-built graphs; non-convergence; empty graph; invalid options; reruns give the same values; `spearman` with ties
     - _Requirements: 19.5, 19.7, 19.8, 19.9, 45.4, 45.6_
 
-  - [ ] 3.15 Checkpoint: Part 3
+  - [x] 3.15 Checkpoint: Part 3
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 3, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-3.md`
     - Ensure all tests pass, ask the user if questions arise.

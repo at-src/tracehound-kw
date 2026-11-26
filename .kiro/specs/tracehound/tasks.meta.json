@@ -600,6 +600,143 @@
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795697566510
       }
+    ],
+    "3.1 Implement the citation core and the `cite` subcommand": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795701504481
+      },
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702141871
+      }
+    ],
+    "3.2 Implement the news citation rules": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702142855
+      }
+    ],
+    "3.3 Write tests for self-citations and edge kinds": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702143349
+      }
+    ],
+    "3.4 Write tests for attribution matching": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702144585
+      }
+    ],
+    "3.5 Write tests for idempotent citation detection": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702145426
+      }
+    ],
+    "3.6 Write unit tests for citations": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702145888
+      }
+    ],
+    "3.7 Implement the traversal queries and the `trace` subcommand": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702147526
+      },
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702890702
+      }
+    ],
+    "3.11 Implement the PageRank driver and the `rank` subcommand": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702147587
+      },
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702893583
+      }
+    ],
+    "3.8 Write tests for reach": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702891578
+      }
+    ],
+    "3.9 Write tests for upstream and downstream depths": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702892067
+      }
+    ],
+    "3.10 Write unit tests for the traversal queries": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702893082
+      }
+    ],
+    "3.12 Write property test for PageRank against networkx": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702895095
+      }
+    ],
+    "3.13 Write property test for PageRank sensitivity and rank agreement": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702895678
+      }
+    ],
+    "3.14 Write unit tests for PageRank": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702896583
+      }
+    ],
+    "3.15 Checkpoint: Part 3": [
+      {
+        "executionId": "91922a90-1fce-412e-8978-cec8fda94e1a",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795702897002
+      },
+      {
+        "executionId": "711dc102-cd03-4cf7-abb5-2db24a9d8f35",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795705371790
+      },
+      {
+        "executionId": "711dc102-cd03-4cf7-abb5-2db24a9d8f35",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795705818370
+      }
+    ],
+    "3. Part 3: Citations and graph analysis": [
+      {
+        "executionId": "711dc102-cd03-4cf7-abb5-2db24a9d8f35",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795705818413
+      }
     ]
   }
 }
