@@ -837,6 +837,8 @@ def stage_argv(stage: str, args: argparse.Namespace) -> list[str]:
             argv += ["--link-list", args.link_list]
         if args.archive_fallback:
             argv.append("--archive-fallback")
+        for key in getattr(args, "source", None) or []:
+            argv += ["--source", key]
     elif stage in ("claims", "tone") and args.approve_model_calls:
         argv.append("--approve-model-calls")
     return argv
@@ -993,8 +995,126 @@ register(Command(name="run", help="run every stage from collect to report in ord
                  configure=_configure_run, handler=_run_handler))
 
 
+
+# ---------------------------------------------------------------------------
+# Generations and snapshots (Requirements 4.7, 32.1, 32.8-32.11)
+# ---------------------------------------------------------------------------
+
+SNAPSHOTS_DIR = "snapshots"
+# Per-generation counters on the Run node, reset when a generation begins; the *_total ones are kept.
+GENERATION_COUNTERS: tuple[str, ...] = ("model_requests", "model_input_tokens", "model_output_tokens",
+                                        "model_failed_batches", "tone_failed_batches", "claims_failed_batches",
+                                        "documents_archived", "new_documents")
+
+
+@dataclass(frozen=True)
+class Generation:
+    """One generation of a run: 1 for ``init``, one more per ``update``."""
+
+    number: int
+    run_id: str
+    created_at: str
+    snapshot: Path | None    # the previous generation's snapshot graph, when one was taken
+    finished: bool
+
+
+def snapshot_path(run_dir: Path, number: int) -> Path:
+    """The snapshot graph of generation ``number``: ``snapshots/g<NNNN>/<run>.rl``."""
+    run_dir = Path(run_dir)
+    return run_dir / SNAPSHOTS_DIR / f"g{number:04d}" / f"{run_dir.name}{GRAPH_SUFFIX}"
+
+
+def _generation_finished(manifest: Mapping[str, Any], number: int) -> bool:
+    entry = manifest.get("generations", {}).get(str(number), {})
+    return bool(entry.get("finished_at")) or stage_status(manifest, number, "report") in FINISHED
+
+
+def _pending_stage(manifest: Mapping[str, Any], number: int) -> str:
+    for stage in PIPELINE:
+        if stage_status(manifest, number, stage) not in FINISHED:
+            return stage
+    return "report"
+
+
+def current_generation(run_dir: Path) -> Generation:
+    """The run's latest generation, from ``manifest.json`` and the latest ``Run`` node (read-only open)."""
+    run_dir = Path(run_dir)
+    manifest = read_manifest(run_dir)
+    number = _manifest_generation(manifest)
+    if number is None:
+        number = _graph_generation(run_dir, run_dir.name)
+    entry = manifest["generations"].get(str(number), {})
+    previous = snapshot_path(run_dir, number - 1) if number > 1 else None
+    return Generation(number=number, run_id=run_id(run_dir.name, number),
+                      created_at=str(entry.get("created_at") or ""),
+                      snapshot=previous if previous is not None and previous.is_file() else None,
+                      finished=_generation_finished(manifest, number))
+
+
+def begin_generation(run_dir: Path, config: RunConfig, store_path: Path, *, clock: Clock = _utc_now) -> Generation:
+    """Snapshot the finished current generation and write the next generation's ``Run`` node.
+
+    USAGE when a stage of the current generation has not finished; LOCKED when
+    another connection holds the store (nothing is written in either case).
+    The snapshot folder holds the graph, ``manifest.json`` and ``report.json``
+    of the generation it preserves.
+    """
+    run_dir = Path(run_dir)
+    manifest = read_manifest(run_dir)
+    gen = current_generation(run_dir)
+    if not gen.finished:
+        stage = _pending_stage(manifest, gen.number)
+        raise UsageError(f"generation {gen.number} of run {run_dir.name!r} has not finished (stage {stage} is "
+                         "pending); run update again to continue it", code="usage.generation", field=stage)
+    open_store(store_path, read_only=True).close()     # LOCKED here when another connection holds the store
+    target = snapshot_path(run_dir, gen.number)
+    folder = target.parent
+    if folder.exists():
+        shutil.rmtree(folder)                           # a snapshot left by an attempt that did not finish
+    folder.mkdir(parents=True)
+    created_at = _iso(clock())
+    number = gen.number + 1
+    try:
+        from tracehound.graph.interface import snapshot_store  # noqa: PLC0415
+
+        snapshot_store(store_path, target)
+        shutil.copy2(manifest_path(run_dir), folder / MANIFEST_NAME)
+        report_json = run_dir / "report" / "report.json"
+        if report_json.is_file():
+            shutil.copy2(report_json, folder / "report.json")
+        store = open_store(store_path)
+        try:
+            previous = _latest_run(store, run_dir.name)
+            props = {k: v for k, v in previous.items() if k != "id" and v is not None}
+            props |= {name: 0 for name in GENERATION_COUNTERS}
+            props |= {"generation": number, "created_at": created_at,
+                      "window_end": config.window.end.isoformat()}
+            store.run("upsert_run", {"id": run_id(run_dir.name, number), "props": props})
+        finally:
+            store.close()
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    old = manifest["generations"].get(str(gen.number), {})
+    manifest["generation"] = number
+    entry = generation_entry(manifest, number)
+    entry["created_at"] = created_at
+    if "fetch_policy" in old:
+        entry["fetch_policy"] = dict(old["fetch_policy"])
+    write_manifest(run_dir, manifest)
+    return Generation(number=number, run_id=run_id(run_dir.name, number), created_at=created_at,
+                      snapshot=target, finished=False)
+
+
+def finish_generation(run_dir: Path, gen: Generation, *, clock: Clock = _utc_now) -> None:
+    """Record in ``manifest.json`` that ``gen`` finished."""
+    manifest = read_manifest(run_dir)
+    generation_entry(manifest, gen.number)["finished_at"] = _iso(clock())
+    write_manifest(run_dir, manifest)
+
 __all__ = [
-    "CONFIG_NAME", "FINISHED", "MANIFEST_NAME", "NODE_LABELS", "PIPELINE", "PREREQUISITES", "STAGES", "StageBody",
+    "CONFIG_NAME", "FINISHED", "Generation", "begin_generation", "current_generation",
+    "finish_generation", "snapshot_path", "MANIFEST_NAME", "NODE_LABELS", "PIPELINE", "PREREQUISITES", "STAGES", "StageBody",
     "StageContext", "StageOutcome", "check_run_name", "generation_entry", "graph_path", "init_config_data",
     "manifest_path", "missing_prerequisite", "new_manifest", "parse_query_params", "pending_model_requests",
     "read_manifest", "record_stage", "run_id", "run_sources_dir", "run_stage", "stage_argv", "stage_status", "write_manifest",

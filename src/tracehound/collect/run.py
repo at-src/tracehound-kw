@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import re
 import datetime
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -758,6 +759,29 @@ def _totals(completeness: Mapping[str, Completeness]) -> dict[str, Any]:
     return totals | {"unreadable": dict(sorted(reasons.items()))}
 
 
+_TRANSIENT = re.compile(r"timeout|timed out|network|\b5\d\d\b", re.IGNORECASE)
+
+
+def known_from_graph(store: Any) -> KnownDocuments:
+    """The documents already in the graph, for a later generation's collect (Requirements 8.6, 32.2).
+
+    Unreadable documents whose reason was transient (a timeout, a network
+    error, a 5xx) are retried; every other document is skipped. Access
+    controls (robots, 401/403, paywall, login, bot check) are never retried.
+    """
+    ids: set[str] = set()
+    urls: set[str] = set()
+    retry: set[str] = set()
+    for row in store.read("document_keys"):
+        ids.add(str(row["id"]))
+        if row.get("canonical_url"):
+            urls.add(str(row["canonical_url"]))
+        urls.update(str(u) for u in row.get("copy_urls") or [])
+        if row.get("status") == "unreadable" and _TRANSIENT.search(str(row.get("reason") or "")):
+            retry.add(str(row["id"]))
+    return KnownDocuments(ids=frozenset(ids), canonical_urls=frozenset(urls), retry_ids=frozenset(retry))
+
+
 def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound collect <run>`` (Requirements 8.1-8.10, 12.1-12.8, 43.1-43.7)."""
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
@@ -795,7 +819,8 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, sctx.generation, offline=args.offline)
         reader = (_seed_reader_for(sctx.adapter, seed_urls)
                   if seed_urls or (add_missing and entries is not None) else None)
-        change = collect(config, sctx.adapter, sctx.store, run_dir, fetcher, profiles=profiles,
+        known = known_from_graph(sctx.store) if sctx.generation > 1 else None
+        change = collect(config, sctx.adapter, sctx.store, run_dir, fetcher, profiles=profiles, known=known,
                          max_pages=args.max_pages, only_sources=args.source or None, link_list=entries,
                          link_list_path=path, add_missing=add_missing, generation=sctx.generation,
                          seed_reader=reader, seed_urls=seed_urls if reader is not None else None)
