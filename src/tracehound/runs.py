@@ -303,7 +303,7 @@ def run_sources_dir(run_dir: Path) -> Path:
 
 
 def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody, *,
-              clock: Clock = _utc_now, reads_profiles: bool = False) -> CommandResult:
+              clock: Clock = _utc_now, reads_profiles: bool = False, writes_graph: bool = True) -> CommandResult:
     """Run one stage of the run in ``run_dir`` with the shared checks and records.
 
     1. A stage whose prerequisite stage has not finished in the current
@@ -335,6 +335,14 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
     writing and handed to the body as ``ctx.sources_dir``; a folder that no
     longer exists exits USAGE naming it, with nothing changed (Requirements
     2.17, 2.18).
+
+    A stage that only reads the graph (``export``, ``report``) passes
+    ``writes_graph=False``: the graph is opened read-only, the body gets that
+    store, and nothing is written to the ``.rl`` file. The stage's outcome,
+    its analyses and any skip reasons are recorded in ``manifest.json`` only;
+    ``analyses_ran`` and ``analyses_skipped`` on the ``Run`` node are left as
+    they are. The ``.rl`` file is then byte-identical before and after the
+    stage.
     """
     if stage not in PREREQUISITES:
         raise ValueError(f"unknown stage {stage!r}")
@@ -356,7 +364,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
     reasons = {spec.name: reason for spec in declared if (reason := skip_reason(spec, adapter)) is not None}
     running = tuple(spec for spec in declared if spec.name not in reasons)
 
-    store = open_store(graph_path(run_dir))
+    store = open_store(graph_path(run_dir), read_only=not writes_graph)
     try:
         run_node = _latest_run(store, run)
         generation = int(run_node["generation"])
@@ -366,7 +374,8 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
 
         if declared and not running:
             reason = "; ".join(reasons[spec.name] for spec in declared)
-            _record_skips(store, run_node, reasons)
+            if writes_graph:
+                _record_skips(store, run_node, reasons)
             record_stage(manifest, generation, stage, status="skipped", exit_code=ExitCode.OK,
                          started_at=started_at, finished_at=_iso(clock()), reason=reason,
                          skipped_analyses=reasons)
@@ -383,7 +392,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
             status = RECORDED_STATUS.get(exit_code)
             if status is None:
                 return
-            if reasons:
+            if reasons and writes_graph:
                 _record_skips(store, run_node, reasons)
             # The body may have stored other state in manifest.json (model usage); re-read it so only the
             # stage record is merged in.
@@ -404,7 +413,9 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
 
         exit_code = ExitCode(outcome.exit_code)
         names = [spec.name for spec in running if outcome.ran is None or spec.name in outcome.ran]
-        if exit_code == ExitCode.OK and outcome.ran is not None:
+        if not writes_graph:
+            pass  # a read-only stage records its analyses in manifest.json only
+        elif exit_code == ExitCode.OK and outcome.ran is not None:
             # The body reported what ran: the stage's own analyses are replaced, others kept.
             _record_ran(store, run_node, names, replace=tuple(spec.name for spec in declared))
         elif exit_code == ExitCode.OK and names:

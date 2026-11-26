@@ -238,3 +238,31 @@ def test_export_command(tmp_path, monkeypatch, capsys, fake_adapter):
     assert report["run"]["graph_sha256"] == export.file_sha256(run_dir / "demo.rl")
     assert {"timeline", "findings"} <= set(report["run"]["analyses_ran"])
     assert Path(run_dir / "report" / "graph.json").is_file()
+    # Export opens the graph read-only and records the stage in manifest.json only: the .rl file is unchanged,
+    # and a second export of the same graph writes the same bytes, graph_sha256 included.
+    first = {name: (run_dir / "report" / name).read_bytes() for name in ("report.json", "graph.json")}
+    graph_before = (run_dir / "demo.rl").read_bytes()
+    code, envelope = cli("export", "demo")
+    assert code == ExitCode.OK, envelope
+    assert (run_dir / "demo.rl").read_bytes() == graph_before
+    assert {name: (run_dir / "report" / name).read_bytes() for name in first} == first
+    assert envelope["result"]["graph_sha256"] == export.file_sha256(run_dir / "demo.rl")
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    record = manifest["generations"]["1"]["stages"]["export"]
+    assert record["status"] == "ok" and {"timeline", "findings"} <= set(record["analyses"])
+
+
+def test_findings_name_sources_by_name(store):
+    """Finding text names a source by its name, never its key; the reach rows carry source_name for this
+    (Requirements 27.5, 27.6)."""
+    full_graph(store)
+    text = export.fnd.load_text()
+    report, _ = export.build_report(store, settings=SETTINGS, nouns=NOUNS, rules=export.fnd.load_rules(None, text),
+                                    text=text)
+    reach_rows = report["sections"]["reach"]["rows"]
+    assert reach_rows and all(r["source_name"] == r["source"].upper() for r in reach_rows if r["source"])
+    reach = [f for f in report["findings"] if f["key"] == "largest_reach"]
+    assert reach, [f["key"] for f in report["findings"]]
+    top = max(reach_rows, key=lambda r: (r["total"], r["direct"]))
+    assert f'from {top["source_name"]} is reached' in reach[0]["details"][0]
+    assert f'from {top["source"]} is reached' not in reach[0]["details"][0]

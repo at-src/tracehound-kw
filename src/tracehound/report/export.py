@@ -692,16 +692,16 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound export <run> [--out DIR] [--excerpts N]`` (Requirements 27.1-27.11).
 
     The findings rules are checked before anything is written. The stage runs
-    through ``run_stage``, which records the export analyses; the report is
-    then read from the closed graph through a read-only open, so the recorded
-    SHA-256 is that of the final ``.rl`` file.
+    through ``run_stage`` with ``writes_graph=False``: the graph is opened
+    read-only and the export analyses are recorded in ``manifest.json`` only,
+    so the ``.rl`` file is unchanged, the recorded SHA-256 is that of the file
+    as it stays after export, and two exports of an unchanged graph write
+    byte-identical files.
     """
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
     from tracehound.config import load_run_config  # noqa: PLC0415
-    from tracehound.graph.interface import open_store  # noqa: PLC0415
     from tracehound.runs import (  # noqa: PLC0415
-        CONFIG_NAME, StageOutcome, _iso, _utc_now, check_run_name, graph_path, read_manifest, record_stage,
-        run_stage, write_manifest,
+        CONFIG_NAME, StageOutcome, check_run_name, graph_path, read_manifest, run_stage,
     )
 
     run_dir = Path(ctx.runs_dir) / check_run_name(args.run)
@@ -712,34 +712,24 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     text = fnd.load_text()
     rules = fnd.load_rules(rules_path(run_dir, config.report), text)
     out_dir = Path(args.out) if args.out else run_dir / DEFAULT_OUT
-    started_at = _iso(_utc_now())
+    graph_file = graph_path(run_dir)
 
     def body(sctx: Any) -> Any:
-        ran = effective_analyses(sctx.store, stats.run_node(sctx.store), [a.name for a in sctx.analyses])
-        return StageOutcome(ran=[a for a in ran if a in EXPORT_ANALYSES])
+        exported = export_run(sctx.store, out_dir, settings=config.report, nouns=adapter.nouns, rules=rules,
+                              text=text, graph_file=graph_file, excerpts=excerpts,
+                              stage_analyses=[a.name for a in sctx.analyses], adapter=adapter)
+        report = exported.report
+        return StageOutcome(ran=[a for a in exported.analyses if a in EXPORT_ANALYSES],
+                            result={"out": out_dir.as_posix(), "files": list(exported.files),
+                                    "sections": list(report["section_order"]), "findings": len(report["findings"]),
+                                    "graph_sha256": report["run"]["graph_sha256"]})
 
-    outcome = run_stage("export", run_dir, adapter, body)
+    outcome = run_stage("export", run_dir, adapter, body, writes_graph=False)
     if outcome.exit_code != ExitCode.OK or outcome.result.get("skipped"):
         return outcome
-    graph_file = graph_path(run_dir)
-    try:
-        store = open_store(graph_file, read_only=True)
-        try:
-            exported = export_run(store, out_dir, settings=config.report, nouns=adapter.nouns, rules=rules,
-                                  text=text, graph_file=graph_file, excerpts=excerpts, adapter=adapter)
-        finally:
-            store.close()
-    except Exception:
-        manifest = read_manifest(run_dir)
-        generation = int(outcome.generation or 1)
-        record_stage(manifest, generation, "export", status="error", exit_code=ExitCode.ERROR,
-                     started_at=started_at, finished_at=_iso(_utc_now()))
-        write_manifest(run_dir, manifest)
-        raise
-    report = exported.report
-    outcome.result.update({"out": out_dir.as_posix(), "files": list(exported.files),
-                           "sections": list(report["section_order"]), "findings": len(report["findings"]),
-                           "graph_sha256": report["run"]["graph_sha256"]})
+    outcome.text = (f"export: wrote {', '.join(outcome.result['files'])} to {out_dir.as_posix()}; "
+                    f"{len(outcome.result['sections'])} sections, {outcome.result['findings']} findings")
+    return outcome
     outcome.text = (f"export: wrote {', '.join(exported.files)} to {out_dir.as_posix()}; "
                     f"{len(report['section_order'])} sections, {len(report['findings'])} findings")
     return outcome
