@@ -36,6 +36,7 @@ The archive fallback is off by default and is turned on only by the user, in the
 - tracehound works with published documents about public figures, organisations and topics.
 - It does not collect or infer personal details: home addresses, phone numbers, emails, family members, or account identities of private people.
 - Report text describes coverage, never individuals' private lives.
+- Full article text and subject sentences are stored locally only, in the run folder and the run's graph. tracehound publishes nothing; the user decides what to share. Exported JSON leaves out full text, and `export --excerpts <n>` writes a trimmed copy for sharing.
 
 ## Paid calls
 

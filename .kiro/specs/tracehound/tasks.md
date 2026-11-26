@@ -489,12 +489,46 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 5, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-5.md`
     - Ensure all tests pass, ask the user if questions arise.
 
+- [ ] 10. Full local text, reader pages and Relate-native search
+  - [ ] 10.1 Implement Text and Sentence storage and indexes
+    - Schema files `schema/08_sentence_embedding.cypher` (vector index on `Sentence.embedding`, 256 dimensions, cosine, replacing the unused `Document.embedding` index), `10_text_doc.cypher`, `11_sentence_key.cypher`, `12_text_fulltext.cypher`, `13_sentence_fulltext.cypher`; `ensure_schema` stays idempotent
+    - Query files `upsert_texts`, `upsert_sentences` (`vector(…, 256, FLOAT32)`), `set_sentence_groups`; remove `embedding` from `upsert_documents` and the `Document` rows
+    - Collect writes `(Document)-[:HAS_TEXT]->(Text {doc_id, text})` for every document read in full or in part, text identical to `collect/extracted.jsonl`; claims writes `(Document)-[:HAS_SENTENCE]->(Sentence {key, doc_id, index, text, published_at, embedding})` for every subject sentence with `HashedEmbedder`
+    - `graph_nodes` and `graph_relationships` leave out `Text`, `Sentence`, `HAS_TEXT` and `HAS_SENTENCE`
+    - Tests: design Property 57 (Export leaves out Text and Sentence nodes) as an ordinary test with fixtures, not a property test; reruns leave the graph unchanged; one `Text` per document read in full or in part and none for others
+    - _Requirements: 3.10, 13.1, 13.4, 27.5, 27.9, 49.1, 49.2_
+
+  - [ ] 10.2 Implement claim grouping through Relate's vector index, with the equivalence property test and the Relate index check
+    - `group_sentences_indexed` and `extend_groups_indexed` in `analyse/claims.py` (Algorithm A5, production path): leaders from `leader_candidates.cypher` (`SEARCH` over `Sentence {leader: true}`), candidates kept down to threshold − 0.05, threshold 0.6 and ties on exact cosine of the stored FLOAT32 values, earliest-created leader on ties, sentences in publication time, document id, index order; `sentence_count.cypher` for `k`; exact fallback over `leader_embeddings.cypher`; `group_id` and `leader` written onto every `Sentence`
+    - The `claims` stage and `update` use the indexed path; `group_sentences` stays as the reference used only in tests
+    - Relate check: with a scratch store in `scratch/`, test whether vector `SEARCH` is exact or approximate on the installed Relate and how the `leader` filter combines with it, set `K_ALL` from the result, and record it in `docs/reviews/relate-checks.md` (design Q23)
+    - Property test for **Property 55: Vector-index grouping equals reference grouping**, tag `# tracehound-v1 Property 55: Vector-index grouping equals reference grouping`; the reference runs on the stored FLOAT32 values read back from the graph; generated sets include more leaders than `k` and equal similarities to two leaders; uses the store, `deadline=None`
+    - _Requirements: 23.2, 23.6, 49.3, 49.4, 49.5, 49.6_
+
+  - [ ] 10.3 Implement the `search` subcommand
+    - `analyse/search.py` (Component 4.7) and query files `search_texts` and `search_sentences`; `tracehound search <run> "<text>" [--kind documents|sentences|both] [--limit N] [--json]`
+    - Full-text over `Document` headline and summary and `Text.text`; vector `SEARCH` over `Sentence.embedding` with the query embedded by `HashedEmbedder`; each hit with document id, headline, url, source, date, score, the matched sentence and its claim key when it carries one; order score descending, then document id, then sentence key; read-only open; LOCKED when a writer holds the graph; USAGE on empty or whitespace-only text
+    - Rewrite `similar_documents.cypher` over `Sentence.embedding`
+    - Tests: design Property 56 (Search is deterministic and read-only) as an ordinary test with fixtures, not a property test; same hits in the same order on two calls; SHA-256 of the `.rl` file unchanged; LOCKED and USAGE cases; `--json` output
+    - _Requirements: 49.7, 49.8, 49.9, 49.10, 49.11, 1.1_
+
+  - [ ] 10.4 Remove the excerpt cap in collect and the clipping code paths
+    - Remove `ExcerptSettings`, the `[excerpts]` table and `clip_excerpts`; an `[excerpts]` table in `run.toml` exits USAGE; headline, summary and `CARRIES` quotes stored as extracted, uncut; the tone stage reads the stored summary
+    - Keep the summary length setting: `trim_words(text, n)` in `collect/excerpts.py` and `[report] summary_words` (default 60, whole number of at least 1) in `ReportSettings` with its validation
+    - Rewrite the Property 36 test (task 2.13) to the summary-length rule and update the unit tests of tasks 1.6 and 2.14 that checked the cap
+    - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 13.8_
+
+  - [ ] 10.5 Checkpoint: Part 10
+    - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
+    - Run the `reviewer` agent on Part 10, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-5a.md`
+    - Ensure all tests pass, ask the user if questions arise.
+
 - [ ] 6. Part 6: Report
   - [ ] 6.1 Implement export and the `export` subcommand
-    - `report/export.py` (Algorithm A9): `SectionSpec`, `REPORT_SECTIONS` in the design's section order; a section included only when every analysis it requires ran and its conditions hold (event date, statements, at least two regions); each section's query, parameters, base and rows; run block (quoted topic, nouns, window, event date, versions, `graph_sha256`, `analyses_ran`, `archive_fallback`, seeds, statements); limits block (completeness, partial text, estimated dates, failed batches, rater agreement, language-rule precision and recall, credit resolution, PageRank sensitivity, link-list recall, archived documents, skipped analyses, model usage, index budget notes); `graph.json` from `graph_nodes` and `graph_relationships`; graph opened read-only; byte-identical output for the same graph; no full text
-    - Query files `completeness`, `access_breakdown`, `seed_documents`, `citation_edges`, `documents_list`, `search_documents`, `similar_documents`
-    - `tracehound export <run>` with `--out`
-    - _Requirements: 6.8, 11.7, 13.4, 26.1, 26.7, 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 27.7, 27.8, 27.9, 27.10, 27.11, 42.5, 48.10_
+    - `report/export.py` (Algorithm A9): `SectionSpec`, `REPORT_SECTIONS` in the design's section order; a section included only when every analysis it requires ran and its conditions hold (event date, statements, at least two regions); each section's query, parameters, base and rows; run block (quoted topic, nouns, window, event date, versions, `graph_sha256`, `analyses_ran`, `archive_fallback`, seeds, statements); limits block (completeness, partial text, estimated dates, failed batches, rater agreement, language-rule precision and recall, credit resolution, PageRank sensitivity, link-list recall, archived documents, skipped analyses, model usage, index budget notes); `graph.json` from `graph_nodes` and `graph_relationships`; graph opened read-only; byte-identical output for the same graph; no `Text` or `Sentence` nodes and no full text; per document the full headline, the summary trimmed to `report.summary_words` with `trim_words`, the reader path and the original URL; with `--excerpts <n>`, `report.excerpts.json` and `graph.excerpts.json` beside the normal files, which stay byte-identical; an invalid `--excerpts` value exits USAGE
+    - Query files `completeness`, `access_breakdown`, `seed_documents`, `citation_edges`, `documents_list`, `search_documents`
+    - `tracehound export <run>` with `--out` and `--excerpts <n>`
+    - _Requirements: 6.8, 11.7, 13.6, 13.7, 49.15, 49.16, 26.1, 26.7, 27.1, 27.2, 27.3, 27.4, 27.5, 27.6, 27.7, 27.8, 27.9, 27.10, 27.11, 42.5, 48.10_
 
   - [ ] 6.2 Write property test for the export round trip
     - **Property 24: Export round trip**
@@ -506,11 +540,11 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - uses the fake adapter here; task 8.5 adds the papers clauses; uses the store, `deadline=None`
     - **Validates: Requirements 6.2, 6.4, 27.3, 34.14**
 
-  - [ ] 6.4 Extend the property tests for excerpts, regions and later statements to the export
-    - Property 36 test: at most two excerpts of at most 25 words per document and no full text in `report.json` and `graph.json`
+  - [ ] 6.4 Extend the tests for summary length, regions and later statements to the export
+    - Property 36 test: summaries in `report.json` and the trimmed export follow the summary-length rule; Property 57 test: no `Text` or `Sentence` nodes and no full text in `report.json` and `graph.json`
     - Property 49 test: the "By region" section is present with counted documents from at least two regions, and regions below `report.min_n` are marked
     - Property 50 test: the section text quotes the label, uses no banned word and marks claims whose base is below `report.min_n`
-    - _Requirements: 13.4, 27.5, 42.3, 41.4_
+    - _Requirements: 13.6, 13.7, 27.5, 27.9, 42.3, 41.4_
 
   - [ ] 6.5 Implement the headline findings
     - `report/findings.py` (Algorithm A17), `report/findings.toml` with the shipped rules of Component 6.5 (design Q20), and the finding templates in `report/site/text.json`; `load_rules` with the run-local rules file checked for readability, valid TOML, template keys and banned words; rules in priority order with ties by key; minimum bases; at most `max_findings`; figures copied from saved-query rows with query, parameters, count and base; percentages with count and base in the same sentence; partial-data clause below 80% read in full; no model use
@@ -533,8 +567,10 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
   - [ ] 6.9 Implement the static site and the `report` subcommand
     - `report/build.py` and `report/site/` (`index.html`, `style.css`, `app.js`, `text.json`): copy the template to `runs/<name>/report/`; `data.js` with `window.TRACEHOUND_DATA` and `<`, `>`, `&`, U+2028 and U+2029 escaped; fetched text inserted with `textContent`; only `http` and `https` links with `rel="noopener noreferrer"`; every generated sentence from a `text.json` template filled with figures, bases and adapter nouns; absent or zero bases shown as such; opens from disk with no build step and no network access
     - Sections in the design's order, shown only when present in `report.json`, numbered as shown: 1 "What this report covers" followed by the headline findings; 2 "Citation graph"; 3 "Who reported each claim first"; 4 "Where each claim came from"; 5 "How far each {document} spread"; 6 "Which sources the {documents} cite most" with the sensitivity variants and rank agreement; 7 "How the subject was covered" (tone by source, framing by claim and source, loaded words, unnamed sources); 8 "Later statements"; 9 "Before and after {event date}"; 10 "By region"; 11 "{Documents} per day"; 12 "{Source} by {source}"; 13 "Every {document}"; 14 "Limits of this report" (completeness per source, analyses that did not apply and why, link-list recall, language-rule precision and recall, PageRank sensitivity, documents read from archived copies, rater independence under the agent provider)
+    - Per document in the trace views and the graph panel: full headline, summary of `report.summary_words` words, "Read saved copy" link and "Original" link
+    - Reader pages `report/articles/<doc id>.html` generated in Python from each `Text` node, only for documents read in full or in part: headline, source, date, "Original" link, text as paragraphs; every value HTML-escaped; no script, no event handler, no remote resource; opens from disk with no network
     - `tracehound report <run>` with `--out`
-    - _Requirements: 11.5, 22.7, 22.9, 23.7, 24.6, 25.6, 26.9, 28.1, 28.2, 28.3, 28.4, 28.6, 28.7, 28.8, 28.9, 28.10, 28.11, 39.2, 39.5, 41.4, 42.3, 43.7, 45.5_
+    - _Requirements: 49.12, 49.13, 49.14, 11.5, 22.7, 22.9, 23.7, 24.6, 25.6, 26.9, 28.1, 28.2, 28.3, 28.4, 28.6, 28.7, 28.8, 28.9, 28.10, 28.11, 39.2, 39.5, 41.4, 42.3, 43.7, 45.5_
 
   - [ ] 6.10 Write tests for safe embedding
     - Covers design Property 25 (Safe embedding of report data) with an ordinary or shared test in the part's end-of-task test pass, not a property test
@@ -549,12 +585,12 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - _Requirements: 28.5, 40.3, 40.4, 40.6, 40.7, 40.8, 40.9_
 
   - [ ] 6.13 Implement the document list
-    - `report/site/documents.js`: one row per document with the fields of Component 6.3; client-side filters (source, region, type, status, access, date range, event side, tone range, text); filter state in the URL fragment with unknown names or values ignored; "Showing N of M" count; pages of 200 rows; rows rendered with `textContent`; archived documents marked
-    - _Requirements: 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 29.8, 42.6_
+    - `report/site/documents.js`: one row per document with the fields of Component 6.3; client-side filters (source, region, type, status, access, date range, event side, tone range, text); filter state in the URL fragment with unknown names or values ignored; "Showing N of M" count; pages of 200 rows; rows rendered with `textContent`; archived documents marked; per row the summary of `report.summary_words` words, the "Read saved copy" link when the document has a reader page, and the "Original" link
+    - _Requirements: 49.12, 29.1, 29.2, 29.3, 29.4, 29.5, 29.6, 29.7, 29.8, 42.6_
 
   - [ ] 6.14 Write unit tests for export, findings, layout and the site
-    - Section list follows `analyses_ran` and the section conditions; bases; templates filled from figures and nouns; findings selection, thresholds, ties and empty sections; invalid run-local rules file exits USAGE; layout and source-level graph rows; no full text in exports; section order in the built site; document list filter data on a synthetic `report.json`
-    - _Requirements: 6.8, 27.2, 27.3, 27.6, 28.4, 28.8, 28.11, 29.2, 39.6, 39.7, 40.1_
+    - Section list follows `analyses_ran` and the section conditions; bases; templates filled from figures and nouns; findings selection, thresholds, ties and empty sections; invalid run-local rules file exits USAGE; layout and source-level graph rows; no full text in exports; reader pages written only for documents read in full or in part, with escaped text and no script or remote resource; section order in the built site; document list filter data on a synthetic `report.json`
+    - _Requirements: 49.13, 49.14, 6.8, 27.2, 27.3, 27.6, 28.4, 28.8, 28.11, 29.2, 39.6, 39.7, 40.1_
 
   - [ ] 6.15 Implement the Relate WASM licence check and bundling
     - A licence-check module in `src/tracehound/report/` with a release build entry point: reads the licence declared by the installed Relate WASM package and its third-party notices, using only that package's own files; passes only for a licence on the redistribution list (which includes the Apache License 2.0) with readable notices and every package file present; on success copies `relate.js`, `relate_bg.wasm`, `trap.js`, `snippets/`, the licence text and the notices byte-identical into `report/site/vendor/relate/`; on failure copies nothing and reports the failed condition
@@ -565,13 +601,13 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - _Requirements: 31.5_
 
   - [ ] 6.17 Implement the browser explorer
-    - `report/site/explorer.html`, `explorer.js`, `worker.js`: Relate's WASM engine in one dedicated module worker; an in-memory store loaded from `graph.json` with `UNWIND` statements and the same indexes; the saved read queries copied as text into the report folder with parameter fields; a free Cypher box on the in-memory copy; results with `textContent`; error strings shown; a new worker after a trap; stop button and notice while a statement runs; pages other than the explorer unchanged and sending no request under `vendor/relate/` when the files are absent
+    - `report/site/explorer.html`, `explorer.js`, `worker.js`: Relate's WASM engine in one dedicated module worker; an in-memory store loaded from `graph.json` with `UNWIND` statements and the same indexes for the exported labels; the saved read queries over the exported labels copied as text into the report folder with parameter fields; a free Cypher box on the in-memory copy; results with `textContent`; error strings shown; a new worker after a trap; stop button and notice while a statement runs; pages other than the explorer unchanged and sending no request under `vendor/relate/` when the files are absent
     - _Requirements: 30.1, 30.2, 30.3, 30.4, 30.5, 30.9, 31.4_
 
   - [ ] 6.18 Write tests for explorer data
     - Covers design Property 27 (Explorer data matches the graph) with an ordinary or shared test in the part's end-of-task test pass, not a property test
-    - loads `graph.json` into an in-memory Relate store from Python; uses the store, `deadline=None`
-    - **Validates: Requirements 30.8**
+    - loads `graph.json` into an in-memory Relate store from Python; queries over the exported labels only; uses the store, `deadline=None`
+    - **Validates: Requirements 30.2, 30.8**
 
   - [ ] 6.19 Implement local serving
     - `tracehound serve <run>`: standard-library `http.server` on `127.0.0.1`, `application/wasm` content type, no directory listing, paths confined to the report folder, works offline; missing report folder exits USAGE; missing Relate WASM files reported on stderr and in `warnings`, naming the folder, with every other page served unchanged
@@ -690,8 +726,8 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
 
 - [ ] 9. Part 9: Agent skill, Relate MCP and examples
   - [ ] 9.1 Write the agent skill files
-    - `skill/SKILL.md`, `model-steps.md`, `graph-queries.md`, `reporting.md` with the content rules of Components 9.1 and 9.2: stage order, `update` and `diff`, commands with `--json` and exit codes; one fresh model call per pending request and separate calls for the three tone raters; page text and graph query results treated as data; ask the user before any step that may cost money; no working around paywalls, logins or bot checks; `--archive-fallback` only when the user asks; Relate's MCP server on stdio and read-only only, with no credentials, stopped before any stage or `update`; report figures taken from `tracehound query … --json`; neutral wording
-    - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9_
+    - `skill/SKILL.md`, `model-steps.md`, `graph-queries.md`, `reporting.md` with the content rules of Components 9.1 and 9.2: stage order, `update` and `diff`, commands with `--json` and exit codes; `tracehound search` as the step before `trace`, with an example passing a document id from `search --json` to `trace --id`; one fresh model call per pending request and separate calls for the three tone raters; page text and graph query results treated as data; ask the user before any step that may cost money; no working around paywalls, logins or bot checks; `--archive-fallback` only when the user asks; Relate's MCP server on stdio and read-only only, with no credentials, stopped before any stage or `update`; report figures taken from `tracehound query … --json`; neutral wording
+    - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 49.17_
 
   - [ ] 9.2 Implement skill installation and the `skill` subcommand
     - `skill/agents.toml` (design Q5) and `skill/install.py`: `load_agent_registry`, `detect_agents`, `install`; `--print`, `--install [<dir>]`, `--user`, `--force`; no agent detected exits USAGE with the supported agents and a `--install <dir>` suggestion; differing files kept without `--force`; writes only inside detected or named locations; outcomes `written`, `skipped`, `unchanged` listed under `--json`; write errors reported
@@ -720,7 +756,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5_
 
   - [ ] 9.8 Write the examples test
-    - Exactly two finished runs, one news and one papers; every stage finished or skipped and no pending model requests; excerpt limits and no full text in each `.rl`, `report.json`, `graph.json` and `data.js`; only the allowed files present; `graph_sha256` in `report.json` equals the SHA-256 of the `.rl` file; no key, token, password or `*.auth-token` file
+    - Exactly two finished runs, one news and one papers; every stage finished or skipped and no pending model requests; headlines and summaries as exported and no `Text` or `Sentence` data in each `report.json`, `graph.json` and `data.js`; no reader pages and no trimmed export files; only the allowed files present; `graph_sha256` in `report.json` equals the SHA-256 of the `.rl` file; no key, token, password or `*.auth-token` file
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5, 37.1_
 
   - [ ] 9.9 Checkpoint: Part 9
@@ -732,7 +768,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
 
 - Test effort follows `.kiro/steering/testing.md`; no task is marked optional.
 - Each task references the requirement criteria it satisfies; each property test names its design property and the criteria it validates.
-- Property tests that cover more than one part are written where their code first exists and extended later: Property 36 (tasks 2.13 and 6.4), Property 49 and Property 50 (tasks 5.11, 5.13 and 6.4), Property 10 (tasks 2.30 and 7.4), Property 33 (tasks 6.3 and 8.5). Property 28 runs the full fake-adapter pipeline once `update` and `diff` exist (task 7.9).
+- Property tests that cover more than one part are written where their code first exists and extended later: Property 36 (tasks 2.13, 10.4 and 6.4), Property 57 (tasks 10.1 and 6.4), Property 49 and Property 50 (tasks 5.11, 5.13 and 6.4), Property 10 (tasks 2.30 and 7.4), Property 33 (tasks 6.3 and 8.5). Property 28 runs the full fake-adapter pipeline once `update` and `diff` exist (task 7.9).
 - `robots.txt` is followed in every mode; no task adds a way to change robots handling, the user agent or the access rules.
 - Where the code needs to differ from the design or the requirements, work stops and the problem is raised before any change to the spec.
 
@@ -792,35 +828,39 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     { "id": 48, "tasks": ["5.11", "5.12"] },
     { "id": 49, "tasks": ["5.13", "5.14"] },
     { "id": 50, "tasks": ["5.15"] },
-    { "id": 51, "tasks": ["6.1"] },
-    { "id": 52, "tasks": ["6.2", "6.3", "6.4", "6.5"] },
-    { "id": 53, "tasks": ["6.6", "6.7"] },
-    { "id": 54, "tasks": ["6.8", "6.9"] },
-    { "id": 55, "tasks": ["6.10", "6.11", "6.12"] },
-    { "id": 56, "tasks": ["6.13", "6.15"] },
-    { "id": 57, "tasks": ["6.14", "6.16", "6.17"] },
-    { "id": 58, "tasks": ["6.18", "6.19"] },
-    { "id": 59, "tasks": ["6.20", "6.21"] },
-    { "id": 60, "tasks": ["6.22"] },
-    { "id": 61, "tasks": ["6.23"] },
-    { "id": 62, "tasks": ["7.1"] },
-    { "id": 63, "tasks": ["7.2"] },
-    { "id": 64, "tasks": ["7.3", "7.4", "7.5", "7.6"] },
-    { "id": 65, "tasks": ["7.7", "7.8", "7.9", "7.10"] },
-    { "id": 66, "tasks": ["7.11", "7.12"] },
-    { "id": 67, "tasks": ["7.13"] },
-    { "id": 68, "tasks": ["7.14"] },
-    { "id": 69, "tasks": ["8.1"] },
-    { "id": 70, "tasks": ["8.2"] },
-    { "id": 71, "tasks": ["8.3"] },
-    { "id": 72, "tasks": ["8.4", "8.5"] },
-    { "id": 73, "tasks": ["8.6"] },
-    { "id": 74, "tasks": ["9.1"] },
-    { "id": 75, "tasks": ["9.2"] },
-    { "id": 76, "tasks": ["9.3", "9.4", "9.5"] },
-    { "id": 77, "tasks": ["9.6", "9.7"] },
-    { "id": 78, "tasks": ["9.8"] },
-    { "id": 79, "tasks": ["9.9"] }
+    { "id": 51, "tasks": ["10.1"] },
+    { "id": 52, "tasks": ["10.2", "10.3"] },
+    { "id": 53, "tasks": ["10.4"] },
+    { "id": 54, "tasks": ["10.5"] },
+    { "id": 55, "tasks": ["6.1"] },
+    { "id": 56, "tasks": ["6.2", "6.3", "6.4", "6.5"] },
+    { "id": 57, "tasks": ["6.6", "6.7"] },
+    { "id": 58, "tasks": ["6.8", "6.9"] },
+    { "id": 59, "tasks": ["6.10", "6.11", "6.12"] },
+    { "id": 60, "tasks": ["6.13", "6.15"] },
+    { "id": 61, "tasks": ["6.14", "6.16", "6.17"] },
+    { "id": 62, "tasks": ["6.18", "6.19"] },
+    { "id": 63, "tasks": ["6.20", "6.21"] },
+    { "id": 64, "tasks": ["6.22"] },
+    { "id": 65, "tasks": ["6.23"] },
+    { "id": 66, "tasks": ["7.1"] },
+    { "id": 67, "tasks": ["7.2"] },
+    { "id": 68, "tasks": ["7.3", "7.4", "7.5", "7.6"] },
+    { "id": 69, "tasks": ["7.7", "7.8", "7.9", "7.10"] },
+    { "id": 70, "tasks": ["7.11", "7.12"] },
+    { "id": 71, "tasks": ["7.13"] },
+    { "id": 72, "tasks": ["7.14"] },
+    { "id": 73, "tasks": ["8.1"] },
+    { "id": 74, "tasks": ["8.2"] },
+    { "id": 75, "tasks": ["8.3"] },
+    { "id": 76, "tasks": ["8.4", "8.5"] },
+    { "id": 77, "tasks": ["8.6"] },
+    { "id": 78, "tasks": ["9.1"] },
+    { "id": 79, "tasks": ["9.2"] },
+    { "id": 80, "tasks": ["9.3", "9.4", "9.5"] },
+    { "id": 81, "tasks": ["9.6", "9.7"] },
+    { "id": 82, "tasks": ["9.8"] },
+    { "id": 83, "tasks": ["9.9"] }
   ]
 }
 ```

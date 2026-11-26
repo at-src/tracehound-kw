@@ -13,14 +13,20 @@ fileMatchPattern: ["src/tracehound/graph/**", "tests/**/test_graph*.py"]
 | `Run` | `id` | subject, window, created_at, model usage, rater agreement |
 | `Document` | `id` | date, headline, summary, url, type, tone (median rater score), pagerank |
 | `Claim` | `key` | label, first_date |
+| `Text` | `doc_id` | text (the document's full extracted text) |
+| `Sentence` | `key` (`"<doc id>:<index>"`) | doc_id, index, text, published_at, embedding (`vector(256, FLOAT32)`), group_id, leader |
 
 | Relationship | From → to | Properties |
 |---|---|---|
 | `PUBLISHED` | Source → Document | |
 | `CITES` | Document → Document, or Document → Source | kind (`link`, `credit`, `first_credit`, `reference`), resolution |
 | `CARRIES` | Document → Claim | how (`asserted`, `hedged`, `denied`, `label`) |
+| `HAS_TEXT` | Document → Text | |
+| `HAS_SENTENCE` | Document → Sentence | |
 
 `label` means the claim is used as a descriptive tag or noun phrase (for example in a headline) rather than stated, attributed or denied.
+
+`Text` and `Sentence` nodes and their relationships stay in the `.rl` file and are left out of `graph.json` and `report.json`. Full-text indexes cover `Document` headline and summary, `Text.text` and `Sentence.text`; the vector index is on `Sentence.embedding`.
 
 Change this table only together with the spec.
 
