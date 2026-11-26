@@ -757,6 +757,25 @@ def _cited_sources(raw: Any, sources: tuple[str, ...]) -> tuple[CitedSourceName,
     return tuple(out)
 
 
+def _is_loopback_url(url: str) -> bool:
+    """Whether ``url``'s host is ``localhost`` or a loopback address (127.0.0.0/8, ::1)."""
+    import ipaddress  # noqa: PLC0415
+    import urllib.parse  # noqa: PLC0415
+
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+    except ValueError:
+        return False
+    if not host:
+        return False
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 def _model(mt: Mapping[str, Any]) -> ModelSettings:
     _check_keys(mt, "model", ("provider", "tone_batch_size", "claim_groups_per_call", "samples_per_group", "http"))
     provider = _str(mt, "model", "provider", "agent")
@@ -784,11 +803,15 @@ def _model(mt: Mapping[str, Any]) -> ModelSettings:
                             "put the key in the environment and name the variable here")
             else:
                 api_key_env = value
+        paid = _bool(ht, "model.http", "paid", True)
+        if not paid and not _is_loopback_url(base_url):
+            raise _fail("model.http.paid", "model.http.paid = false is allowed only for a local server "
+                        "(127.0.0.1, ::1 or localhost); a remote provider counts as paid")
         http = HttpProviderSettings(
             base_url=base_url,
             model=model_name,
             api_key_env=api_key_env,
-            paid=_bool(ht, "model.http", "paid", True),
+            paid=paid,
             temperature=_float(ht, "model.http", "temperature", 0.0, 0.0),
         )
     return ModelSettings(

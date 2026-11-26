@@ -292,6 +292,25 @@ def test_key_like_api_key_env_is_not_echoed_from_a_file(tmp_path, capsys):
     assert secret not in out.out + out.err
 
 
+@pytest.mark.parametrize("host, ok", [("127.0.0.1", True), ("[::1]", True), ("localhost", True),
+                                      ("api.example.test", False), ("10.0.0.5", False)])
+def test_unpaid_http_provider_must_be_local(tmp_path, host, ok):
+    """`[model.http] paid = false` is accepted only for a loopback base_url; any other host fails naming
+    model.http.paid (Requirements 2.4, 20.10)."""
+    from tracehound.config import load_run_config
+
+    text = VALID_NEWS + (f'\n[model]\nprovider = "http"\n[model.http]\nbase_url = "http://{host}:8000/v1"\n'
+                         'model = "m"\npaid = false\n')
+    path = tmp_path / "run.toml"
+    path.write_text(text, encoding="utf-8")
+    if ok:
+        assert load_run_config(path, adapters=ADAPTERS).model.http.paid is False
+    else:
+        with pytest.raises(UsageError) as info:
+            load_run_config(path, adapters=ADAPTERS)
+        assert info.value.field == "model.http.paid" and "model.http.paid" in info.value.message
+
+
 @pytest.mark.parametrize("name, expected", [("TRACEHOUND_API_KEY", "TRACEHOUND_API_KEY"),
                                             ("MY_PROVIDER_KEY", "MY_PROVIDER_KEY"), ("", None)])
 def test_variable_name_in_api_key_env_is_accepted(tmp_path, name, expected):
