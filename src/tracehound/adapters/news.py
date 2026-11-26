@@ -348,6 +348,14 @@ class NewsAdapter:
         return [f"{key}: not a news adapter setting; the news adapter takes no [adapter] settings"
                 for key in sorted(raw)]
 
+    # -- seeds -------------------------------------------------------------
+
+    def seed_reader(self, urls: Sequence[str]) -> Any:
+        """The ``seed_reader`` hook ``collect`` calls for these seed URLs (Requirements 46.1-46.7)."""
+        from tracehound.adapters.news_seeds import NewsSeedReader  # noqa: PLC0415  (it imports this module)
+
+        return NewsSeedReader(tuple(urls), self)
+
     # -- discovery ---------------------------------------------------------
 
     def discover(self, profile: SourceProfile, window: Window, subject: Subject, settings: CollectSettings,

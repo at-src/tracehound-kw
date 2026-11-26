@@ -26,7 +26,6 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime
-import importlib
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -714,16 +713,11 @@ def write_seeds(collect_dir: Path, generation: int, outcomes: Sequence[Any], cap
 def _seed_reader_for(adapter: Any, urls: Sequence[str]) -> Any:
     """The adapter's seed reader for these URLs, or ``None`` when the adapter reads no seeds.
 
-    An adapter may offer ``seed_reader(urls)``; the news adapter's walk lives
-    beside it in its package and is loaded by name only when seeds are used.
+    An adapter that reads seeds offers ``seed_reader(urls)``, which returns the
+    ``SeedReader`` callable for those URLs.
     """
     factory = getattr(adapter, "seed_reader", None)
-    if callable(factory):
-        return factory(tuple(urls))
-    if getattr(adapter, "domain", None) != "news":
-        return None
-    module = importlib.import_module(f"{type(adapter).__module__}_seeds")
-    return module.NewsSeedReader(tuple(urls), adapter)
+    return factory(tuple(urls)) if callable(factory) else None
 
 
 def _write_discovery(collect_dir: Path, generation: int, completeness: Mapping[str, Completeness]) -> None:

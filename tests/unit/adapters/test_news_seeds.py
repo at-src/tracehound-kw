@@ -224,3 +224,11 @@ def test_collect_seed_cap_is_partial_and_bad_seed_is_usage(news_cli):
     code, envelope = cli("collect", "demo", "--seed", SEED)
     assert code == ExitCode.PARTIAL, envelope["errors"]
     assert envelope["result"]["partial"] is True
+
+
+def test_news_adapter_offers_its_seed_reader():
+    """The news adapter's ``seed_reader(urls)`` is the hook ``collect`` uses (Requirement 46.1)."""
+    from tracehound.adapters.news_seeds import NewsSeedReader  # noqa: PLC0415
+
+    reader = NewsAdapter().seed_reader(["https://daily.test/a"])
+    assert isinstance(reader, NewsSeedReader) and reader.urls == ("https://daily.test/a",)
