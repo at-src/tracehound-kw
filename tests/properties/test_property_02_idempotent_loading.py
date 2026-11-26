@@ -100,13 +100,12 @@ def _load(store, batch: dict) -> None:
 
 
 def _snapshot(store) -> tuple[list, list, list]:
-    conn = store._connection()  # noqa: SLF001  (Text and Sentence are left out of graph_nodes)
-    stored = list(conn.execute(
-        "MATCH (d:Document)-[r:HAS_TEXT|HAS_SENTENCE]->(n) "
-        "RETURN type(r) AS rel, d.id AS doc, coalesce(n.key, n.doc_id) AS key, n.text AS text, n.index AS i, "
-        "n.published_at AS at, toString(n.embedding) AS embedding "
-        "ORDER BY rel, key"))
-    nodes = list(conn.execute("MATCH (n) WHERE n:Text OR n:Sentence RETURN count(n) AS n"))
+    # Text and Sentence are left out of graph_nodes; they are read through text_of and sentences_of.
+    ids = sorted(n["key"] for n in store.read("graph_nodes") if n["label"] == "Document")
+    stored = [("text", r) for i in ids for r in store.read("text_of", {"id": i})]
+    stored += [("sentence", r) for i in ids for r in store.read("sentences_of", {"id": i})]
+    counts = {r["label"]: r["count"] for r in store.read("node_counts")}
+    nodes = [{"n": counts.get("Text", 0) + counts.get("Sentence", 0)}]
     return store.read("graph_nodes"), store.read("graph_relationships"), stored + nodes
 
 

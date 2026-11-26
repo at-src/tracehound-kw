@@ -76,7 +76,7 @@ def make_run(tmp_path):
     return run_dir
 
 
-def run_collect(tmp_path, run_dir, records=RECORDS, **kwargs):
+def run_collect(tmp_path, run_dir, records=RECORDS, wrap=None, **kwargs):
     clock = FakeClock()
     transport = FakeTransport(clock, {PRIMARY_URL: [response(200, b"<title>Filing</title>")]})
     fetcher = Fetcher(CollectSettings(), run_dir / "cache", 1, clock=clock,
@@ -84,12 +84,29 @@ def run_collect(tmp_path, run_dir, records=RECORDS, **kwargs):
     config = kwargs.pop("config", None) or make_config(tmp_path)
     store = open_store(graph_path(run_dir))
     try:
-        change = collect(config, FakeAdapter(records), store, run_dir, fetcher, profiles=PROFILES, **kwargs)
+        target = wrap(store) if wrap is not None else store
+        change = collect(config, FakeAdapter(records), target, run_dir, fetcher, profiles=PROFILES, **kwargs)
         nodes = store.read("graph_nodes")
         rels = store.read("graph_relationships")
     finally:
         store.close()
     return change, nodes, rels
+
+
+class WriteSpy:
+    """A store that records the rows sent to each write query and passes every call on."""
+
+    def __init__(self, store):
+        self.store = store
+        self.writes: dict[str, list] = {}
+
+    def write(self, query, rows, **kwargs):
+        rows = list(rows)
+        self.writes.setdefault(query, []).extend(rows)
+        return self.store.write(query, rows, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self.store, name)
 
 
 def props(nodes, label):
@@ -101,13 +118,12 @@ def collect_files(run_dir):
 
 
 def stored_texts(run_dir):
-    """Every Text node as {document id: text}, with the number of Text nodes (linked or not)."""
+    """Every document's Text as {document id: text}, read through text_of, with the number of Text nodes."""
     store = open_store(graph_path(run_dir), read_only=True)
     try:
-        conn = store._connection()
-        linked = {r["id"]: r["text"] for r in conn.execute(
-            "MATCH (d:Document)-[:HAS_TEXT]->(t:Text) RETURN d.id AS id, t.text AS text ORDER BY id")}
-        total = list(conn.execute("MATCH (t:Text) RETURN count(t) AS n"))[0]["n"]
+        ids = sorted(n["key"] for n in store.read("graph_nodes") if n["label"] == "Document")
+        linked = {r["id"]: r["text"] for i in ids for r in store.read("text_of", {"id": i})}
+        total = sum(r["count"] for r in store.read("node_counts") if r["label"] == "Text")
     finally:
         store.close()
     return linked, total
@@ -156,7 +172,9 @@ def test_collect_writes_documents_sources_counts_and_files(tmp_path):
     read = {k for k, d in docs.items() if d["status"] == "ok" and d.get("text_status") in ("full", "partial")}
     assert set(texts) == read == set(extracted) and total == len(read)
     assert all(texts[k] == extracted[k] for k in texts)
-    again, nodes2, rels2 = run_collect(tmp_path, run_dir)
+    spy = {}
+    again, nodes2, rels2 = run_collect(tmp_path, run_dir, wrap=lambda s: spy.setdefault("store", WriteSpy(s)))
+    assert spy["store"].writes.get("upsert_texts", []) == []     # nothing new: no Text rows sent
     assert (nodes2, rels2) == (nodes, rels)
     assert stored_texts(run_dir) == (texts, total)
     assert collect_files(run_dir) == files

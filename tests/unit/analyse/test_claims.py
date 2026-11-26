@@ -301,16 +301,17 @@ def test_claims_end_to_end_and_rerun(run, monkeypatch):
 
 
 def stored_sentences(run_dir):
-    """Every Sentence node linked from its document: key, text, group, leader and embedding size."""
+    """Every Sentence node linked from its document, read through sentences_of: key, text, group, leader and
+    embedding size."""
     store = open_store(graph_path(run_dir), read_only=True)
     try:
-        conn = store._connection()
-        return list(conn.execute(
-            "MATCH (d:Document)-[:HAS_SENTENCE]->(s:Sentence) RETURN s.key AS key, d.id AS doc, s.text AS text, "
-            "s.group_id AS group, s.leader AS leader, size(s.embedding) AS dims, toString(s.embedding) AS vec "
-            "ORDER BY key"))
+        ids = sorted(n["key"] for n in store.read("graph_nodes") if n["label"] == "Document")
+        rows = [r for i in ids for r in store.read("sentences_of", {"id": i})]
     finally:
         store.close()
+    return sorted(({"key": r["key"], "doc": r["doc"], "text": r["text"], "group": r["group_id"],
+                    "leader": r["leader"], "dims": len(r["embedding"]), "vec": r["embedding"]} for r in rows),
+                  key=lambda s: s["key"])
 
 
 def test_manifest_usage_matches_run_node_after_claims(run, monkeypatch):
