@@ -18,9 +18,12 @@ where it fired (hits), or all of them when there are fewer. Each draw is seeded
 by the run name, the family, the sample kind and hit or miss, so the same graph
 and arguments give a byte-identical file. Item ids carry the family, so no item
 appears twice. The holdout sample needs the main sample and leaves out every
-item id in it.
+item id in it. Once a holdout sample exists, the main sample is not drawn
+again.
 
-``language --review CSV`` reads a marked file. Hit rows are marked
+``language --review CSV`` reads a marked file. Its sample kind is found from
+its item ids and must match the kind ``review/samples.json`` records for the
+file's name, when it records that name. Hit rows are marked
 ``correct`` or ``incorrect``, miss rows ``should_match`` or
 ``should_not_match``; rows with an empty mark are ignored. Per family,
 precision is correct over marked hits, and recall is estimated as
@@ -91,7 +94,7 @@ def populations(store: Any, run_dir: Path, config: Any) -> dict[str, list[Unit]]
         doc = docs.get(str(carrier["doc_id"]))
         if doc is None:
             continue
-        for index, framing in language.carrying_framings(carrier, doc, lex):
+        for index, framing in language.carrying_framings(carrier, doc, lex, patterns):
             for family in FAMILIES[:3]:
                 out[family].append(Unit(f"{family}:{doc.id}:{index}:{carrier['claim']}", family,
                                         framing == family.split(":", 1)[1], _clip(doc.sentences[index])))
@@ -185,6 +188,10 @@ def sample_command(run_dir: Path, config: Any, share: int, *, holdout: bool = Fa
     review_dir = run_dir / REVIEW_DIR
     samples = _read_samples(review_dir)
     exclude: frozenset[str] = frozenset()
+    if not holdout and (isinstance(samples.get("holdout"), dict)
+                        or (review_dir / sample_file("holdout")).is_file()):
+        raise UsageError(f"a held-out sample already exists; remove {REVIEW_DIR}/ to start again",
+                         code="usage.review", field="sample")
     if holdout:
         main = samples.get("main")
         if not isinstance(main, dict) or not (review_dir / sample_file("main")).is_file():
@@ -256,6 +263,11 @@ def read_marks(path: Path, samples: Mapping[str, Any]) -> tuple[str, list[tuple[
                  and any(r and r[0] in samples[k].get("items", {}) for r in body)), None)
     if kind is None:
         raise _not_from_sample(path, "no item id belongs to a recorded sample")
+    named = next((k for k in KINDS if isinstance(samples.get(k), dict) and samples[k].get("file") == path.name),
+                 None)
+    if named is not None and named != kind:
+        raise UsageError(f"{path}: its item ids belong to the {kind} sample, but {REVIEW_DIR}/{SAMPLES_FILE} "
+                         f"records {path.name} as the {named} sample", code="usage.review", field="review")
     items = samples[kind]["items"]
     out = []
     for number, row in enumerate(body, start=2):

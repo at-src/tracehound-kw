@@ -15,6 +15,7 @@ from tracehound.analyse.language import (
     unnamed_matches,
 )
 from tracehound.cli import main
+from tracehound.config import Subject
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import open_store
 from tracehound.model import provider as provider_module
@@ -26,6 +27,7 @@ from tests.unit.analyse.test_citations import PROFILE_TOML
 LEX = load_lexicons()
 SUBJECT = "Harbour Board"
 LABEL = "chair resignation"
+PATTERNS = Subject(SUBJECT).patterns()
 
 
 @pytest.mark.parametrize("sentence, expected", [
@@ -41,18 +43,21 @@ LABEL = "chair resignation"
     ("The Harbour Board chair resigned on Monday.", "asserted"),
     ("The chair has stepped down after the resignation vote.", "asserted"),
     ("Harbour Board weather update", "asserted"),                                         # no claim word
+    ("The mayor denied any wrongdoing on Monday.", "asserted"),                           # denial off subject
+    ("The court dismissed the chair resignation appeal.", "asserted"),                    # dismissed is no cue
 ])
 def test_classify_framing(sentence, expected):
     """Denied beats hedged, hedged beats label and asserted, label needs a claim word with no finite verb or a
-    leading tag (Requirements 25.1-25.4)."""
-    assert classify_framing(sentence, LABEL, LEX) == expected
+    leading tag; a denial cue counts only when the sentence names the subject or the claim (Requirements
+    25.1-25.4)."""
+    assert classify_framing(sentence, LABEL, LEX, PATTERNS) == expected
 
 
-def test_loaded_words_once_per_sentence_and_run_additions():
-    """A loaded word counts once per sentence; run.toml words are added to the shipped list (Requirements 25.5,
-    25.7)."""
-    sentences = ["A bombshell, a real bombshell, in the downfall.", "Another bombshell.", "Nothing here."]
-    assert count_loaded(sentences, LEX) == {"bombshell": 2, "downfall": 1}
+def test_loaded_words_every_match_and_run_additions():
+    """Every word-bounded match of a loaded word counts; run.toml words are added to the shipped list
+    (Requirement 25.3)."""
+    sentences = ["A bombshell, a real BOMBSHELL, in the downfall.", "Another bombshell.", "Nothing here."]
+    assert count_loaded(sentences, LEX) == {"bombshell": 3, "downfall": 1}
     lex = load_lexicons(["Fiasco", "bombshell"])
     assert lex.loaded_words.count("bombshell") == 1 and "fiasco" in lex.loaded_words
     assert count_loaded(["A fiasco."], lex) == {"fiasco": 1} and count_loaded(["A fiasco."], LEX) == {}
@@ -60,7 +65,7 @@ def test_loaded_words_once_per_sentence_and_run_additions():
 
 
 def test_unnamed_sources_do_not_overlap():
-    """Unnamed-source phrases match word-bounded and without overlap, longest first (Requirement 25.6)."""
+    """Unnamed-source phrases match word-bounded and without overlap, longest first (Requirement 25.4)."""
     text = "A source close to the chair spoke. Insiders agreed. People familiar with it, sources said. Insidersx."
     found = [m.group(0).lower() for m in unnamed_matches(text, LEX)]
     assert found == ["a source close to", "insiders", "people familiar with", "sources said"]
@@ -181,7 +186,7 @@ def test_language_end_to_end_and_rerun(tmp_path, monkeypatch, capsys, news_stub)
 
 
 def test_language_is_skipped_outside_news_and_posts(tmp_path, monkeypatch, capsys, fake_adapter):
-    """For the fake domain the stage is skipped with the reason and writes nothing (Requirement 25.8)."""
+    """For the fake domain the stage is skipped with the reason and writes nothing (Requirements 1.15, 6.2)."""
     run_dir, cli = make_run(tmp_path, monkeypatch, capsys, fake_adapter)
     before = graph(run_dir)
     code, env = cli("language", "demo")

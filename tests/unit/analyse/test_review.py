@@ -162,3 +162,33 @@ def test_review_scores_and_bad_files_change_nothing(lang_run, tmp_path):
     code, env = cli("language", "demo", "--review", str(foreign))
     assert code == ExitCode.USAGE and "foreign.csv" in env["errors"][0]["message"]
     assert quality(run_dir) == stored
+
+
+def test_main_sample_is_refused_once_a_holdout_exists(lang_run):
+    """Drawing the main sample again after the holdout is USAGE and leaves review/ unchanged
+    (Requirements 44.3, 44.4)."""
+    run_dir, cli = lang_run
+    assert cli("language", "demo", "--sample", "4")[0] == ExitCode.OK
+    assert cli("language", "demo", "--sample", "4", "--holdout")[0] == ExitCode.OK
+    before = {p.name: p.read_bytes() for p in (run_dir / "review").iterdir()}
+    code, env = cli("language", "demo", "--sample", "6")
+    assert code == ExitCode.USAGE
+    assert "a held-out sample already exists; remove review/ to start again" in env["errors"][0]["message"]
+    assert {p.name: p.read_bytes() for p in (run_dir / "review").iterdir()} == before
+
+
+def test_review_checks_the_sample_kind_of_the_file(lang_run, tmp_path):
+    """A file named as one recorded sample whose items belong to the other is USAGE and changes nothing
+    (Requirement 44.7)."""
+    run_dir, cli = lang_run
+    assert cli("language", "demo", "--sample", "4")[0] == ExitCode.OK
+    assert cli("language", "demo", "--sample", "4", "--holdout")[0] == ExitCode.OK
+    rows = rows_of(run_dir / "review" / "sample-holdout.csv")
+    for r in rows:
+        r["mark"] = "correct" if r["fired"] == "yes" else "should_match"
+    path = tmp_path / "sample-main.csv"
+    _write_marked(path, rows)
+    code, env = cli("language", "demo", "--review", str(path))
+    assert code == ExitCode.USAGE and "sample-main.csv" in env["errors"][0]["message"]
+    assert "holdout" in env["errors"][0]["message"]
+    assert quality(run_dir) == {}

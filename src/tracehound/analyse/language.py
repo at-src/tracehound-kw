@@ -8,7 +8,8 @@ case-insensitively, word-bounded, with any run of spaces between their words.
 
 Framing of one carrying sentence (``classify_framing``), first rule that applies:
 
-1. ``denied``: a denial cue is in the sentence.
+1. ``denied``: a denial cue is in the sentence and the sentence also names the
+   subject (its name or an alias) or holds a word of the claim label.
 2. ``hedged``: an attribution cue or a hedge cue is in the sentence, or a quoted
    span of at least ``min_quoted_words`` words (the claim in quotation marks).
 3. ``label``: the claim is used as a tag or noun phrase, not linked to the
@@ -26,8 +27,9 @@ carrying sentence of each CARRIES relationship, read from
 ``collect/extracted.jsonl``, and sets on the relationship ``how`` (the framing
 of its earliest carrying sentence) and the count of carrying sentences per
 framing. For every counted document it sets the loaded-word counts over the
-headline and the subject sentences (each sentence once, each word at most once
-per sentence) and the count of unnamed-source phrases over the whole text
+headline and the subject sentences (each sentence once, also when the headline
+is a subject sentence; every word-bounded, case-insensitive match counted) and
+the count of unnamed-source phrases over the whole text
 (non-overlapping matches). A rerun on the same graph writes the same values.
 """
 
@@ -228,10 +230,23 @@ def is_label(sentence_text: str, claim_label: str, lex: Lexicons) -> bool:
     return _holds_claim(sentence_text, words, lex) and not has_finite_verb(sentence_text, lex)
 
 
-def classify_framing(sentence_text: str, claim_label: str, lex: Lexicons) -> str:
+def denies_subject(sentence_text: str, claim_label: str, lex: Lexicons,
+                   subject_patterns: Sequence[re.Pattern[str]] = ()) -> bool:
+    """True when a denial cue is in the sentence and the sentence names the subject or holds a claim word."""
+    if not has_any(sentence_text, lex.denial):
+        return False
+    if any(p.search(sentence_text) for p in subject_patterns):
+        return True
+    words = claim_words(claim_label, lex)
+    return bool(words) and _holds_claim(sentence_text, words, lex)
+
+
+def classify_framing(sentence_text: str, claim_label: str, lex: Lexicons,
+                     subject_patterns: Sequence[re.Pattern[str]] = ()) -> str:
     """``"denied"``, ``"hedged"``, ``"label"`` or ``"asserted"`` for one carrying sentence (Requirements
-    25.1-25.4); the rules are applied in that order."""
-    if has_any(sentence_text, lex.denial):
+    25.1-25.4); the rules are applied in that order. A denial cue counts only when the sentence also names the
+    subject (``subject_patterns``) or holds a word of the claim label."""
+    if denies_subject(sentence_text, claim_label, lex, subject_patterns):
         return "denied"
     if has_any(sentence_text, lex.attribution) or has_any(sentence_text, lex.hedges) \
             or _has_quoted_span(sentence_text, lex):
@@ -247,16 +262,19 @@ def loaded_in_sentence(sentence: str, lex: Lexicons) -> list[str]:
 
 
 def count_loaded(sentences: Iterable[str], lex: Lexicons) -> dict[str, int]:
-    """Loaded word -> number of the given sentences holding it (each word at most once per sentence)
-    (Requirement 25.5)."""
+    """Loaded word -> number of word-bounded, case-insensitive matches over the given sentences, every match
+    counted (Requirement 25.3)."""
     counts: Counter[str] = Counter()
     for sentence in sentences:
-        counts.update(loaded_in_sentence(sentence, lex))
+        for word in lex.loaded_words:
+            n = len(_phrase(word).findall(sentence))
+            if n:
+                counts[word] += n
     return dict(sorted(counts.items()))
 
 
 def unnamed_matches(text: str, lex: Lexicons) -> list[re.Match[str]]:
-    """Non-overlapping unnamed-source phrase matches over ``text``, longest phrase first (Requirement 25.6)."""
+    """Non-overlapping unnamed-source phrase matches over ``text``, longest phrase first (Requirement 25.4)."""
     pattern = _alternation(lex.unnamed_sources)
     return list(pattern.finditer(text)) if pattern else []
 
@@ -281,13 +299,14 @@ def subject_indexes(doc: ExtractedDocument, patterns: Sequence[re.Pattern[str]])
     return sorted(found)
 
 
-def carrying_framings(carrier: Mapping[str, Any], doc: ExtractedDocument, lex: Lexicons) -> list[tuple[int, str]]:
+def carrying_framings(carrier: Mapping[str, Any], doc: ExtractedDocument, lex: Lexicons,
+                      subject_patterns: Sequence[re.Pattern[str]] = ()) -> list[tuple[int, str]]:
     """``(sentence index, framing)`` of every carrying sentence of one CARRIES row that the document holds."""
     label = str(carrier.get("label") or "")
     out = []
     for index in sorted({int(i) for i in carrier.get("sentence_indexes") or ()}):
         if 0 <= index < len(doc.sentences):
-            out.append((index, classify_framing(doc.sentences[index], label, lex)))
+            out.append((index, classify_framing(doc.sentences[index], label, lex, subject_patterns)))
     return out
 
 
@@ -296,14 +315,15 @@ def carrying_framings(carrier: Mapping[str, Any], doc: ExtractedDocument, lex: L
 # ---------------------------------------------------------------------------
 
 
-def framing_rows(store: GraphStore, docs: Mapping[str, ExtractedDocument], lex: Lexicons) -> list[dict[str, Any]]:
+def framing_rows(store: GraphStore, docs: Mapping[str, ExtractedDocument], lex: Lexicons,
+                 subject_patterns: Sequence[re.Pattern[str]] = ()) -> list[dict[str, Any]]:
     """One ``set_framing`` row per CARRIES relationship of a counted document with a readable carrying sentence."""
     rows = []
     for carrier in store.read("claim_carriers"):
         doc = docs.get(str(carrier["doc_id"]))
         if doc is None:
             continue
-        framings = carrying_framings(carrier, doc, lex)
+        framings = carrying_framings(carrier, doc, lex, subject_patterns)
         if not framings:
             continue
         counts = Counter(f for _, f in framings)
@@ -314,7 +334,7 @@ def framing_rows(store: GraphStore, docs: Mapping[str, ExtractedDocument], lex: 
 
 def language_count_rows(docs: Iterable[ExtractedDocument], patterns: Sequence[re.Pattern[str]],
                         lex: Lexicons) -> list[dict[str, Any]]:
-    """One ``set_language_counts`` row per counted document (Requirements 25.5, 25.6)."""
+    """One ``set_language_counts`` row per counted document (Requirements 25.3, 25.4)."""
     rows = []
     for doc in docs:
         loaded = count_loaded((doc.sentences[i] for i in subject_indexes(doc, patterns)), lex)
@@ -331,8 +351,9 @@ def language_stage(ctx: StageContext, config: Any) -> StageOutcome:
     lex = load_lexicons(config.language.loaded_words)
     store = ctx.store
     docs = {d.id: d for d in counted_documents(store, ctx.run_dir)}
-    framing = framing_rows(store, docs, lex)
-    counts = language_count_rows(docs.values(), config.subject.patterns(), lex)
+    patterns = config.subject.patterns()
+    framing = framing_rows(store, docs, lex, patterns)
+    counts = language_count_rows(docs.values(), patterns, lex)
     with store.transaction():
         if framing:
             store.write("set_framing", framing)
@@ -405,6 +426,6 @@ register(Command(name="language", help="classify claim framing and count loaded 
 
 
 __all__ = ["FRAMINGS", "LabelPatterns", "Lexicons", "carrying_framings", "classify_framing", "claim_words",
-           "count_loaded", "counted_documents", "framing_rows", "has_finite_verb", "is_label",
+           "count_loaded", "counted_documents", "denies_subject", "framing_rows", "has_finite_verb", "is_label",
            "language_count_rows", "language_stage", "load_lexicons", "loaded_in_sentence", "subject_indexes",
            "unnamed_matches"]
