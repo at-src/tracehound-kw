@@ -17,6 +17,7 @@ import math
 import os
 import re
 import tomllib
+import zoneinfo
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from pathlib import Path
@@ -420,6 +421,29 @@ def _path(t: Mapping[str, Any], where: str, key: str) -> Path | None:
     return None if value is None else Path(value)
 
 
+@functools.lru_cache(maxsize=1)
+def _time_zones() -> frozenset[str]:
+    return frozenset(zoneinfo.available_timezones())
+
+
+def _check_timezone(name: str) -> None:
+    """Raise ``UsageError`` naming ``window.timezone`` unless ``name`` is an IANA time zone that loads.
+
+    The name must match an available zone exactly, so the result does not depend
+    on whether the file system ignores case, and no path is ever opened from it.
+    """
+    zones = _time_zones()
+    if not zones:
+        raise _fail("window.timezone", "window.timezone: no time zone data is installed; install the tzdata package")
+    if name not in zones:
+        raise _fail("window.timezone",
+                    f"window.timezone: {name!r} is not an IANA time zone name such as 'UTC' or 'Europe/London'")
+    try:
+        zoneinfo.ZoneInfo(name)
+    except (zoneinfo.ZoneInfoNotFoundError, ValueError, OSError):
+        raise _fail("window.timezone", f"window.timezone: time zone {name!r} cannot be loaded") from None
+
+
 def looks_like_secret(value: str) -> bool:
     """True when a value is not a plain environment variable name or looks like a credential."""
     return ENV_NAME.fullmatch(value) is None or value.lower().startswith(_SECRET_PREFIXES)
@@ -550,6 +574,7 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
     if start > end:
         raise _fail("window.start", "window.start must not be later than window.end")
     timezone = _str(wt, "window", "timezone", "UTC")
+    _check_timezone(timezone)
     event = _date(wt, "window", "event", required=False)
     if event is not None and not start <= event <= end:
         raise _fail("window.event", "window.event must lie within the window (window.start to window.end)")

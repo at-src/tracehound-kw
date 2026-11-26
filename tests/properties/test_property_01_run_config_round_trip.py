@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime
 import string
 import tempfile
+import zoneinfo
 from pathlib import Path
 
 from hypothesis import given, settings
@@ -73,6 +74,9 @@ def float_at_least(lo: float, *, strict: bool = False) -> st.SearchStrategy[floa
     return st.floats(min_value=lo, max_value=1e12, allow_nan=False, exclude_min=strict)
 
 
+# Any IANA time zone name the loader accepts.
+time_zones = st.sampled_from(sorted(zoneinfo.available_timezones()))
+
 dates = st.dates(datetime.date(1900, 1, 1), datetime.date(2100, 12, 31))
 
 path_part = st.text(string.ascii_letters + string.digits + "_-", min_size=1, max_size=8)
@@ -99,7 +103,7 @@ def windows(draw) -> Window:
     start = draw(dates)
     end = draw(st.dates(start, datetime.date(2100, 12, 31)))
     event = draw(st.none() | st.dates(start, end))
-    return Window(start, end, draw(nonblank), event)
+    return Window(start, end, draw(time_zones), event)
 
 
 @st.composite

@@ -80,6 +80,25 @@ def test_window_event_on_window_edges_is_accepted(tmp_path, event):
     assert parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS).window.event == event
 
 
+@pytest.mark.parametrize("zone", ["UTC", "Europe/London", "America/New_York", "Asia/Kolkata"])
+def test_window_timezone_iana_name_is_accepted(tmp_path, zone):
+    """window.timezone accepts an IANA time zone name, and UTC is the default (design Component 1.2, Window)."""
+    data = _data()
+    assert parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS).window.timezone == "UTC"
+    data["window"]["timezone"] = zone
+    assert parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS).window.timezone == zone
+
+
+@pytest.mark.parametrize("zone", ["Mars/Olympus_Mons", "London", "America", "../etc/passwd", "/UTC",
+                                  "Europe/London\x00", "utc+1", "   "])
+def test_window_timezone_unknown_name_is_rejected(tmp_path, zone):
+    """A window.timezone that is not an IANA time zone name fails with USAGE naming window.timezone
+    (design Component 1.2, Window)."""
+    data = _data()
+    data["window"]["timezone"] = zone
+    _reject(data, tmp_path, "window.timezone", "window.timezone")
+
+
 # --- subject (Requirement 2.3) --------------------------------------------------------
 
 
