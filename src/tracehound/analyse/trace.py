@@ -49,13 +49,10 @@ def run_profiles(run_dir: Path) -> dict[str, Any]:
 
 def url_candidates(url: str, profiles: Mapping[str, Any]) -> list[str]:
     """The URLs to look up for ``url``: as given (trimmed), then canonicalised with its owning profile, if any."""
-    from tracehound.collect.dedup import canonicalise_url  # noqa: PLC0415
-    from tracehound.collect.link_list import profile_for_url  # noqa: PLC0415
+    from tracehound.collect.dedup import canonicalise_owned  # noqa: PLC0415
 
     given = url.strip()
-    key = profile_for_url(canonicalise_url(given), profiles)
-    canonical = canonicalise_url(given, profiles[key] if key is not None else None)
-    return list(dict.fromkeys([given, canonical]))
+    return list(dict.fromkeys([given, canonicalise_owned(given, profiles)]))
 
 
 def find_document_by_url(store: GraphStore, url: str, profiles: Mapping[str, Any]) -> str | None:

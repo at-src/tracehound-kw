@@ -36,8 +36,7 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from tracehound.adapters.base import Unreadable
-from tracehound.adapters.news import on_domains
-from tracehound.collect.dedup import canonicalise_url
+from tracehound.collect.dedup import canonicalise_owned, owner_profile
 from tracehound.collect.primary import host_of, is_primary_host, site_key
 from tracehound.collect.records import Candidate, ExtractedDocument
 from tracehound.config import PrimarySettings, SeedSettings, Window
@@ -110,14 +109,10 @@ class SeedWalk:
 
     def owner(self, url: str) -> str | None:
         """The included profile whose domains hold the URL's host (www. and m. ignored), by key order."""
-        for key in sorted(self.profiles):
-            if on_domains(url, self.profiles[key].domains):
-                return key
-        return None
+        return owner_profile(url, self.profiles)
 
     def canonical(self, url: str) -> str:
-        owner = self.owner(url)
-        return canonicalise_url(url, self.profiles[owner] if owner is not None else None)
+        return canonicalise_owned(url, self.profiles)
 
     def seed_outcomes(self) -> list[SeedOutcome]:
         return [self.outcomes[k] for k in sorted(self.outcomes)]

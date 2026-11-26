@@ -89,6 +89,33 @@ def canonicalise_url(url: str, profile: SourceProfile | None = None) -> str:
     return urlunsplit((scheme, netloc, _clean_path(parts.path), query, ""))
 
 
+def owner_profile(url: str, profiles: Mapping[str, SourceProfile]) -> str | None:
+    """The key of the first profile (by key order) whose domains hold ``url``'s host, or ``None``.
+
+    Hosts and domains are compared without leading ``www.``, ``m.`` and ``amp.``
+    labels and without a port, the rule ``canonicalise_url`` uses to map a
+    profile's domains to its first domain.
+    """
+    try:
+        host = urlsplit(url.strip()).hostname
+    except ValueError:
+        return None
+    if not host:
+        return None
+    host = _strip_host(host.lower().rstrip("."))
+    for key in sorted(profiles):
+        for domain in profiles[key].domains:
+            if _strip_host(domain.strip().lower().rstrip(".")) == host:
+                return key
+    return None
+
+
+def canonicalise_owned(url: str, profiles: Mapping[str, SourceProfile]) -> str:
+    """``url`` canonicalised with its owning profile (``owner_profile``), or with none when no profile owns it."""
+    key = owner_profile(url, profiles)
+    return canonicalise_url(url, profiles[key] if key is not None else None)
+
+
 # ---------------------------------------------------------------------------
 # Text signatures
 # ---------------------------------------------------------------------------
