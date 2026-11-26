@@ -29,7 +29,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
@@ -193,8 +193,38 @@ class AgentHandoffProvider:
 
     def __init__(self, run_dir: Path) -> None:
         self.run_dir = Path(run_dir)
+        self._sent: set[str] = set()
+
+    def _reopen_failed(self, request: ModelRequest) -> None:
+        """Let the agent answer again a request that failed in an earlier stage run.
+
+        When the retry folder's status is ``failed`` (no valid answer after
+        both attempts), each attempt's rejected ``response.txt`` is kept as
+        ``response.rejected-<n>.txt`` and its status set back to ``pending``,
+        so the resend raises ``AwaitingResponse``. Error files are kept and
+        request ids stay the same.
+        """
+        retry = replace(request, attempt=2)
+        if read_json(request_dir(self.run_dir, retry) / META_NAME).get("status") != "failed":
+            return
+        for attempt in (request, retry):
+            folder = request_dir(self.run_dir, attempt)
+            meta = read_json(folder / META_NAME)
+            if meta.get("status") not in ("invalid", "failed"):
+                continue
+            response_path = folder / RESPONSE_NAME
+            if response_path.is_file():
+                n = 1
+                while (folder / f"response.rejected-{n}.txt").exists():
+                    n += 1
+                response_path.replace(folder / f"response.rejected-{n}.txt")
+            meta["status"] = "pending"
+            write_json(folder / META_NAME, meta)
 
     def complete(self, request: ModelRequest) -> ModelResponse:
+        if request.attempt == 1 and request_folder_name(request) not in self._sent:
+            self._reopen_failed(request)
+        self._sent.add(request_folder_name(request))
         folder = write_request_files(self.run_dir, request)
         meta_path = folder / META_NAME
         response_path = folder / RESPONSE_NAME

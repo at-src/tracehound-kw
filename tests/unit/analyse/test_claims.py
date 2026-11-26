@@ -400,6 +400,38 @@ def test_agent_pending_awaits_and_writes_nothing(run):
     assert code == ExitCode.OK and envelope["result"]["claims"] == 1
 
 
+def test_agent_answers_again_after_a_failed_batch(run):
+    """A batch the agent answered invalidly on both attempts is handed back on the next run: the rejected
+    answer is kept as response.rejected-1.txt, the stage awaits the same request id, and a valid answer names
+    the group (Requirements 20.2, 23.7, 23.10)."""
+    from tracehound.model.provider import ModelRequest  # noqa: PLC0415
+
+    cli, run_dir = run
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.AWAITING_MODEL, envelope
+    request_id = envelope["result"]["pending"][0]["request_id"]
+    folder = run_dir / "model" / "claims" / request_id
+    (folder / "response.txt").write_text("not json", encoding="utf-8")
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.AWAITING_MODEL, envelope
+    (folder.parent / f"{request_id}-a2" / "response.txt").write_text('{"claims": []}', encoding="utf-8")
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.PARTIAL, envelope
+
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.AWAITING_MODEL, envelope
+    assert [p["request_id"] for p in envelope["result"]["pending"]] == [request_id]
+    assert (folder / "response.rejected-1.txt").read_text(encoding="utf-8") == "not json"
+    assert (folder / "error.txt").is_file() and not (folder / "response.txt").exists()
+    assert json.loads((folder / "meta.json").read_text(encoding="utf-8"))["status"] == "pending"
+    request = json.loads((folder / "input.json").read_text(encoding="utf-8"))
+    (folder / "response.txt").write_text(neutral_answer(ModelRequest(**request)), encoding="utf-8")
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.OK, envelope
+    assert (envelope["result"]["claims"], envelope["result"]["failed_batches"]) == (1, 0)
+    assert (folder / "response.rejected-1.txt").is_file()
+
+
 def test_plan_and_paid_without_approval(run, monkeypatch):
     """--plan shows the requests without a call or a record; a paid provider without approval exits
     NOT_APPROVED before any call (Requirements 20.10, 20.11)."""
