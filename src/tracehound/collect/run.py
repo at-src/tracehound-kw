@@ -435,7 +435,9 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         source_rows.setdefault(row["key"], row)
         published.append({"source_key": row["key"], "document_id": did})
     for row in walk.sources:
-        source_rows.setdefault(row["key"], row)
+        stored = source_rows.get(row["key"])
+        if stored is None or (row.get("in_corpus") and not stored.get("in_corpus")):
+            source_rows[row["key"]] = row
     published.extend(walk.published)
     for row in unreadable_rows:
         if row["profile"] in source_rows:
@@ -624,7 +626,7 @@ class _WalkOutput:
                 source = primary_source_for(host_of(doc.canonical_url), config)
                 status, record["outcome"] = "ok", "kept"
             else:
-                source = _site_source(doc.source, doc.canonical_url, in_corpus=True)
+                source = _site_source(doc.source, doc.canonical_url, in_corpus=False)
                 status, record["outcome"] = "reference", "reference"
             self.rows.append(document_row(
                 id=doc.id, status=status, counted=False, type=doc.type, reason=None, url=doc.url,

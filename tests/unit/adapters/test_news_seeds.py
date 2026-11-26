@@ -189,6 +189,30 @@ def test_collect_seed_end_to_end(news_cli):
     assert BLOCKED not in transport.urls()
 
 
+def source_props(run_dir):
+    store = open_store(graph_path(run_dir))
+    try:
+        nodes = store.read("graph_nodes")
+    finally:
+        store.close()
+    return {n["key"]: dict(n["properties"]) for n in nodes if n["label"] == "Source"}
+
+
+@pytest.mark.parametrize("extra_seeds, in_corpus", [((), False), (("https://blog.test/other",), True)])
+def test_reference_only_site_source_is_outside_the_corpus(news_cli, extra_seeds, in_corpus):
+    """A site source holding only reference documents is not in the corpus; one that also holds a read
+    seed is (Requirements 46.5, 46.7)."""
+    cli, run_dir, transport = news_cli
+    transport.replies["https://blog.test/other"] = [response(200, page("Other post", "2025-03-03"),
+                                                             url="https://blog.test/other")]
+    argv = [a for u in (SEED, *extra_seeds) for a in ("--seed", u)]
+    code, envelope = cli("collect", "demo", *argv)
+    assert code == ExitCode.OK, envelope["errors"]
+    sources = source_props(run_dir)
+    assert sources["site_blog_test"]["in_corpus"] is in_corpus
+    assert sources["daily"]["in_corpus"] is True
+
+
 def test_collect_seed_cap_is_partial_and_bad_seed_is_usage(news_cli):
     """The upstream cap makes collect exit PARTIAL; an invalid --seed is USAGE before any request
     (Requirements 46.4, 8.4)."""
