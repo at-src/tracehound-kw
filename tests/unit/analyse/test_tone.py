@@ -89,7 +89,12 @@ def _make_run(root, monkeypatch, capsys, adapter):
 
 
 def _rater(request: ModelRequest) -> int:
-    return int(request.request_id.rsplit("-r", 1)[1])
+    return int(request.request_id.split("-r", 1)[1].split("-", 1)[0])
+
+
+def _base(request_id: str) -> str:
+    """The request id without its content hash."""
+    return request_id.rsplit("-h", 1)[0]
 
 
 def scripted(request: ModelRequest) -> str:
@@ -131,7 +136,8 @@ def test_requests_carry_only_items_three_raters_and_rerun_is_stable(tmp_path, mo
     fake = _use(monkeypatch, FakeProvider(scripted))
     code, env = cli("tone", "demo")
     assert code == ExitCode.OK, env["errors"]
-    assert [r.request_id for r in fake.calls] == [f"tone-g0001-{b:04d}-r{r}" for b in (1, 2) for r in (1, 2, 3)]
+    assert [_base(r.request_id) for r in fake.calls] == [f"tone-g0001-{b:04d}-r{r}" for b in (1, 2)
+                                                          for r in (1, 2, 3)]
     for request in fake.calls:
         assert request.attempt == 1 and request.user.count(DATA_OPEN) == 1 and request.user.count(DATA_CLOSE) == 1
         items = quoted_items(request.user)
@@ -180,6 +186,10 @@ def test_rater_order_is_deterministic_and_batches_are_consecutive():
     assert rater_order(items, 1, 1, "demo") != rater_order(items, 2, 1, "demo")
     assert [len(b) for b in tone_batches(items, 4)] == [4, 4, 2]
     assert [i for b in tone_batches(items, 4) for i in b] == items
+    first = tone.tone_request(1, 1, 1, SUBJECT, items[:4], "demo")
+    assert first.request_id == tone.tone_request(1, 1, 1, SUBJECT, items[:4], "demo").request_id
+    assert first.request_id.startswith("tone-g0001-0001-r1-h") and len(first.request_id.rsplit("-h")[1]) == 8
+    assert first.request_id != tone.tone_request(1, 1, 1, SUBJECT, items[1:5], "demo").request_id
 
 
 # ---------------------------------------------------------------------------
@@ -222,14 +232,16 @@ def test_valid_response_is_returned_in_batch_order():
 def test_invalid_then_valid_is_retried_once(tmp_path, monkeypatch, capsys, news_stub):
     """An invalid first answer is retried once and the second answer counts (Requirement 22.5)."""
     run_dir, cli = _make_run(tmp_path, monkeypatch, capsys, news_stub)
-    fake = _use(monkeypatch, FakeProvider(lambda r: "not json" if r.attempt == 1 and r.request_id.endswith(
+    fake = _use(monkeypatch, FakeProvider(lambda r: "not json" if r.attempt == 1 and _base(r.request_id).endswith(
         "0001-r2") else scripted(r)))
     code, env = cli("tone", "demo")
     assert code == ExitCode.OK, env["errors"]
-    assert [r.attempt for r in fake.calls if r.request_id == "tone-g0001-0001-r2"] == [1, 2]
+    retried = [r for r in fake.calls if _base(r.request_id) == "tone-g0001-0001-r2"]
+    assert [r.attempt for r in retried] == [1, 2]
     folder = run_dir / "model" / "tone"
-    assert json.loads((folder / "tone-g0001-0001-r2" / "meta.json").read_text())["status"] == "invalid"
-    assert json.loads((folder / "tone-g0001-0001-r2-a2" / "meta.json").read_text())["status"] == "valid"
+    rid = retried[0].request_id
+    assert json.loads((folder / rid / "meta.json").read_text())["status"] == "invalid"
+    assert json.loads((folder / f"{rid}-a2" / "meta.json").read_text())["status"] == "valid"
     rows, _ = _graph(run_dir)
     assert all(r["raters"] == 3 for r in rows)
 
@@ -238,7 +250,7 @@ def test_two_invalid_answers_fail_the_batch_and_keep_other_scores(tmp_path, monk
     """Two invalid answers fail that batch and rater: PARTIAL, a failed count, and the batch's documents keep
     the other two raters' scores (Requirements 22.5, 22.6, 22.11)."""
     run_dir, cli = _make_run(tmp_path, monkeypatch, capsys, news_stub)
-    _use(monkeypatch, FakeProvider(lambda r: '{"scores": []}' if r.request_id.endswith("0001-r2")
+    _use(monkeypatch, FakeProvider(lambda r: '{"scores": []}' if _base(r.request_id).endswith("0001-r2")
                                    else scripted(r)))
     code, env = cli("tone", "demo")
     assert code == ExitCode.PARTIAL
@@ -248,6 +260,25 @@ def test_two_invalid_answers_fail_the_batch_and_keep_other_scores(tmp_path, monk
     two = [r for r in rows if r["raters"] == 2]
     assert len(two) == 4 and all(r["tone_scores"][1] == MISSING_SCORE for r in two)
     assert read_manifest(run_dir)["generations"]["1"]["stages"]["tone"]["status"] == "partial"
+
+
+def test_failed_calls_are_logged_on_every_attempt(tmp_path, monkeypatch, capsys, news_stub):
+    """A call that raises a model error is logged on both attempts with prompt, input, error and meta, and
+    counts as a failed batch on the Run node and in manifest.json (Requirements 20.5-20.9, 22.5)."""
+    run_dir, cli = _make_run(tmp_path, monkeypatch, capsys, news_stub)
+    _use(monkeypatch, FakeProvider({}))   # no answers: every call raises ModelCallError
+    code, env = cli("tone", "demo")
+    assert code == ExitCode.PARTIAL and env["result"]["failed_batches"] == 6
+    folders = sorted(p for p in (run_dir / "model" / "tone").iterdir() if p.is_dir())
+    assert len(folders) == 12
+    for folder in folders:
+        assert all((folder / n).is_file() for n in ("prompt.txt", "input.json", "error.txt", "meta.json"))
+        status = json.loads((folder / "meta.json").read_text(encoding="utf-8"))["status"]
+        assert status == ("failed" if folder.name.endswith("-a2") else "error")
+    _, run = _graph(run_dir)
+    usage = read_manifest(run_dir)["usage"]
+    assert run["tone_failed_batches"] == run["model_failed_batches"] == 6
+    assert run["model_failed_batches_total"] == usage["cumulative"]["failed_batches"] == 6
 
 
 # ---------------------------------------------------------------------------
@@ -264,7 +295,8 @@ def test_agent_handoff_matches_fake_provider(tmp_path, monkeypatch, capsys, news
     code, env = cli("tone", "demo")
     assert code == ExitCode.AWAITING_MODEL
     pending = env["result"]["pending"]
-    assert [p["request_id"] for p in pending] == [f"tone-g0001-{b:04d}-r{r}" for b in (1, 2) for r in (1, 2, 3)]
+    assert [_base(p["request_id"]) for p in pending] == [f"tone-g0001-{b:04d}-r{r}" for b in (1, 2)
+                                                          for r in (1, 2, 3)]
     assert all(p["prompt"].endswith("prompt.txt") for p in pending)
     assert _graph(run_dir) == before
     code, env = cli("status", "demo")

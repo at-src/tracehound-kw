@@ -4,7 +4,9 @@ Each request has a folder ``model/<stage>/<request folder>/`` in the run
 folder holding ``prompt.txt``, ``input.json``, ``response.txt``,
 ``parsed.json`` or ``error.txt``, and ``meta.json`` with the provider, model,
 attempt, token counts, timestamp and status (``answered``, ``valid``,
-``invalid`` or ``failed``), so any score can be audited (Requirements 20.5-20.9).
+``invalid``, ``error`` for a call that failed and is retried, or ``failed``),
+so any score can be audited (Requirements 20.5-20.9). Every attempt, including
+one whose call failed, has its ``prompt.txt`` and ``input.json``.
 
 Usage is kept in ``manifest.json`` under ``"usage"``::
 
@@ -14,7 +16,12 @@ Usage is kept in ``manifest.json`` under ``"usage"``::
 with counts ``requests``, ``input_tokens``, ``output_tokens``,
 ``tokens_estimated`` and ``failed_batches``. A stage run again in the same
 generation replaces that stage's counts, so a re-run after the agent has
-answered does not count the same requests twice. Nothing written here holds a
+answered does not count the same requests twice. The ``Run`` node gets the
+generation's totals (``model_requests``, ``model_input_tokens``,
+``model_output_tokens``, ``model_failed_batches``) and the cumulative ones
+(``model_requests_total``, ``model_input_tokens_total``,
+``model_output_tokens_total``, ``model_failed_batches_total``), the same
+values as ``totals`` and ``cumulative`` here. Nothing written here holds a
 secret: requests and responses carry none.
 """
 
@@ -103,16 +110,20 @@ class CallLog:
 
     def invalid(self, request: ModelRequest, error: str) -> None:
         """Write why the response failed validation to ``error.txt``; status ``invalid``."""
-        folder = request_dir(self.run_dir, request)
-        folder.mkdir(parents=True, exist_ok=True)
+        folder = write_request_files(self.run_dir, request)
         (folder / ERROR_NAME).write_text(f"{error}\n", encoding="utf-8")
         self._meta(request, status="invalid")
 
+    def error(self, request: ModelRequest, error: str) -> None:
+        """Record an attempt whose call failed (no response) with its prompt, input and ``error.txt``; status
+        ``error``. The attempt is retried, so the batch is not counted as failed."""
+        folder = write_request_files(self.run_dir, request)
+        (folder / ERROR_NAME).write_text(f"{error}\n", encoding="utf-8")
+        self._meta(request, status="error", recorded_at=_now())
+
     def failed(self, request: ModelRequest, error: str) -> None:
         """Record the batch of ``request`` as failed (no valid answer after its attempts); status ``failed``."""
-        folder = request_dir(self.run_dir, request)
-        if not folder.is_dir():
-            folder = write_request_files(self.run_dir, request)
+        folder = write_request_files(self.run_dir, request)
         (folder / ERROR_NAME).write_text(f"{error}\n", encoding="utf-8")
         self._meta(request, status="failed", recorded_at=_now())
         self._counts(request.stage)["failed_batches"] += 1
@@ -146,4 +157,8 @@ class CallLog:
             "model_output_tokens": totals["output_tokens"],
             "model_tokens_estimated": totals["tokens_estimated"],
             "model_requests_total": cumulative["requests"],
+            "model_input_tokens_total": cumulative["input_tokens"],
+            "model_output_tokens_total": cumulative["output_tokens"],
+            "model_failed_batches": totals["failed_batches"],
+            "model_failed_batches_total": cumulative["failed_batches"],
         }

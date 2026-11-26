@@ -19,6 +19,7 @@ plan only, and refuses a paid provider without approval.
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import json
 import math
@@ -61,8 +62,10 @@ LOOPBACK_NAMES = frozenset({"localhost"})
 class ModelRequest:
     """One model call.
 
-    ``request_id`` is ``"<stage>-g<generation 4 digits>-<batch 4 digits>-r<rater>"``
-    for tone and ``"claims-g<generation 4 digits>-<batch 4 digits>"`` for claims.
+    ``request_id`` is ``"<stage>-g<generation 4 digits>-<batch 4 digits>-r<rater>-h<hash>"``
+    for tone and ``"claims-g<generation 4 digits>-<batch 4 digits>-h<hash>"`` for claims,
+    where ``<hash>`` is ``content_hash(user)``: the same inputs give the same id,
+    and a batch with other contents never reuses an older answer.
     ``attempt`` is 1, or 2 for the single retry after an invalid response.
     """
 
@@ -85,6 +88,11 @@ class ModelResponse:
     tokens_estimated: bool
     provider: str
     model: str | None
+
+
+def content_hash(user: str) -> str:
+    """The first 8 hex digits of the SHA-256 of a request's user text (instruction and delimited items)."""
+    return hashlib.sha256(user.encode("utf-8")).hexdigest()[:8]
 
 
 def estimate_tokens(text: str) -> int:

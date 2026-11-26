@@ -54,6 +54,7 @@ from tracehound.model.provider import (
     ModelProvider,
     ModelRequest,
     Plan,
+    content_hash,
     make_provider,
     require_approval,
 )
@@ -68,6 +69,7 @@ MIN_SCORE, MAX_SCORE = -2, 2
 MISSING_SCORE = -99
 MAX_ATTEMPTS = 2
 PROMPT_NAME = "tone.system"
+USER_PROMPT_NAME = "tone.user"
 EXTRACTED_FILE = Path("collect") / "extracted.jsonl"
 RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -157,27 +159,25 @@ def rater_order(batch: Sequence[ToneItem], batch_index: int, rater: int, run_see
     return order
 
 
-def request_id(generation: int, batch_index: int, rater: int) -> str:
-    return f"{STAGE}-g{generation:04d}-{batch_index:04d}-r{rater}"
+def request_id(generation: int, batch_index: int, rater: int, user: str) -> str:
+    """``tone-g<gen>-<batch>-r<rater>-h<content hash of the user text>``."""
+    return f"{STAGE}-g{generation:04d}-{batch_index:04d}-r{rater}-h{content_hash(user)}"
 
 
 def user_message(subject: str, items: Sequence[ToneItem]) -> str:
-    """The instruction and the delimited items; only id, headline and summary are quoted (Requirements 21.6,
-    22.1)."""
+    """The instruction from ``tone.user.txt`` and the delimited items; only id, headline and summary are quoted
+    (Requirements 21.6, 22.1)."""
     block = delimit([{"id": i.id, "headline": i.headline, "summary": i.summary} for i in items])
-    return (f"Subject: {subject}\n"
-            "Rate the tone toward the subject of every item between the markers. "
-            "Answer with the JSON object described in the instructions.\n"
-            f"{block}")
+    return load_prompt(USER_PROMPT_NAME).rstrip("\n").format(subject=subject, block=block)
 
 
 def tone_request(generation: int, batch_index: int, rater: int, subject: str, batch: Sequence[ToneItem],
                  run_seed: str, *, attempt: int = 1, system: str | None = None) -> ModelRequest:
     """The request of one batch and rater (Requirements 20.2, 22.3, 22.4)."""
-    return ModelRequest(request_id=request_id(generation, batch_index, rater), stage=STAGE,
+    user = user_message(subject, rater_order(batch, batch_index, rater, run_seed))
+    return ModelRequest(request_id=request_id(generation, batch_index, rater, user), stage=STAGE,
                         system=system if system is not None else load_prompt(PROMPT_NAME),
-                        user=user_message(subject, rater_order(batch, batch_index, rater, run_seed)),
-                        response_schema=RESPONSE_SCHEMA, attempt=attempt)
+                        user=user, response_schema=RESPONSE_SCHEMA, attempt=attempt)
 
 
 def plan_requests(batches: Sequence[Sequence[ToneItem]], generation: int, subject: str,
@@ -293,7 +293,10 @@ def _rate(provider: ModelProvider, log: CallLog, request: ModelRequest,
             if attempt == MAX_ATTEMPTS:
                 log.failed(req, error)
                 return None
-            log.invalid(req, error)
+            if isinstance(exc, ModelCallError):
+                log.error(req, error)
+            else:
+                log.invalid(req, error)
             continue
         log.parsed(req, {"scores": [{"id": i, "score": s} for i, s in pairs]})
         return pairs

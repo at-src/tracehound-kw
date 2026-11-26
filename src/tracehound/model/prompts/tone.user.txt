@@ -1,0 +1,3 @@
+Subject: {subject}
+Rate the tone toward the subject of every item between the markers. Answer with the JSON object described in the instructions.
+{block}

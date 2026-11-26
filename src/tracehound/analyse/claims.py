@@ -10,12 +10,13 @@
    least the threshold, ties to the smaller group id), or leads a new group.
    Groups are saved in ``model/claims/groups.json``; a later generation
    extends them, so existing groups keep their id, leader and claim.
-3. Groups touched by new sentences that span two or more documents and have
-   no name yet are sent to the model, a few groups per request, with only
+3. Groups with no name yet that span two or more documents are sent to the
+   model (new groups, and groups whose naming failed on an earlier run), a few
+   groups per request, with only
    their group id and up to ``samples_per_group`` sample sentences from
    distinct documents (Requirement 21.6). Each answer is checked; an invalid
    answer is retried once, and a second failure leaves those groups unnamed
-   and the stage ends PARTIAL.
+   and the stage ends PARTIAL; the next claims run sends them again.
 4. A group named as a claim gets the claim key ``c-<sha256(normalised
    label)[:12]>``; groups with the same normalised label are one claim. Claims
    and one CARRIES relationship per (document, claim) are merged into the
@@ -40,7 +41,7 @@ from tracehound.analyse.embed import Embedder, HashedEmbedder, cosine
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.collect.excerpts import clip
 from tracehound.config import Subject
-from tracehound.errors import AwaitingModel, ExitCode
+from tracehound.errors import ExitCode
 from tracehound.graph.interface import GraphStore
 from tracehound.model.delimit import delimit, load_prompt
 
@@ -291,22 +292,23 @@ def sample_for_model(group: SentenceGroup, k: int) -> list[str]:
 
 def build_requests(groups: Sequence[SentenceGroup], subject: Subject, generation: int, *,
                    groups_per_call: int, samples_per_group: int) -> list[Any]:
-    """One request per ``groups_per_call`` groups (ordered by id), ``claims-g<gen>-<call>``.
+    """One request per ``groups_per_call`` groups (ordered by id), ``claims-g<gen>-<call>-h<content hash>``.
 
     Only group ids and sample sentences go inside the quoted block (Requirement 21.6).
     """
-    from tracehound.model.provider import ModelRequest  # noqa: PLC0415
+    from tracehound.model.provider import ModelRequest, content_hash  # noqa: PLC0415
 
     system = load_prompt("claims.system")
+    template = load_prompt("claims.user").rstrip("\n")
     ordered = sorted(groups, key=lambda g: g.group_id)
     size = max(1, groups_per_call)
     requests = []
     for call, start in enumerate(range(0, len(ordered), size), start=1):
         items = [{"group_id": g.group_id, "sentences": sample_for_model(g, samples_per_group)}
                  for g in ordered[start:start + size]]
-        user = f"Subject: {subject.name}\n\n{delimit(items)}"
-        requests.append(ModelRequest(request_id=f"claims-g{generation:04d}-{call:04d}", stage=STAGE,
-                                     system=system, user=user, response_schema=RESPONSE_SCHEMA))
+        user = template.format(subject=subject.name, block=delimit(items))
+        requests.append(ModelRequest(request_id=f"claims-g{generation:04d}-{call:04d}-h{content_hash(user)}",
+                                     stage=STAGE, system=system, user=user, response_schema=RESPONSE_SCHEMA))
     return requests
 
 
@@ -460,11 +462,22 @@ class Prepared:
     requests: list[Any]
 
 
+def unnamed_to_send(groups: Iterable[SentenceGroup]) -> tuple[SentenceGroup, ...]:
+    """Every group with no name yet that spans at least two documents, by id.
+
+    This holds the groups touched by new sentences and also those whose
+    naming failed or was not answered on an earlier run, so they are sent again.
+    """
+    return tuple(sorted((g for g in groups if g.claim_key is None and g.label is None and len(g.documents) >= 2),
+                        key=lambda g: g.group_id))
+
+
 def prepare(config: Any, store: GraphStore, run_dir: Path, generation: int,
             embedder: Embedder | None = None, threshold: float = DEFAULT_THRESHOLD) -> Prepared:
     """Subject sentences, the extended groups and the requests that would name them. Writes nothing."""
     sentences = subject_sentences(claim_documents(store, run_dir), config.subject)
     update = extend_groups(load_groups(run_dir), sentences, embedder or HashedEmbedder(), threshold)
+    update = dataclasses.replace(update, to_name=unnamed_to_send(update.groups))
     requests = build_requests(update.to_name, config.subject, generation,
                               groups_per_call=config.model.claim_groups_per_call,
                               samples_per_group=config.model.samples_per_group)
@@ -480,30 +493,33 @@ def _group_ids(request: Any) -> list[str]:
 def ask(provider: Any, log: Any, request: Any) -> dict[str, ClaimAnswer] | None:
     """One request with one retry after an invalid answer or a failed call; ``None`` when both fail.
 
-    ``AwaitingResponse`` from the agent provider is passed on.
+    Every attempt is logged with its prompt and input. ``AwaitingResponse``
+    from the agent provider is passed on.
     """
     from tracehound.model.provider import ModelCallError  # noqa: PLC0415
 
     group_ids = _group_ids(request)
-    error = ""
-    current = request
     for attempt in (1, 2):
         current = request if attempt == 1 else dataclasses.replace(request, attempt=2)
         try:
             response = provider.complete(current)
         except ModelCallError as exc:
-            error = exc.message
+            if attempt == 2:
+                log.failed(current, exc.message)
+                return None
+            log.error(current, exc.message)
             continue
         log.record(current, response)
         try:
             answers = validate_claims_response(response.raw_text, group_ids)
         except ValidationError as exc:
-            error = str(exc)
-            log.invalid(current, error)
+            if attempt == 2:
+                log.failed(current, str(exc))
+                return None
+            log.invalid(current, str(exc))
             continue
         log.parsed(current, {"claims": [dataclasses.asdict(answers[g]) for g in sorted(answers)]})
         return answers
-    log.failed(current, error)
     return None
 
 
@@ -513,8 +529,10 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
     """The ``claims`` stage body: group, name, write; returns (result, exit code) (Requirements 23.1-23.10).
 
     A paid provider without ``approved`` raises ``NotApproved`` before any
-    call. When the agent provider still waits for answers, ``AwaitingModel``
-    is raised after every request has been written and nothing else changes.
+    call. When the agent provider still waits for answers, the exit code is
+    AWAITING_MODEL and the result lists the pending requests (``request_id``,
+    ``prompt`` and ``response`` paths), after every request has been written;
+    nothing else changes.
     """
     from tracehound.model.log import CallLog  # noqa: PLC0415
     from tracehound.model.provider import AwaitingResponse, Plan, require_approval  # noqa: PLC0415
@@ -536,15 +554,20 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
         else:
             answers.update(got)
     if pending:
-        paths = ", ".join(str(p.response_path) for p in pending)
-        raise AwaitingModel(f"{len(pending)} claims model requests await answers; write each answer to: {paths}")
+        # Nothing is written to the graph or the groups file until every request is answered.
+        listed = [{"request_id": p.request_id, "prompt": Path(p.prompt_path).as_posix(),
+                   "response": Path(p.response_path).as_posix()} for p in pending]
+        result = {"sentences": len(prepared.sentences), "groups": len(prepared.update.groups),
+                  "requests": len(prepared.requests), "pending": listed}
+        return result, ExitCode.AWAITING_MODEL
 
     groups = apply_answers(prepared.update.groups, answers)
     save_groups(run_dir, groups, threshold)
     excerpts = config.excerpts
     claims, carries = write_claims(store, groups, generation, quote_words=min(QUOTE_WORDS, excerpts.max_words),
                                    quotes=excerpts.max_per_document >= 2)
-    unnamed = sum(1 for g in groups if g.label is None and len(g.documents) >= 2)
+    # Unnamed: every group with no name, including single-document groups, which are never sent to the model.
+    unnamed = sum(1 for g in groups if g.label is None)
     props: dict[str, Any] = {"claims_unnamed_groups": unnamed}
     if prepared.requests:
         props |= log.usage()
@@ -623,12 +646,21 @@ def _claims_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     def body(sctx: Any) -> Any:
         result, code = find_claims(config, sctx.store, run_dir, sctx.generation, sctx.run_id, chosen,
                                    approved=args.approve_model_calls)
-        warnings = ([f"{result['failed_batches']} claims model batches failed; their groups stay unnamed"]
-                    if result["failed_batches"] else [])
+        if code == ExitCode.AWAITING_MODEL:
+            warnings = [f"{len(result['pending'])} claims model requests await answers from the agent"]
+        elif result["failed_batches"]:
+            warnings = [f"{result['failed_batches']} claims model batches failed; their groups stay unnamed"]
+        else:
+            warnings = []
         return StageOutcome(result=result, exit_code=code, warnings=warnings)
 
     outcome = run_stage(STAGE, run_dir, adapter, body)
-    if outcome.text is None and "claims" in outcome.result:
+    if outcome.text is None and "pending" in outcome.result:
+        pending = outcome.result["pending"]
+        lines = [f"claims: {len(pending)} requests await answers; write each response.txt and run claims again"]
+        lines += [f"  {p['request_id']}: {p['prompt']}" for p in pending]
+        outcome.text = "\n".join(lines)
+    elif outcome.text is None and "claims" in outcome.result:
         r = outcome.result
         outcome.text = (f"claims: {r['claims']} claims carried {r['carries']} times, from {r['sentences']} subject "
                         f"sentences in {r['groups']} groups; {r['requests']} model requests, "

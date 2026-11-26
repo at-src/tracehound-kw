@@ -127,7 +127,13 @@ def test_requests_carry_only_group_ids_and_sample_sentences():
     first; groups are split per call (Property 21; Requirements 21.6, 23.5)."""
     groups = group_sentences(SENTENCES, EMBED).groups
     requests = build_requests(groups, SUBJECT, 2, groups_per_call=2, samples_per_group=2)
-    assert [r.request_id for r in requests] == ["claims-g0002-0001", "claims-g0002-0002"][:len(requests)]
+    assert [r.request_id.rsplit("-h", 1)[0] for r in requests] == ["claims-g0002-0001",
+                                                                  "claims-g0002-0002"][:len(requests)]
+    again = build_requests(groups, SUBJECT, 2, groups_per_call=2, samples_per_group=2)
+    assert [r.request_id for r in again] == [r.request_id for r in requests]
+    other = build_requests(groups, SUBJECT, 2, groups_per_call=2, samples_per_group=1)
+    assert [r.request_id for r in other] != [r.request_id for r in requests]   # other contents, other ids
+    assert all(len(r.request_id.rsplit("-h", 1)[1]) == 8 for r in requests)
     by_id = {g.group_id: g for g in groups}
     items = [item for r in requests for item in quoted_items(r.user)]
     assert sorted(i["group_id"] for i in items) == sorted(by_id)
@@ -277,7 +283,7 @@ def test_claims_end_to_end_and_rerun(run, monkeypatch):
         store.close()
     assert [(x["first_date"], x["documents"]) for x in reach] == [("2025-03-02", 2)]
     props = run_props(run_dir)
-    assert (props["claims_failed_batches"], props["claims_unnamed_groups"], props["model_requests"]) == (0, 0, 1)
+    assert (props["claims_failed_batches"], props["claims_unnamed_groups"], props["model_requests"]) == (0, 1, 1)
     assert (run_dir / GROUPS_FILE).is_file()
     assert read_manifest(run_dir)["generations"]["1"]["stages"]["claims"]["status"] == "ok"
 
@@ -310,8 +316,9 @@ def test_invalid_answer_is_retried_once_then_partial(run, monkeypatch):
     code, envelope = cli("claims", "demo")
     assert code == ExitCode.OK and envelope["result"]["claims"] == 1
     folder = run_dir / "model" / "claims"
-    assert (folder / "claims-g0001-0001" / "error.txt").is_file()
-    assert (folder / "claims-g0001-0001-a2" / "parsed.json").is_file()
+    first = next(p for p in folder.iterdir() if p.name.startswith("claims-g0001-0001-h") and "-a" not in p.name)
+    assert (first / "error.txt").is_file()
+    assert (folder / f"{first.name}-a2" / "parsed.json").is_file()
 
 
 def test_second_failure_is_partial(run, monkeypatch):
@@ -321,10 +328,55 @@ def test_second_failure_is_partial(run, monkeypatch):
     code, envelope = cli("claims", "demo")
     assert code == ExitCode.PARTIAL, envelope
     assert len(fake.calls) == 2
-    assert (envelope["result"]["failed_batches"], envelope["result"]["unnamed_groups"]) == (1, 1)
+    assert (envelope["result"]["failed_batches"], envelope["result"]["unnamed_groups"]) == (1, 2)
     props = run_props(run_dir)
-    assert (props["claims_failed_batches"], props["claims_unnamed_groups"]) == (1, 1)
+    assert (props["claims_failed_batches"], props["claims_unnamed_groups"]) == (1, 2)
     assert graph(run_dir)[2] == []
+
+
+def test_failed_groups_are_sent_again_on_a_rerun(run, monkeypatch):
+    """Groups left unnamed by a failed batch are sent again on the next claims run, so a PARTIAL run followed
+    by valid answers names them; the rerun is not OK with zero requests (Requirements 23.7, 23.10)."""
+    cli, run_dir = run
+    use(monkeypatch, FakeProvider(lambda req: '{"claims": []}'))
+    assert cli("claims", "demo")[0] == ExitCode.PARTIAL
+    fake = use(monkeypatch, FakeProvider())
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.OK, envelope
+    r = envelope["result"]
+    assert (r["requests"], r["claims"], r["failed_batches"], r["unnamed_groups"]) == (1, 1, 0, 1)
+    assert len(fake.calls) == 1
+    props = run_props(run_dir)
+    assert (props["claims_failed_batches"], props["claims_unnamed_groups"]) == (0, 1)
+
+
+def test_every_attempt_is_logged_and_usage_totals(run, monkeypatch):
+    """A call that fails with a model error is logged on every attempt with prompt, input, error and meta; the
+    Run node's cumulative tokens and failed batch counts equal manifest.json's (Requirements 20.5-20.9)."""
+    cli, run_dir = run
+    use(monkeypatch, FakeProvider({}))   # no answer: every call raises ModelCallError
+    code, envelope = cli("claims", "demo")
+    assert code == ExitCode.PARTIAL, envelope
+    folders = sorted(p for p in (run_dir / "model" / "claims").iterdir() if p.is_dir())
+    assert len(folders) == 2 and folders[1].name == folders[0].name + "-a2"
+    for folder in folders:
+        assert all((folder / name).is_file() for name in ("prompt.txt", "input.json", "error.txt", "meta.json"))
+    statuses = [json.loads((f / "meta.json").read_text(encoding="utf-8"))["status"] for f in folders]
+    assert statuses == ["error", "failed"]
+    usage = read_manifest(run_dir)["usage"]
+    props = run_props(run_dir)
+    assert props["model_failed_batches"] == usage["generations"]["1"]["totals"]["failed_batches"] == 1
+    assert props["model_failed_batches_total"] == usage["cumulative"]["failed_batches"] == 1
+    assert props["claims_failed_batches"] == 1
+
+    use(monkeypatch, FakeProvider())
+    assert cli("claims", "demo")[0] == ExitCode.OK
+    usage = read_manifest(run_dir)["usage"]
+    props = run_props(run_dir)
+    assert props["model_input_tokens_total"] == usage["cumulative"]["input_tokens"] > 0
+    assert props["model_output_tokens_total"] == usage["cumulative"]["output_tokens"] > 0
+    assert props["model_failed_batches"] == usage["generations"]["1"]["totals"]["failed_batches"] == 0
+    assert props["model_failed_batches_total"] == usage["cumulative"]["failed_batches"] == 0
 
 
 def test_agent_pending_awaits_and_writes_nothing(run):
@@ -334,7 +386,11 @@ def test_agent_pending_awaits_and_writes_nothing(run):
     before = graph(run_dir)
     code, envelope = cli("claims", "demo")
     assert code == ExitCode.AWAITING_MODEL, envelope
-    folder = run_dir / "model" / "claims" / "claims-g0001-0001"
+    pending = envelope["result"]["pending"]
+    assert len(pending) == 1 and set(pending[0]) == {"request_id", "prompt", "response"}
+    assert pending[0]["request_id"].startswith("claims-g0001-0001-h")
+    assert pending[0]["prompt"].endswith("prompt.txt") and pending[0]["response"].endswith("response.txt")
+    folder = run_dir / "model" / "claims" / pending[0]["request_id"]
     assert (folder / "prompt.txt").is_file() and not (run_dir / GROUPS_FILE).exists()
     assert graph(run_dir) == before
     request = json.loads((folder / "input.json").read_text(encoding="utf-8"))
