@@ -69,7 +69,57 @@ body.reader nav { margin-bottom: 1rem; }
 body.reader .meta { color: var(--muted); }
 body.reader article p { margin: 0.75rem 0; }
 
+/* Explorer link in the page header */
+#explorer-link { color: var(--muted); font-size: 0.92rem; }
+
+/* Citation graph view (graph.js) */
+.th-graph { margin: 0.75rem 0 1rem; }
+.th-graph-controls { display: flex; gap: 1rem; align-items: center; margin-bottom: 0.5rem; font-size: 0.9rem; }
+.th-arrows { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--muted); }
+.th-graph-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(14rem, 1fr); gap: 0.75rem; }
+.th-graph-svg { width: 100%; height: auto; max-height: 80vh; border: 1px solid var(--line); border-radius: 4px;
+  background: #ffffff; }
+.th-edges line { transition: stroke-opacity 0.15s; }
+.th-edge.th-on { stroke-opacity: 1; }
+.th-edge.th-dim { stroke-opacity: 0.2; }
+.th-node { cursor: pointer; outline: none; }
+.th-node .th-shape { transition: stroke-width 0.15s; }
+.th-node:focus .th-shape, .th-node.th-active .th-shape { stroke: var(--ink); stroke-width: 2.5; }
+.th-node.th-selected .th-shape { stroke: var(--accent); stroke-width: 3; }
+.th-node-label { fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: #ffffff; stroke-width: 3px; }
+.th-graph-panel { border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.75rem; background: var(--soft);
+  font-size: 0.92rem; align-self: start; }
+.th-graph-panel h3 { margin-top: 0.25rem; }
+.th-graph-hint, .th-graph-empty { color: var(--muted); }
+.th-graph-ties-title { font-weight: 600; }
+.th-graph-ties { padding-left: 1.1rem; margin: 0.25rem 0; }
+.th-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0.5rem 0; font-size: 0.9rem; }
+.th-legend ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.th-legend li { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* Document view (graph.js): upstream, the document, downstream */
+.th-docview { margin: 0.75rem 0 1rem; }
+.th-docview-back { background: none; border: 1px solid var(--accent); color: var(--accent); border-radius: 3px;
+  padding: 0.1rem 0.5rem; margin-bottom: 0.5rem; }
+.th-doc-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.th-doc-column { display: grid; gap: 0.5rem; align-content: start; }
+.th-doc-column.th-upstream { border-right: 1px dashed var(--line); padding-right: 0.5rem; }
+.th-doc-column.th-downstream { border-left: 1px dashed var(--line); padding-left: 0.5rem; }
+.th-doc { border: 1px solid var(--line); border-radius: 4px; padding: 0.5rem 0.75rem; background: var(--soft); }
+.th-doc-centre { border-color: var(--accent); background: #ffffff; }
+.th-doc-open { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 600; text-align: left;
+  text-decoration: underline; }
+.th-doc-headline { font-weight: 600; }
+.th-doc-meta, .th-doc-reach { color: var(--muted); font-size: 0.9rem; }
+.th-doc-summary { font-size: 0.95rem; }
+.th-doc-links a, .th-doc-links button { margin-right: 0.75rem; font-size: 0.9rem; }
+
+@media (max-width: 52rem) {
+  .th-graph-body, .th-doc-columns { grid-template-columns: minmax(0, 1fr); }
+  .th-doc-column.th-upstream, .th-doc-column.th-downstream { border: 0; padding: 0; }
+}
+
 @media print {
-  #toc, .filters, .pager, .open-graph { display: none; }
+  #toc, .filters, .pager, .open-graph, #explorer-link, .th-graph-controls, .th-docview-back { display: none; }
   body { max-width: none; }
 }

@@ -44,11 +44,11 @@ def _strings(value):
 
 
 def test_sections_follow_report_order_and_presence(report):
-    """Sections appear in the fixed order, numbered 1 to 14, only when report.json holds them (Requirements 28.1,
-    28.2)."""
+    """Sections appear in the fixed order, only when report.json holds them, numbered 1, 2, 3 ... with no gaps
+    (Requirements 28.1, 28.2)."""
     view = build.build_view(report)
     keys = [s["key"] for s in view["sections"]]
-    assert keys == [k for k in build.SECTION_NUMBERS if k in report["sections"]]
+    assert keys == [k for k in build.SECTION_ORDER if k in report["sections"]]
     assert [s["number"] for s in view["sections"]] == list(range(1, 15))
     assert view["sections"][4]["title"] == "How far each story spread"
     assert view["sections"][10]["title"] == "Stories per day"
@@ -56,8 +56,8 @@ def test_sections_follow_report_order_and_presence(report):
 
     del report["sections"]["coverage"], report["sections"]["event_split"]
     view = build.build_view(report)
-    assert [s["key"] for s in view["sections"]] == [k for k in build.SECTION_NUMBERS if k in report["sections"]]
-    assert {s["number"] for s in view["sections"]}.isdisjoint({7, 9})
+    assert [s["key"] for s in view["sections"]] == [k for k in build.SECTION_ORDER if k in report["sections"]]
+    assert [s["number"] for s in view["sections"]] == list(range(1, 13))
 
 
 def test_sentences_filled_neutral_with_bases(report):
@@ -204,8 +204,15 @@ def test_report_command(tmp_path, monkeypatch, capsys, fake_adapter):
     code, envelope = cli("report", "demo")
     assert code == ExitCode.OK, envelope
     folder = runs / "demo" / "report"
-    assert {"index.html", "data.js", "app.js", "documents.js", "style.css", "report.json"} <= {
-        p.name for p in folder.iterdir()}
+    assert {"index.html", "data.js", "app.js", "documents.js", "style.css", "report.json", "graph.json",
+            "explorer.html", "explorer.js", "worker.js", "explorer-queries.json"} <= {p.name for p in folder.iterdir()}
+    assert (folder / "vendor" / "relate" / "relate_bg.wasm").is_file()
+    assert 'href="explorer.html"' in (folder / "index.html").read_text(encoding="utf-8")
+    assert json.loads((folder / "explorer-queries.json").read_text(encoding="utf-8"))["saved"]
+    # report opens the graph read-only: graph_sha256 still names the .rl file as it is.
+    sha = json.loads((folder / "report.json").read_text(encoding="utf-8"))["run"]["graph_sha256"]
+    from tracehound.report.export import file_sha256  # noqa: PLC0415
+    assert sha == file_sha256(runs / "demo" / "demo.rl")
     readable = [r for r in json.loads((folder / "report.json").read_text(encoding="utf-8"))["sections"]["documents"]
                 ["rows"] if r.get("reader")]
     assert envelope["result"]["readers"] == len(readable) == len(list((folder / "articles").glob("*.html")))

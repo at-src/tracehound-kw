@@ -42,7 +42,7 @@ section = "reach"
 select = "max:total"
 title = "largest_reach.title"
 details = ["largest_reach.detail", "largest_reach.direct"]
-fields = { headline = "headline", source = "source" }
+fields = { headline = "headline", source = "source_name" }
 conditions = [{ field = "total", op = ">=", value = 1 }]
 figures.total = { count = "total", base = "others", noun = "documents", qualifier = "other" }
 figures.direct = { count = "direct", base = "others", noun = "documents", qualifier = "other" }

@@ -16,6 +16,11 @@ and writes:
   HTML-escaped; the page has no script, no event-handler attribute and no
   remote resource, and links only ``../style.css``, ``../index.html`` and the
   original page (``http``/``https`` only, ``rel="noopener noreferrer"``).
+- ``explorer-queries.json``: the explorer's schema, loading statements and
+  saved queries (``report/explorer.copy_saved_queries``). The template copy
+  brings ``explorer.html``, ``explorer.js``, ``worker.js`` and the bundled
+  engine in ``vendor/``; ``graph.json`` sits next to them, so the explorer
+  page works when the folder is served with ``tracehound serve``.
 
 The site opens straight from disk with no network access: ``app.js`` builds
 the sections from ``data.js`` with ``textContent`` only, ``documents.js`` the
@@ -39,7 +44,7 @@ from urllib.parse import urlsplit
 
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.errors import UsageError
-from tracehound.report import export
+from tracehound.report import explorer, export
 from tracehound.report import findings as fnd
 
 DATA_FILE = "data.js"
@@ -49,12 +54,13 @@ SITE_SKIP = frozenset({".gitkeep", "__pycache__", "text.json"})
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
 PAGE_SIZE = 200
 
-# The sections in page order with their fixed numbers.
-SECTION_NUMBERS: dict[str, int] = {
-    "covers": 1, "citation_graph": 2, "first_reporter": 3, "origin": 4, "reach": 5, "ranking": 6, "coverage": 7,
-    "later_statements": 8, "event_split": 9, "regions": 10, "timeline": 11, "sources": 12, "documents": 13,
-    "limits": 14,
-}
+# The sections in page order. The number shown is the section's place among the sections present, so the
+# numbers run 1, 2, 3 ... with no gaps.
+SECTION_ORDER: tuple[str, ...] = (
+    "covers", "citation_graph", "first_reporter", "origin", "reach", "ranking", "coverage", "later_statements",
+    "event_split", "regions", "timeline", "sources", "documents", "limits",
+)
+SECTION_NUMBERS: dict[str, int] = {key: n for n, key in enumerate(SECTION_ORDER, start=1)}  # with every section
 
 _JS_ESCAPES = {"<": "\\u003c", ">": "\\u003e", "&": "\\u0026", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 _JS_UNSAFE = re.compile("[<>&\u2028\u2029]")
@@ -800,10 +806,10 @@ def build_view(report: Mapping[str, Any], text: Mapping[str, Any] | None = None,
         "limits": lambda s: _limits(report, w),
     }
     out = []
-    for key, number in SECTION_NUMBERS.items():
+    for key in SECTION_ORDER:
         if key not in sections:
             continue
-        out.append({"key": key, "number": number, "title": w.fill(w.site["titles"][key]),
+        out.append({"key": key, "number": len(out) + 1, "title": w.fill(w.site["titles"][key]),
                     "blocks": builders[key](sections[key])})
     labels = {k: w.fill(v) for k, v in w.site["labels"].items()}
     return {"title": w.fill(w.site["page_title"]),
@@ -948,6 +954,7 @@ def build_site(report: Mapping[str, Any], texts: Mapping[str, str], out_dir: Pat
 
     _write(out_dir / DATA_FILE, data_js(report, view))
     files.append(DATA_FILE)
+    files.append(explorer.copy_saved_queries(out_dir).name)
     return BuiltSite(out_dir=out_dir, files=tuple(sorted(files)), readers=tuple(readers))
 
 
@@ -964,7 +971,8 @@ def reader_texts(store: Any) -> dict[str, str]:
 def _report_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound report <run> [--out DIR]`` (Requirements 28.1, 28.9-28.11).
 
-    Runs after ``export`` through ``run_stage``. Reads ``report.json`` and
+    Runs after ``export`` through ``run_stage`` with ``writes_graph=False``, so
+    the graph is opened read-only and left unchanged. Reads ``report.json`` and
     ``graph.json`` from the run's ``report/`` folder, the documents' text
     from the graph, and writes the site to ``report/`` or ``DIR``.
     """
@@ -996,7 +1004,7 @@ def _report_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         return StageOutcome(result={"out": out_dir.as_posix(), "index": index, "files": list(built.files) + copied,
                                     "readers": len(built.readers)})
 
-    outcome = run_stage("report", run_dir, adapter, body)
+    outcome = run_stage("report", run_dir, adapter, body, writes_graph=False)
     if not outcome.result.get("skipped") and "index" in outcome.result:
         outcome.text = (f"report: wrote the site to {outcome.result['out']} with {outcome.result['readers']} "
                         f"reader pages; open {outcome.result['index']}")
@@ -1013,5 +1021,5 @@ register(Command(name="report", help="build the static report site from report.j
                  configure=_configure_report, handler=_report_handler))
 
 
-__all__ = ["DATA_FILE", "SECTION_NUMBERS", "BuiltSite", "build_site", "build_view", "data_js", "document_filters",
+__all__ = ["DATA_FILE", "SECTION_NUMBERS", "SECTION_ORDER", "BuiltSite", "build_site", "build_view", "data_js", "document_filters",
            "js_json", "paragraphs", "reader_page", "reader_texts", "safe_url", "view_sentences"]
