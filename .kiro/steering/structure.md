@@ -69,7 +69,8 @@ tracehound/
 │   │   ├── explorer.py     # explorer-queries.json (schema, loading statements, saved queries) and graph.json loading into a store
 │   │   ├── wasm.py         # Relate WASM licence check and bundling into site/vendor/relate/ (`python -m tracehound.report.wasm <package dir>`)
 │   │   ├── serve.py        # the `serve` subcommand: the report folder over HTTP on 127.0.0.1
-│   │   └── site/           # static report template; text.json holds report wording templates; graph.js draws the source and document views; explorer.html, explorer.js and worker.js run live Cypher on Relate's WASM build; vendor/relate/ holds the bundled engine files when they pass the licence check
+│   │   ├── build.py        # the `report` subcommand: site copy, data.js (report data and filled section wording) and reader pages articles/<id>.html
+│   │   └── site/           # static report template; text.json holds report wording templates; index.html, style.css and app.js build the report sections; documents.js the filterable document list; graph.js draws the source and document views; explorer.html, explorer.js and worker.js run live Cypher on Relate's WASM build; vendor/relate/ holds the bundled engine files when they pass the licence check
 │   └── skill/              # agent skill files shipped in the package
 ├── sources/                # one profile file per source (default profiles folder; `--sources-dir` names another)
 ├── examples/               # finished example reports with their .rl graphs
