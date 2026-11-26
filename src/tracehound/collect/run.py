@@ -399,11 +399,17 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
 
     doc_rows: list[dict[str, Any]] = []
     text_rows: list[dict[str, Any]] = []
+    # Text is written only for documents added or changed in this call: a document whose text extracted.jsonl
+    # already holds from an earlier collect is in the graph already (the graph is written before the files).
+    written_texts = {str(r["id"]): _text_row(str(r["id"]), r.get("text"))["text"]
+                     for r in read_jsonl(collect_dir / "extracted.jsonl") if r.get("outcome") == "kept"}
     for did in sorted(kept_items):
         item = kept_items[did]
         data = _plain(item.doc)
         doc_rows.append(_kept_row(data, copies_of.get(did, []), generation, config, item.mentions))
-        text_rows.append(_text_row(did, item.doc.text))
+        row = _text_row(did, item.doc.text)
+        if written_texts.get(did) != row["text"]:
+            text_rows.append(row)
     stored_kept = {r["id"]: r for r in sorted(old_extracted, key=lambda r: (r["generation"], str(r.get("scope"))))
                    if r.get("outcome") == "kept"}
     copy_updates: dict[str, tuple[str, ...]] = {}
@@ -413,7 +419,6 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         if data is not None:
             doc_rows.append(_kept_row(data, copies_of.get(did, []), int(data["generation"]), config,
                                       data.get("mentions")))
-            text_rows.append(_text_row(did, data.get("text")))
     collected_ids = set(kept_items) | set(stored_kept) | {r["id"] for r in walk.rows}
     unreadable_rows = sorted({r["id"]: r for r in unreadable_rows if r["id"] not in collected_ids}.values(),
                              key=lambda r: r["id"])

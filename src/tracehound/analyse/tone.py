@@ -118,7 +118,7 @@ class ToneAgreement:
 # ---------------------------------------------------------------------------
 
 
-def tone_items(store: GraphStore, run_dir: Path, *, only_unrated: bool) -> list[ToneItem]:  # noqa: ARG001
+def tone_items(store: GraphStore, *, only_unrated: bool) -> list[ToneItem]:
     """The counted documents to rate, ordered by id, with the headline and summary stored in the graph
     (Requirements 22.1, 22.10)."""
     rows = store.read("untoned_documents" if only_unrated else "tone_documents")
@@ -297,7 +297,7 @@ def tone_stage(ctx: StageContext, provider: ModelProvider, *, subject: str, tone
     from tracehound.runs import StageOutcome  # noqa: PLC0415
 
     store = ctx.store
-    items = tone_items(store, ctx.run_dir, only_unrated=only_unrated or ctx.generation > 1)
+    items = tone_items(store, only_unrated=only_unrated or ctx.generation > 1)
     batches = tone_batches(items, tone_batch_size)
     requests = plan_requests(batches, ctx.generation, subject, ctx.run)
     plan = Plan.for_requests(requests)
@@ -381,7 +381,7 @@ def tone_plan(run_dir: Path, adapter: Any, *, subject: str, tone_batch_size: int
             reason = "; ".join(reasons)
             return CommandResult(result={"stage": STAGE, "skipped": True, "reason": reason, "plan": None},
                                  run=run_dir.name, generation=generation, text=f"{STAGE}: skipped: {reason}")
-        items = tone_items(store, run_dir, only_unrated=only_unrated or generation > 1)
+        items = tone_items(store, only_unrated=only_unrated or generation > 1)
     finally:
         store.close()
     plan = Plan.for_requests(plan_requests(tone_batches(items, tone_batch_size), generation, subject,

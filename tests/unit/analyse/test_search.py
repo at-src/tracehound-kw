@@ -8,7 +8,7 @@ import json
 import pytest
 
 from tracehound.analyse.embed import HashedEmbedder
-from tracehound.analyse.search import full_text_terms, search
+from tracehound.analyse.search import full_text_terms, search, similar
 from tracehound.cli import main
 from tracehound.collect.rows import document_row
 from tracehound.errors import ExitCode, UsageError
@@ -93,6 +93,46 @@ def test_documents_sentences_and_ties(store):
     assert search(store, "harbour plan") == both
 
 
+def _add_documents(store, ids) -> None:
+    store.write("upsert_documents", [
+        document_row(id=i, status="ok", counted=True, date="2025-03-05", headline="Late news", summary="More.",
+                     url=f"https://alpha.test/{i}", canonical_url=f"https://alpha.test/{i}", copies=0) for i in ids])
+
+
+def test_tied_documents_at_the_limit_order_by_id(store):
+    """A tie at the limit goes to the smaller document id, whatever order the texts were indexed in
+    (Requirement 49.8)."""
+    _add_documents(store, ["d4", "d5"])
+    store.write("upsert_texts", [{"doc_id": "d5", "text": "A quagga was seen."}])
+    store.write("upsert_texts", [{"doc_id": "d4", "text": "A quagga was seen."}])
+    assert [r["id"] for r in search(store, "quagga", kind="documents", limit=1)["documents"]] == ["d4"]
+    both = search(store, "quagga", kind="documents", limit=2)["documents"]
+    assert [r["id"] for r in both] == ["d4", "d5"] and both[0]["score"] == both[1]["score"]
+
+
+def test_similar_documents_best_sentence_ties_and_unknown(store):
+    """--like lists other documents nearest by their sentences, one row each with the best score, the document
+    itself left out, ties ordered by id; an unknown id is a usage error (Requirement 49.8)."""
+    _add_documents(store, ["d4", "d5"])
+    zebra = SENTENCES[1][2]
+    vec = HashedEmbedder().embed([zebra])[0]
+    for d in ("d5", "d4"):
+        store.write("upsert_sentences", [{"key": f"{d}:0", "doc_id": d, "index": 0, "text": zebra,
+                                          "published_at": None, "embedding": vec}])
+    rows = similar(store, "d1", limit=3)
+    assert [r["id"] for r in rows] == ["d2", "d4", "d5"]
+    assert rows[0]["score"] == rows[1]["score"] == rows[2]["score"] and rows[0]["source"] == "src"
+    assert set(rows[0]) == {"id", "headline", "url", "source", "date", "score"}
+    assert [r["id"] for r in similar(store, "d1", limit=2)] == ["d2", "d4"]
+    everything = similar(store, "d1", limit=10)
+    assert "d1" not in {r["id"] for r in everything} and len(everything) == len({r["id"] for r in everything})
+    assert [r["score"] for r in everything] == sorted((r["score"] for r in everything), reverse=True)
+    assert similar(store, "d1", limit=10) == everything
+    assert similar(store, "d4", limit=1)[0]["id"] == "d1"
+    with pytest.raises(UsageError, match="d9"):
+        similar(store, "d9")
+
+
 @pytest.mark.parametrize("text", ['"harbour plan"', 'harbour" AND (plan', "+harbour -plan~ ^2 [x] {y} \\ / ! && ||",
                                   "AND", "OR NOT"])
 def test_parser_characters_do_not_crash(store, text):
@@ -105,7 +145,7 @@ def test_parser_characters_do_not_crash(store, text):
 
 
 def test_empty_text_is_a_usage_error(store):
-    """Empty or whitespace text raises a usage error naming the text (Requirement 49.11)."""
+    """Empty or whitespace text raises a usage error naming the text (Requirement 49.10)."""
     for text in ("", "   "):
         with pytest.raises(UsageError, match="text"):
             search(store, text)
@@ -161,9 +201,24 @@ def test_search_cli_json_plain_and_read_only(run):
     assert _folder_hashes(run_dir) == before
 
 
+def test_search_cli_like(run):
+    """--like prints the similar documents; an unknown id, or a text with --like, exits USAGE (Requirements 1.1,
+    49.8)."""
+    cli, _ = run
+    code, env = cli("search", "demo", "--like", "d1")
+    assert code == ExitCode.OK, env["errors"]
+    assert env["result"]["like"] == "d1" and env["result"]["documents"][0]["id"] == "d2"
+    assert env["result"]["sentences"] == []
+    code, out = cli("search", "demo", "--like", "d1", as_json=False)
+    assert code == ExitCode.OK and "documents:" in out and "d2" in out
+    for argv in (("search", "demo", "--like", "d9"), ("search", "demo", "zebra", "--like", "d1")):
+        code, env = cli(*argv)
+        assert code == ExitCode.USAGE, env
+
+
 def test_search_cli_usage_and_locked(run):
     """Empty or missing text exits USAGE naming the text; a graph held by a writer exits LOCKED
-    (Requirements 49.11, 1.1)."""
+    (Requirements 49.10, 1.1)."""
     cli, run_dir = run
     for argv in (("search", "demo", "  "), ("search", "demo")):
         code, env = cli(*argv)
