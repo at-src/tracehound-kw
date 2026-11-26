@@ -266,8 +266,20 @@ def _start_logging(quiet: bool) -> tuple[logging.Logger, logging.Handler]:
     return log, handler
 
 
+def _utf8_output() -> None:
+    """Print UTF-8 whatever the console code page, so headlines and names in any script never fail to print."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure) and (getattr(stream, "encoding", None) or "").lower() not in ("utf-8", "utf8"):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main(argv: list[str] | None = None, *, commands: Mapping[str, Command] | None = None) -> int:
     """Parse arguments, run one subcommand, print a result, return an exit code."""
+    _utf8_output()
     argv = list(sys.argv[1:] if argv is None else argv)
     if commands is None:
         load_builtin_commands()

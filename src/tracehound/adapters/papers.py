@@ -63,7 +63,7 @@ PAYLOAD_DIR = "openalex"
 MAX_IDS_PER_CALL = 100
 RESULT_LIMIT = 10_000
 SELECT = ("id,doi,title,display_name,publication_date,publication_year,type,authorships,referenced_works,"
-          "abstract_inverted_index,primary_location")
+          "abstract_inverted_index,primary_location,primary_topic,cited_by_count")
 DOCUMENT_TYPES = (
     DocumentType("paper", True, "journal or conference paper"),
     DocumentType("preprint", True, "preprint"),
@@ -73,13 +73,14 @@ DOCUMENT_TYPES = (
 TYPE_MAP = {"preprint": "preprint", "review": "review", "dataset": "primary"}
 SOURCE_BY = ("first_author", "last_author", "first_institution")
 SETTINGS_KEYS = frozenset({"seeds", "search", "follow_citations", "follow_references", "source_by", "max_results",
-                           "max_citing", "max_references"})
+                           "max_citing", "max_references", "same_field"})
 DEFAULTS: dict[str, Any] = {"seeds": [], "search": False, "follow_citations": 1, "follow_references": 1,
-                            "source_by": "first_author", "max_results": 25, "max_citing": 15, "max_references": 15}
+                            "source_by": "first_author", "max_results": 25, "max_citing": 15, "max_references": 15,
+                            "same_field": True}
 PROFILE_TABLES = frozenset({"api", "filters"})
 _SEED = re.compile(r"^(doi:10\.\d{4,9}/\S+|openalex:W\d+|arxiv:\d{4}\.\d{4,5}(v\d+)?)$", re.IGNORECASE)
 _FILTER_IDS = {"venues": re.compile(r"^S\d+$"), "institutions": re.compile(r"^I\d+$")}
-_WORK_TYPES = frozenset({"article", "preprint", "review", "dataset", "book-chapter", "book", "dissertation",
+_WORK_TYPES = frozenset({"article", "conference-paper", "preprint", "review", "dataset", "book-chapter", "book", "dissertation",
                          "report", "other"})
 _CREDENTIAL = re.compile(r"key|token|secret|password|mailto|email", re.IGNORECASE)
 
@@ -128,6 +129,19 @@ def _date(record: Mapping[str, Any]) -> tuple[datetime.date | None, bool]:
     if isinstance(year, int) and 1000 <= year <= 9999:
         return datetime.date(year, 1, 1), True
     return None, False
+
+
+def field_of(record: Mapping[str, Any]) -> str | None:
+    """The OpenAlex field (for example Computer Science) of a work's primary topic, or ``None``."""
+    topic = record.get("primary_topic")
+    field = topic.get("field") if isinstance(topic, Mapping) else None
+    return str(field.get("id")) if isinstance(field, Mapping) and field.get("id") else None
+
+
+def related(record: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
+    """False only when both works have a primary-topic field and the fields differ."""
+    a, b = field_of(record), field_of(other)
+    return a is None or b is None or a == b
 
 
 def settings_of(raw: Mapping[str, Any]) -> dict[str, Any]:
@@ -314,6 +328,8 @@ class PapersAdapter:
         search = raw.get("search", False)
         if not isinstance(search, bool):
             problems.append("adapter.search: must be true or false")
+        if not isinstance(raw.get("same_field", True), bool):
+            problems.append("adapter.same_field: must be true or false")
         for key in ("follow_citations", "follow_references"):
             value = raw.get(key, DEFAULTS[key])
             if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= 2:
@@ -392,22 +408,29 @@ class PapersAdapter:
                         roots.append(record)
             frontier = list(roots)
             for _ in range(s["follow_references"]):
-                ids: list[str] = []
+                nxt: list[Mapping[str, Any]] = []
                 for record in frontier:
-                    refs = [short_id(r) for r in record.get("referenced_works") or [] if isinstance(r, str)]
-                    ids += [r for r in refs[: s["max_references"]] if r not in seen and r not in ids]
-                    result.skipped_cap += max(0, len(refs) - s["max_references"])
-                reports["references"].listings_tried += (len(ids) + MAX_IDS_PER_CALL - 1) // MAX_IDS_PER_CALL
-                found = client.works(ids) if ids else []
-                frontier = [r for r in found if add(r, "citation", "references")]
+                    ids = [short_id(r) for r in record.get("referenced_works") or [] if isinstance(r, str)]
+                    ids = [r for r in dict.fromkeys(ids) if r not in seen]
+                    if not ids:
+                        continue
+                    reports["references"].listings_tried += (len(ids) + MAX_IDS_PER_CALL - 1) // MAX_IDS_PER_CALL
+                    # The most cited references first; with same_field, only references in the citing work's field
+                    # (reference lists matched by OpenAlex can hold works from unrelated fields).
+                    found = [r for r in client.works(ids) if not s["same_field"] or related(record, r)]
+                    found.sort(key=lambda r: (-int(r.get("cited_by_count") or 0), short_id(r.get("id"))))
+                    result.skipped_cap += max(0, len(ids) - s["max_references"])
+                    nxt += [r for r in found[: s["max_references"]] if add(r, "citation", "references")]
+                frontier = nxt
             frontier = list(roots)
             for _ in range(s["follow_citations"]):
-                nxt: list[Mapping[str, Any]] = []
+                nxt = []
                 for record in frontier:
                     reports["citing"].listings_tried += 1
                     found, left = client.citing(short_id(record.get("id")), window, filters, s["max_citing"])
                     result.skipped_cap += left
-                    nxt += [r for r in found if add(r, "citation", "citing")]
+                    nxt += [r for r in found if (not s["same_field"] or related(record, r))
+                            and add(r, "citation", "citing")]
                 frontier = nxt
         except Budget as exc:
             note = ("the OpenAlex request budget is used up; the rest is left for a later update"
