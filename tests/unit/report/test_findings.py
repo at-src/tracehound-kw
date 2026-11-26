@@ -82,6 +82,17 @@ def test_partial_data_clause():
     assert finding["partial_data"] is False
 
 
+def test_completeness_finding_carries_the_partial_clause():
+    """The shipped completeness finding says the data is partial when fewer than 80% were read in full
+    (Requirement 27.7)."""
+    [shipped] = [r for r in fnd.load_rules(None, TEXT) if r.key == "completeness"]
+    data = sections([ROW], read_full=31, found=40)
+    data["limits"]["parts"]["completeness_totals"]["rows"][0].update(blocked_sources=1, sources=12)
+    [finding] = fnd.choose_findings(data, RUN, [shipped], SETTINGS, TEXT)
+    assert finding["partial_data"] is True
+    assert finding["details"][0].endswith(", on partial data, with 31 of 40 stories (78%) read in full.")
+
+
 def test_shipped_rules_and_text_hold_no_excluded_wording():
     """The shipped rules load; no template uses an excluded word, an exclamation mark or a question mark
     (Requirement 39.x)."""
@@ -123,3 +134,13 @@ def test_excluded_word_in_a_template_is_refused(tmp_path):
     with pytest.raises(UsageError) as err:
         fnd.load_rules(path, text)
     assert "smear" in err.value.message and "rule 'x': title" in err.value.message
+
+
+def test_pagerank_finding_states_its_base():
+    """The PageRank finding names how many outlets were ranked, in the run's nouns (Requirements 27.5, 39.5)."""
+    [shipped] = [r for r in fnd.load_rules(None, TEXT) if r.key == "pagerank_leader"]
+    data = {"ranking": {"part": "source_ranking", "query": "source_ranking", "params": {},
+                        "rows": [{"name": "Alpha", "total": 0.5, "ranked": 3}], "parts": {}}}
+    [finding] = fnd.choose_findings(data, RUN, [shipped], SETTINGS, TEXT)
+    assert finding["title"] == "The leading outlet by PageRank"
+    assert finding["details"][0] == "Alpha has the highest PageRank total of 3 outlets, 0.50."

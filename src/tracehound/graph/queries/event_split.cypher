@@ -1,4 +1,4 @@
-// returns: one row per Source and side of the event date $event ('before' when dated earlier, 'after' when dated on or later, 'undated'), so every counted Document falls on exactly one side: source, side, documents (the base), estimated, rated, median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label, citations_made and first_carriers (distinct claims for which one of these documents is among the first carriers: dated the claim's earliest carrier date, with the earliest timestamp among the carriers of that date); ordered by source, then side, at most $limit rows
+// returns: one row per Source and side of the event date $event ('before' when dated earlier, 'after' when dated on or later, 'undated'), so every counted Document falls on exactly one side: source, source_name, side, documents (the base), estimated, rated, median_tone, carrying_edges (the base of the framing counts), asserted, hedged, denied, label, citations_made and first_carriers (distinct claims for which one of these documents is among the first carriers: dated the claim's earliest carrier date, with the earliest timestamp among the carriers of that date); ordered by source, then side, at most $limit rows
 // params: $event, $limit
 // mode: read
 MATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})
@@ -37,7 +37,7 @@ WITH s, side,
      sum(d_asserted) AS asserted, sum(d_hedged) AS hedged, sum(d_denied) AS denied, sum(d_label) AS label,
      sum(made) AS citations_made,
      collect(firsts) AS first_lists
-RETURN s.key AS source, side, documents, estimated, rated, median_tone,
+RETURN s.key AS source, s.name AS source_name, side, documents, estimated, rated, median_tone,
        carrying_edges, asserted, hedged, denied, label, citations_made,
        size(reduce(acc = [], l IN first_lists | acc + [k IN l WHERE NOT k IN acc])) AS first_carriers
 ORDER BY source, side

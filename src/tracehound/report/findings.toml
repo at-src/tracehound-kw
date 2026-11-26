@@ -99,7 +99,7 @@ section = "ranking"
 select = "first"
 title = "pagerank.title"
 details = ["pagerank.detail", "pagerank.agreement"]
-fields = { source = "name" }
+fields = { source = "name", n = "ranked" }
 conditions = [{ field = "total", op = ">", value = 0 }]
 figures.score = { value = "total" }
 figures.agreement = { value = "@sensitivity.lowest.sources.spearman", base = "@sensitivity.lowest.sources.n", noun = "sources" }
@@ -110,7 +110,6 @@ priority = 80
 section = "limits.completeness_totals"
 select = "first"
 min_base = 1
-partial_clause = false
 title = "completeness.title"
 details = ["completeness.detail", "completeness.blocked"]
 figures.read_full = { count = "read_full", base = "found", noun = "documents" }

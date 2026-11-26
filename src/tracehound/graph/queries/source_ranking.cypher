@@ -1,9 +1,16 @@
-// returns: one row per Source with a PageRank score or counted documents: key, name, region, in_corpus, own_pagerank, documents_pagerank (summed over the counted Documents it published), total, documents, total_d50, total_d95, total_unweighted; ordered by total descending, then key; at most $limit rows
+// returns: one row per Source with a PageRank score or counted documents: key, name, region, in_corpus, own_pagerank, documents_pagerank (summed over the counted Documents it published), total, documents, total_d50, total_d95, total_unweighted and ranked (the number of such Sources, the base of the ranking); ordered by total descending, then key; at most $limit rows
 // params: $limit
 // mode: read
+CALL () {
+  MATCH (r:Source)
+  OPTIONAL MATCH (r)-[:PUBLISHED]->(x:Document {counted: true})
+  WITH r, count(x) AS published
+  WHERE r.pagerank IS NOT NULL OR published > 0
+  RETURN count(r) AS ranked
+}
 MATCH (s:Source)
 OPTIONAL MATCH (s)-[:PUBLISHED]->(d:Document {counted: true})
-WITH s, count(d) AS documents,
+WITH ranked, s, count(d) AS documents,
      sum(coalesce(d.pagerank, 0.0)) AS docs_main,
      sum(coalesce(d.pagerank_d50, 0.0)) AS docs_d50,
      sum(coalesce(d.pagerank_d95, 0.0)) AS docs_d95,
@@ -16,6 +23,7 @@ RETURN s.key AS key, s.name AS name, s.region AS region, s.in_corpus AS in_corpu
        documents,
        coalesce(s.pagerank_d50, 0.0) + docs_d50 AS total_d50,
        coalesce(s.pagerank_d95, 0.0) + docs_d95 AS total_d95,
-       coalesce(s.pagerank_unweighted, 0.0) + docs_unweighted AS total_unweighted
+       coalesce(s.pagerank_unweighted, 0.0) + docs_unweighted AS total_unweighted,
+       ranked
 ORDER BY total DESC, key
 LIMIT $limit
