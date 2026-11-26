@@ -43,6 +43,7 @@ tracehound/
 │   │   ├── embed.py        # local hashed sentence embeddings for grouping claim sentences
 │   │   ├── claims.py       # the `claims` subcommand: subject sentences, local grouping, model naming, Claim and CARRIES
 │   │   ├── resolve.py      # the `resolve` subcommand: source credits resolved to documents through shared claims, then later statements
+│   │   ├── search.py       # the `search` subcommand: full-text search over documents and full text, vector search over subject sentences
 │   │   ├── stats.py        # coverage statistics: wrappers over first reporter, framing, tone, language, timeline, source table, event split and region queries
 │   │   ├── statements.py   # later statements: Statement nodes and MENTIONS (link or phrase), found without a model
 │   │   ├── language.py     # the `language` subcommand: claim framing, loaded words and unnamed sources from the lexicons

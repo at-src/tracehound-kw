@@ -8,6 +8,7 @@ Validates: Requirements 3.13, 32.1.
 
 from __future__ import annotations
 
+import re
 import string
 import tempfile
 from pathlib import Path
@@ -163,6 +164,11 @@ def _params(name: str, documents: list[dict], source_keys: list[str]) -> list[di
         targets = ids + sorted(source_keys)
         starts = list(dict.fromkeys(ids[:3] + [UNKNOWN_ID]))
         sets = [{"from": a, "to": b} for a in starts for b in targets]
+    elif rest == {"q"}:
+        words = sorted({w.lower() for d in documents for w in re.findall(r"\w+", d["headline"] or "")})
+        sets = [{"q": w} for w in words[:3]] + [{"q": "nowhere"}]
+    elif rest == {"vector"}:
+        sets = [{"vector": [1.0] + [0.0] * 255}, {"vector": [0.0] * 255 + [1.0]}]
     else:
         raise AssertionError(f"no parameters known for read query {name}: {sorted(info_params)}")
     out = [{**s, **extra} for s in sets]
