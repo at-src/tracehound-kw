@@ -3,6 +3,7 @@
 import copy
 import datetime
 import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -463,3 +464,58 @@ def test_first_failing_statement_is_named(tmp_path):
     data = _with_second_statement(key="B")
     data["statements"][0]["key"] = "A"
     _reject(data, tmp_path, "statements[0].key", "statements entry 1")
+
+
+# --- [sources] dir (Requirements 2.16, 2.17, 2.18) -----------------------------------
+
+
+def test_sources_dir_relative_is_resolved_against_the_file_folder(tmp_path):
+    """A relative [sources] dir is read from the folder holding the TOML file and kept absolute (Requirement 2.16)."""
+    data = _data()
+    data["sources"]["dir"] = "profiles/news"
+    config = parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS)
+    assert config.sources.include == ("examplewire",)
+    assert config.sources.dir == tmp_path / "profiles" / "news"
+    assert config.sources.dir.is_absolute()
+
+
+def test_sources_dir_absolute_is_kept(tmp_path):
+    """An absolute [sources] dir is kept as written (Requirement 2.16)."""
+    data = _data()
+    data["sources"]["dir"] = str(tmp_path / "elsewhere")
+    config = parse_run_config(data, base_dir=tmp_path / "unused", adapters=ADAPTERS)
+    assert config.sources.dir == tmp_path / "elsewhere"
+
+
+def test_sources_dir_absent_uses_the_given_folder_against_the_working_folder(tmp_path, monkeypatch):
+    """Without [sources] dir, the folder given by the caller (the --sources-dir value) is resolved against
+    the working folder, and ./sources is the default (Requirement 2.16)."""
+    monkeypatch.chdir(tmp_path)
+    data = _data()
+    assert parse_run_config(data, base_dir=tmp_path / "cfg", adapters=ADAPTERS).sources.dir == tmp_path / "sources"
+    config = parse_run_config(data, base_dir=tmp_path / "cfg", adapters=ADAPTERS, sources_dir=Path("mine"))
+    assert config.sources.dir == tmp_path / "mine"
+
+
+@pytest.mark.parametrize("value", ["", "   ", 3, ["a"]])
+def test_sources_dir_must_be_a_non_empty_string(tmp_path, value):
+    """[sources] dir that is not a non-empty string fails with USAGE naming sources.dir (Requirement 2.16)."""
+    data = _data()
+    data["sources"]["dir"] = value
+    _reject(data, tmp_path, "sources.dir")
+
+
+def test_check_run_sources_refuses_a_missing_folder(tmp_path):
+    """A profiles folder that does not exist, or is a file, exits USAGE naming the folder (Requirement 2.18)."""
+    from tracehound.config import check_run_sources
+
+    (tmp_path / "file").write_text("x", encoding="utf-8")
+    for name in ("nowhere", "file"):
+        data = _data()
+        data["sources"]["dir"] = name
+        config = parse_run_config(data, base_dir=tmp_path, adapters=ADAPTERS)
+        with pytest.raises(UsageError) as info:
+            check_run_sources(config, adapters=ADAPTERS)
+        assert exit_code_for(info.value) == ExitCode.USAGE
+        assert info.value.field == "sources.dir"
+        assert str(tmp_path / name) in info.value.message

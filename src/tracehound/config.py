@@ -14,6 +14,7 @@ import functools
 import importlib.util
 import io
 import math
+import os
 import re
 import tomllib
 from collections.abc import Callable, Mapping, Sequence
@@ -25,6 +26,7 @@ from urllib.parse import urlsplit
 from tracehound.errors import UsageError
 
 DEFAULT_PROJECT_URL = "https://github.com/at-src/tracehound"
+DEFAULT_SOURCES_DIR = Path("sources")   # the profiles folder when --sources-dir is not given
 
 # ---------------------------------------------------------------------------
 # Dataclasses
@@ -198,13 +200,22 @@ class ModelSettings:
 
 
 @dataclass(frozen=True)
+class SourcesSettings:
+    """The [sources] table: which profiles the run collects, and the folder they are read from."""
+
+    include: tuple[str, ...]   # source profile keys
+    dir: Path                  # absolute path of the profiles folder, recorded by init; a relative value
+                               # in a TOML file is resolved against the folder holding that file
+
+
+@dataclass(frozen=True)
 class RunConfig:
     name: str
     adapter: str
     topic: str
     subject: Subject
     window: Window
-    sources: tuple[str, ...] = ()
+    sources: SourcesSettings
     collect: CollectSettings = field(default_factory=CollectSettings)
     relevance: RelevanceSettings = field(default_factory=RelevanceSettings)
     primary: PrimarySettings = field(default_factory=PrimarySettings)
@@ -260,17 +271,35 @@ def _registered_names(lookup: AdapterLookup) -> list[str] | None:
     return None
 
 
-def check_run_sources(config: RunConfig, sources_dir: Path, *, adapters: AdapterLookup | None = None) -> None:
-    """Check ``sources.include`` against the profiles in ``sources_dir`` (Requirements 2.6, 2.14).
+def check_sources_dir(folder: Path, field_name: str = "sources.dir", *, code: str | None = None) -> Path:
+    """Return ``folder`` when it exists and is a folder; raise ``UsageError`` naming it otherwise (Requirement 2.18)."""
+    folder = Path(folder)
+    problem = None
+    if not folder.exists():
+        problem = "does not exist"
+    elif not folder.is_dir():
+        problem = "is not a folder"
+    if problem is not None:
+        message = f"{field_name}: profiles folder '{folder}' {problem}"
+        if code is not None:
+            raise UsageError(message, code=code, field=field_name)
+        raise _fail(field_name, message)
+    return folder
 
-    Raises ``UsageError`` (field ``sources.include``) for the first key that
-    names no profile, names a profile the profile loader rejects, or names a
-    profile for an adapter other than ``run.adapter``.
+
+def check_run_sources(config: RunConfig, *, adapters: AdapterLookup | None = None) -> None:
+    """Check ``sources.include`` against the profiles in the run's folder, ``sources.dir`` (Requirements 2.6, 2.14, 2.18).
+
+    Raises ``UsageError`` (field ``sources.dir``) when the folder does not
+    exist or is not a folder, and (field ``sources.include``) for the first
+    key that names no profile, names a profile the profile loader rejects, or
+    names a profile for an adapter other than ``run.adapter``.
     """
     from tracehound import profiles  # noqa: PLC0415  (profiles imports this module)
 
-    checks = profiles.check_profiles(Path(sources_dir), adapters=adapters)
-    profiles.check_included(config.sources, config.adapter, checks)
+    folder = check_sources_dir(config.sources.dir)
+    checks = profiles.check_profiles(folder, adapters=adapters)
+    profiles.check_included(config.sources.include, config.adapter, checks)
 
 
 # ---------------------------------------------------------------------------
@@ -445,8 +474,12 @@ _COLLECT_INTS = {
 }
 
 
-def load_run_config(path: Path, *, adapters: AdapterLookup | None = None) -> RunConfig:
-    """Read and check ``run.toml``. Raises ``UsageError`` naming the first invalid field."""
+def load_run_config(path: Path, *, adapters: AdapterLookup | None = None,
+                    sources_dir: Path | None = None) -> RunConfig:
+    """Read and check ``run.toml``. Raises ``UsageError`` naming the first invalid field.
+
+    ``sources_dir`` is the profiles folder used when the file sets no ``[sources] dir``.
+    """
     path = Path(path)
     try:
         raw = path.read_bytes()
@@ -458,11 +491,22 @@ def load_run_config(path: Path, *, adapters: AdapterLookup | None = None) -> Run
         raise UsageError(f"run configuration {str(path)!r} is not valid UTF-8", code="config.file") from None
     except tomllib.TOMLDecodeError as exc:
         raise UsageError(f"run configuration {str(path)!r} is not valid TOML: {exc}", code="config.file") from None
-    return parse_run_config(data, base_dir=path.parent, adapters=adapters)
+    return parse_run_config(data, base_dir=path.parent, adapters=adapters, sources_dir=sources_dir)
 
 
-def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: AdapterLookup | None = None) -> RunConfig:
-    """Check parsed ``run.toml`` data; relative paths are checked against ``base_dir``."""
+def _absolute(base: Path, path: Path) -> Path:
+    """``path`` made absolute against ``base`` and normalised, without following links."""
+    return path if path.is_absolute() else Path(os.path.abspath(base / path))
+
+
+def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: AdapterLookup | None = None,
+                     sources_dir: Path | None = None) -> RunConfig:
+    """Check parsed ``run.toml`` data; relative paths are checked against ``base_dir``.
+
+    A relative ``[sources] dir`` is resolved against ``base_dir``. Without one,
+    the profiles folder is ``sources_dir`` (default ``./sources``) resolved
+    against the working folder.
+    """
     lookup = adapters or default_adapter_lookup
     _check_keys(data, "", _TOP_LEVEL)
 
@@ -513,8 +557,15 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
 
     # [sources]
     srt = _table(data, "sources", "sources")
-    _check_keys(srt, "sources", ("include",))
+    _check_keys(srt, "sources", ("include", "dir"))
     sources = _str_list(srt, "sources", "include")
+    dir_value = _str(srt, "sources", "dir", None)
+    if dir_value is None:
+        # No [sources] dir: the caller's folder (the --sources-dir value), read from the working folder.
+        sources_folder = _absolute(Path.cwd(), Path(sources_dir) if sources_dir is not None else DEFAULT_SOURCES_DIR)
+    else:
+        sources_folder = _absolute(base_dir, Path(dir_value))
+    sources_settings = SourcesSettings(sources, sources_folder)
 
     # [collect]
     ct = _table(data, "collect", "collect")
@@ -612,7 +663,7 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
         raise _fail("adapter", f"[adapter] table rejected by adapter {adapter_name!r}: {listed}")
 
     return RunConfig(
-        name=name, adapter=adapter_name, topic=topic, subject=subject, window=window, sources=sources,
+        name=name, adapter=adapter_name, topic=topic, subject=subject, window=window, sources=sources_settings,
         collect=collect, relevance=relevance, primary=primary, cited_sources=cited, excerpts=excerpts,
         language=language, model=model, seeds=seeds, link_list=link_list, statements=statements,
         report=report, adapter_settings=dict(adapter_settings), project_url=project_url,
@@ -796,6 +847,7 @@ timezone = {timezone}
 {event_line}
 [sources]
 include = {sources}
+dir = {sources_dir}
 
 [collect]
 {collect}
@@ -840,7 +892,7 @@ def render_run_config(config: RunConfig) -> str:
         subject_name=v(c.subject.name), aliases=v(c.subject.aliases),
         start=v(c.window.start), end=v(c.window.end), timezone=v(c.window.timezone),
         event_line=f"event = {v(c.window.event)}\n" if c.window.event is not None else "",
-        sources=v(c.sources),
+        sources=v(c.sources.include), sources_dir=v(c.sources.dir),
         collect="".join(f"{f.name} = {v(getattr(c.collect, f.name))}\n" for f in fields(CollectSettings)),
         min_mentions=v(c.relevance.min_mentions), headline_counts_double=v(c.relevance.headline_counts_double),
         keywords_any=v(c.relevance.keywords_any), listing_prefilter=v(c.relevance.listing_prefilter),

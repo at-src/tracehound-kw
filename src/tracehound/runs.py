@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING, Any
 
 from tracehound.analyse.registry import ANALYSES, AnalysisSpec, analyses_for_stage, skip_reason
 from tracehound.cli import Command, CommandResult, Context, register
+from tracehound.config import DEFAULT_SOURCES_DIR, check_sources_dir
 from tracehound.errors import ExitCode, StoreError, UsageError, exit_code_for
 from tracehound.graph.interface import GraphStore, check_params, list_queries, open_store
 
@@ -196,6 +197,7 @@ class StageContext:
     store: GraphStore
     adapter: SourceAdapter
     analyses: tuple[AnalysisSpec, ...]   # the stage's analyses that apply to the adapter
+    sources_dir: Path | None = None      # the run's recorded profiles folder, for stages that read profiles
 
 
 @dataclass
@@ -274,8 +276,29 @@ def _check_order(manifest: Mapping[str, Any], generation: int, stage: str) -> No
                          f"run {missing} first", code="usage.stage_order", field=missing)
 
 
+def run_sources_dir(run_dir: Path) -> Path:
+    """The profiles folder recorded in the run's ``run.toml`` as ``[sources] dir`` (Requirements 2.17, 2.18).
+
+    Stages read profiles only from this folder, whatever the working folder or
+    ``--sources-dir`` value. Raises ``UsageError`` when ``run.toml`` cannot be
+    read, records no absolute folder, or names a folder that no longer exists.
+    """
+    path = Path(run_dir) / CONFIG_NAME
+    try:
+        data = tomllib.loads(path.read_bytes().decode("utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        raise UsageError(f"{CONFIG_NAME} of run {Path(run_dir).name!r} cannot be read: {exc}",
+                         code="config.file") from None
+    table = data.get("sources")
+    value = table.get("dir") if isinstance(table, dict) else None
+    if not isinstance(value, str) or not value.strip() or not Path(value).is_absolute():
+        raise UsageError(f"sources.dir: {CONFIG_NAME} of run {Path(run_dir).name!r} records no absolute "
+                         "profiles folder", code="config.sources", field="sources.dir")
+    return check_sources_dir(Path(value))
+
+
 def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody, *,
-              clock: Clock = _utc_now) -> CommandResult:
+              clock: Clock = _utc_now, reads_profiles: bool = False) -> CommandResult:
     """Run one stage of the run in ``run_dir`` with the shared checks and records.
 
     1. A stage whose prerequisite stage has not finished in the current
@@ -296,6 +319,12 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
        6.5); any other exit code leaves ``analyses_ran`` unchanged (Requirement
        6.7). OK, PARTIAL, AWAITING_MODEL and ERROR are recorded in
        ``manifest.json``; USAGE, LOCKED and NOT_APPROVED leave it unchanged.
+
+    A stage that reads source profiles passes ``reads_profiles=True``: the
+    run's recorded ``[sources] dir`` is checked before the graph is opened for
+    writing and handed to the body as ``ctx.sources_dir``; a folder that no
+    longer exists exits USAGE naming it, with nothing changed (Requirements
+    2.17, 2.18).
     """
     if stage not in PREREQUISITES:
         raise ValueError(f"unknown stage {stage!r}")
@@ -311,6 +340,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
     if expected is None:
         expected = _graph_generation(run_dir, run)
     _check_order(manifest, expected, stage)
+    sources_dir = run_sources_dir(run_dir) if reads_profiles else None
 
     declared = analyses_for_stage(stage)
     reasons = {spec.name: reason for spec in declared if (reason := skip_reason(spec, adapter)) is not None}
@@ -336,7 +366,7 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
                                  run=run, generation=generation, text=f"{stage}: skipped: {reason}")
 
         ctx = StageContext(stage=stage, run=run, run_dir=run_dir, generation=generation, run_id=run_node["id"],
-                           store=store, adapter=adapter, analyses=running)
+                           store=store, adapter=adapter, analyses=running, sources_dir=sources_dir)
 
         def finish(exit_code: ExitCode, analyses: list[str] | None) -> None:
             # Records only outcomes that may touch the run folder; skip records go with them.
@@ -378,7 +408,6 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
 CONFIG_NAME = "run.toml"
 MODEL_DIR = "model"
 RESPONSE_NAME = "response.txt"
-SOURCES_DIR = Path("sources")      # source profiles, relative to the working directory (as `sources` reads them)
 NODE_LABELS: tuple[str, ...] = ("Source", "Run", "Document", "Claim", "Statement")
 RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 
@@ -484,6 +513,12 @@ def init_config_data(args: argparse.Namespace, run: str) -> tuple[dict[str, Any]
         _set(data, "link_list", "path", str((Path.cwd() / args.link_list).resolve()))
     if args.archive_fallback:
         _set(data, "collect", "archive_fallback", True)
+    sources = data.get("sources")
+    if not (isinstance(sources, dict) and "dir" in sources):
+        # Requirement 2.16: a [sources] dir in the configuration file wins; otherwise --sources-dir,
+        # read from the working folder (default ./sources).
+        option = Path(getattr(args, "sources_dir", None) or DEFAULT_SOURCES_DIR)
+        _set(data, "sources", "dir", os.path.abspath(Path.cwd() / option))
     return data, base_dir
 
 
@@ -541,7 +576,7 @@ def _init_handler(args: argparse.Namespace, ctx: Context, *, clock: Clock = _utc
 
     data, base_dir = init_config_data(args, run)
     config = _with_absolute_link_list(parse_run_config(data, base_dir=base_dir), base_dir)
-    check_run_sources(config, SOURCES_DIR)
+    check_run_sources(config)
     adapter = get_adapter(config.adapter)
     config_text = render_run_config(config)
     created_at = _iso(clock())
@@ -572,7 +607,8 @@ def _init_handler(args: argparse.Namespace, ctx: Context, *, clock: Clock = _utc
 
     result = {"run_dir": run_dir.as_posix(), "config": CONFIG_NAME, "graph": graph_path(run_dir).name,
               "run_id": rid, "adapter": config.adapter, "domain": adapter.domain,
-              "sources": list(config.sources), "archive_fallback": config.collect.archive_fallback}
+              "sources": list(config.sources.include), "sources_dir": str(config.sources.dir),
+              "archive_fallback": config.collect.archive_fallback}
     return CommandResult(result=result, run=run, generation=1,
                          text=f"initialised run {run} in {run_dir.as_posix()} (adapter {config.adapter}, generation 1)")
 
@@ -749,5 +785,5 @@ __all__ = [
     "CONFIG_NAME", "FINISHED", "MANIFEST_NAME", "NODE_LABELS", "PREREQUISITES", "STAGES", "StageBody",
     "StageContext", "StageOutcome", "check_run_name", "generation_entry", "graph_path", "init_config_data",
     "manifest_path", "missing_prerequisite", "new_manifest", "parse_query_params", "pending_model_requests",
-    "read_manifest", "record_stage", "run_id", "run_stage", "stage_status", "write_manifest",
+    "read_manifest", "record_stage", "run_id", "run_sources_dir", "run_stage", "stage_status", "write_manifest",
 ]

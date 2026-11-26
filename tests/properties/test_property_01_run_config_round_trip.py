@@ -30,6 +30,7 @@ from tracehound.config import (
     ReportSettings,
     RunConfig,
     SeedSettings,
+    SourcesSettings,
     StatementSpec,
     Subject,
     Window,
@@ -76,6 +77,8 @@ dates = st.dates(datetime.date(1900, 1, 1), datetime.date(2100, 12, 31))
 
 path_part = st.text(string.ascii_letters + string.digits + "_-", min_size=1, max_size=8)
 rel_path = st.lists(path_part, min_size=1, max_size=3).map(lambda parts: Path(*parts))
+# An absolute profiles folder, as init records it; it need not exist for the round trip.
+abs_path = rel_path.map(lambda p: Path(Path.cwd().anchor) / p)
 
 host = st.text(string.ascii_lowercase + string.digits, min_size=1, max_size=10)
 seed_url = st.builds(lambda scheme, h, p: f"{scheme}://{h}.example/{p}",
@@ -187,7 +190,7 @@ def run_configs(draw) -> RunConfig:
         topic=draw(nonblank),
         subject=draw(subjects()),
         window=window,
-        sources=sources,
+        sources=SourcesSettings(sources, draw(abs_path)),
         collect=draw(collect_settings),
         relevance=draw(relevance_settings),
         primary=PrimarySettings(draw(nonblank_list), draw(nonblank_list)),

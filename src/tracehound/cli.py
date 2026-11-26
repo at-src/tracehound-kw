@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, NoReturn, TypedDict
 
 from tracehound import __version__
+from tracehound.config import DEFAULT_SOURCES_DIR
 from tracehound.errors import ExitCode, TracehoundError, UsageError, error_entry, exit_code_for
 
 PROG = "tracehound"
@@ -51,6 +52,7 @@ class Context:
     quiet: bool
     runs_dir: Path
     log: logging.Logger
+    sources_dir: Path = DEFAULT_SOURCES_DIR   # --sources-dir, as given (relative to the working folder)
 
 
 @dataclass
@@ -167,6 +169,9 @@ def _add_global_options(parser: argparse.ArgumentParser, *, defaults: bool) -> N
                         help="print exactly one JSON object to standard output")
     parser.add_argument("--runs-dir", type=Path, default=default(DEFAULT_RUNS_DIR), metavar="PATH",
                         help="folder that holds run folders (default: ./runs)")
+    parser.add_argument("--sources-dir", type=Path, default=default(DEFAULT_SOURCES_DIR), metavar="PATH",
+                        help="folder that holds the source profiles (default: ./sources); "
+                             "init records it in run.toml for the run's later stages")
     parser.add_argument("--quiet", action="store_true", default=default(False),
                         help="log only warnings and errors to standard error")
 
@@ -281,7 +286,8 @@ def main(argv: list[str] | None = None, *, commands: Mapping[str, Command] | Non
         return _emit("", _failure(exc), as_json=args.json)
 
     log, log_handler = _start_logging(args.quiet)
-    context = Context(json=args.json, quiet=args.quiet, runs_dir=args.runs_dir, log=log)
+    context = Context(json=args.json, quiet=args.quiet, runs_dir=args.runs_dir, log=log,
+                      sources_dir=args.sources_dir)
     try:
         try:
             outcome = args._handler(args, context)

@@ -29,10 +29,8 @@ from pathlib import Path
 from typing import Any
 
 from tracehound.cli import Command, CommandResult, Context, register
-from tracehound.config import AdapterLookup, default_adapter_lookup
+from tracehound.config import DEFAULT_SOURCES_DIR, AdapterLookup, check_sources_dir, default_adapter_lookup
 from tracehound.errors import ExitCode, UsageError
-
-DEFAULT_SOURCES_DIR = Path("sources")
 
 KEY_PATTERN = re.compile(r"^[a-z0-9_]{2,32}$")
 ACCESS_STATUSES = ("open", "partial", "paywalled", "blocked")
@@ -373,15 +371,21 @@ def _summary(check: ProfileCheck) -> dict[str, Any]:
     }
 
 
-def sources_command(directory: Path = DEFAULT_SOURCES_DIR, *,
+def sources_command(directory: Path | None = None, *,
                     adapters: AdapterLookup | None = None) -> Command:
-    """Build the ``sources`` subcommand for a profile folder and adapter lookup."""
+    """Build the ``sources`` subcommand for an adapter lookup.
 
-    def handler(args: argparse.Namespace, ctx: Context) -> CommandResult:  # noqa: ARG001
-        checks = check_profiles(directory, adapters=adapters)
+    The command reads profiles only from the folder named by the global
+    ``--sources-dir`` option (default ``./sources``), or from ``directory``
+    when one is given here (Requirement 14.8). A folder that does not exist
+    exits USAGE naming it (Requirement 2.18).
+    """
+
+    def handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+        folder = Path(directory if directory is not None else ctx.sources_dir)
+        check_sources_dir(folder, "--sources-dir", code="usage.sources_dir")
+        checks = check_profiles(folder, adapters=adapters)
         warnings: list[str] = []
-        if not Path(directory).is_dir():
-            warnings.append(f"no source profile folder {Path(directory).as_posix()!r}")
         selected = [c for c in checks.values() if args.adapter is None or c.adapter == args.adapter]
 
         if args.check is None:
@@ -394,7 +398,7 @@ def sources_command(directory: Path = DEFAULT_SOURCES_DIR, *,
         if args.check is not _ALL:
             check = checks.get(args.check)
             if check is None:
-                raise UsageError(f"no source profile named {args.check!r} in {Path(directory).as_posix()}/",
+                raise UsageError(f"no source profile named {args.check!r} in {folder.as_posix()}/",
                                  code="usage.sources")
             if check not in selected:
                 raise UsageError(f"source profile {args.check!r} uses adapter {check.adapter!r}, "

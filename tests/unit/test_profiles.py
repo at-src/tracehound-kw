@@ -349,3 +349,37 @@ def test_sources_is_a_registered_subcommand():
 
     assert "sources" in registered_commands()
     assert "tracehound.profiles" in sys.modules
+
+
+def test_sources_reads_only_the_sources_dir_folder(capsys, folder, lookup, tmp_path, monkeypatch):
+    """`tracehound sources` reads profiles only from --sources-dir, given before or after the
+    subcommand, and from ./sources when it is not given (Requirements 1.1, 14.8)."""
+    commands = {"sources": sources_command(adapters=lookup)}
+    work = tmp_path / "work"
+    (work / "sources").mkdir(parents=True)
+    _write(work / "sources", "localdesk", VALID.format(key="localdesk", adapter="stub"))
+    monkeypatch.chdir(work)
+
+    for argv in (["--json", "--sources-dir", str(folder), "sources"],
+                 ["--json", "sources", "--sources-dir", str(folder)]):
+        code = main(argv, commands=commands)
+        envelope = json.loads(capsys.readouterr().out)
+        assert code == ExitCode.OK
+        assert [r["key"] for r in envelope["result"]["profiles"]] == ["examplewire", "sampletimes"]
+
+    code = main(["--json", "sources"], commands=commands)
+    envelope = json.loads(capsys.readouterr().out)
+    assert code == ExitCode.OK
+    assert [r["key"] for r in envelope["result"]["profiles"]] == ["localdesk"]
+
+
+def test_sources_with_a_missing_folder_exits_usage(capsys, lookup, tmp_path):
+    """`tracehound sources` with --sources-dir naming no folder exits USAGE naming the folder (Requirement 2.18)."""
+    commands = {"sources": sources_command(adapters=lookup)}
+    missing = tmp_path / "nowhere"
+
+    for extra in ([], ["--check"]):
+        code = main(["--json", "--sources-dir", str(missing), "sources", *extra], commands=commands)
+        envelope = json.loads(capsys.readouterr().out)
+        assert code == ExitCode.USAGE
+        assert str(missing) in envelope["errors"][0]["message"]

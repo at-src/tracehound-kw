@@ -71,7 +71,7 @@ def _run_data(adapter: str, include: list[str]) -> dict:
         "run": {"name": "demo", "adapter": adapter, "topic": "Coverage of a sample subject"},
         "subject": {"name": "Sample Subject"},
         "window": {"start": datetime.date(2025, 3, 1), "end": datetime.date(2025, 3, 31)},
-        "sources": {"include": include},
+        "sources": {"include": include, "dir": "sources"},
     }
 
 
@@ -101,10 +101,10 @@ def test_profiles_are_checked_by_their_own_adapter(setup):
         for key, profile_adapter in profiles.items():
             config = parse_run_config(_run_data(run_adapter, [key]), base_dir=base, adapters=lookup)
             if profile_adapter == run_adapter:
-                check_run_sources(config, folder, adapters=lookup)
+                check_run_sources(config, adapters=lookup)
                 continue
             with pytest.raises(UsageError) as caught:
-                check_run_sources(config, folder, adapters=lookup)
+                check_run_sources(config, adapters=lookup)
             assert exit_code_for(caught.value) == ExitCode.USAGE
             assert caught.value.field == "sources.include"
             message = caught.value.message
@@ -115,7 +115,7 @@ def test_profiles_are_checked_by_their_own_adapter(setup):
         # Including every profile is accepted exactly when they all use run.adapter.
         config = parse_run_config(_run_data(run_adapter, list(profiles)), base_dir=base, adapters=lookup)
         if all(a == run_adapter for a in profiles.values()):
-            check_run_sources(config, folder, adapters=lookup)
+            check_run_sources(config, adapters=lookup)
         else:
             with pytest.raises(UsageError):
-                check_run_sources(config, folder, adapters=lookup)
+                check_run_sources(config, adapters=lookup)

@@ -66,7 +66,8 @@ def test_init_writes_folder_config_graph_run_node_and_manifest(workspace, capsys
     assert envelope["run"] == "demo" and envelope["generation"] == 1
     assert envelope["result"]["run_id"] == "demo-g0001"
     config = load_run_config(run_dir / "run.toml")
-    assert config.name == "demo" and config.adapter == "fake" and config.sources == ("alpha",)
+    assert config.name == "demo" and config.adapter == "fake" and config.sources.include == ("alpha",)
+    assert config.sources.dir == workspace.parent / "sources"
     assert config.subject.aliases == ("the Board",)
 
     store = open_store(graph_path(run_dir), read_only=True)
@@ -434,3 +435,134 @@ def test_status_and_query_on_a_held_graph_exit_locked(workspace, capsys, argv):
     assert envelope["run"] == "demo" and envelope["errors"][0]["code"] == "store.locked"
     assert envelope["result"] == {}
     assert (run_dir / "manifest.json").read_bytes() == manifest_before
+
+
+# --- the profiles folder: --sources-dir and [sources] dir ----------------------------------
+
+
+def _other_profiles(tmp_path, name="other"):
+    """A second profiles folder holding ``gamma.toml`` for the fake adapter."""
+    folder = tmp_path / name
+    folder.mkdir()
+    (folder / "gamma.toml").write_text(PROFILE.format(key="gamma", name="Gamma Desk", adapter="fake"),
+                                       encoding="utf-8")
+    return folder
+
+
+def test_init_reads_profiles_from_sources_dir_and_records_it(workspace, capsys, tmp_path):
+    """--sources-dir names the profiles folder init checks, and init writes its absolute path to
+    run.toml as [sources] dir; ./sources is not read (Requirements 1.1, 2.16)."""
+    _other_profiles(tmp_path)
+    argv = [a if a != "alpha" else "gamma" for a in INIT]
+
+    code, envelope = _cli(capsys, workspace, "--sources-dir", "other", *argv)
+
+    assert code == ExitCode.OK, envelope["errors"]
+    config = load_run_config(workspace / "demo" / "run.toml")
+    assert config.sources.include == ("gamma",) and config.sources.dir == tmp_path / "other"
+    assert f"dir = {json.dumps(str(tmp_path / 'other'))}" in (workspace / "demo" / "run.toml").read_text("utf-8")
+
+
+def test_sources_dir_in_a_config_file_wins_over_the_option(workspace, capsys, tmp_path):
+    """A [sources] dir in the --from-config file wins over --sources-dir, and a relative value is read
+    from the file's folder (Requirement 2.16)."""
+    configs = tmp_path / "configs"
+    configs.mkdir()
+    _other_profiles(configs, "profiles")
+    config_file = configs / "demo.toml"
+    config_file.write_text("""\
+[run]
+name = "demo"
+adapter = "fake"
+topic = "Coverage of the Harbour Board vote"
+
+[subject]
+name = "Harbour Board"
+
+[window]
+start = 2025-03-01
+end = 2025-03-31
+
+[sources]
+include = ["gamma"]
+dir = "profiles"
+""", encoding="utf-8")
+
+    code, envelope = _cli(capsys, workspace, "--sources-dir", "sources", "init", "demo",
+                          "--from-config", str(config_file))
+
+    assert code == ExitCode.OK, envelope["errors"]
+    assert load_run_config(workspace / "demo" / "run.toml").sources.dir == configs / "profiles"
+
+
+@pytest.mark.parametrize("make", ["missing", "file"])
+def test_init_with_a_missing_profiles_folder_writes_nothing(workspace, capsys, tmp_path, make):
+    """--sources-dir naming no folder exits USAGE naming the folder, and no run folder is created
+    (Requirement 2.18)."""
+    if make == "file":
+        (tmp_path / "nofolder").write_text("x", encoding="utf-8")
+
+    code, envelope = _cli(capsys, workspace, "--sources-dir", "nofolder", *INIT)
+
+    assert code == ExitCode.USAGE
+    assert str(tmp_path / "nofolder") in envelope["errors"][0]["message"]
+    assert not (workspace / "demo").exists()
+
+
+def _profiles_stage(calls):
+    """A test-only collect subcommand whose body reads profiles through the shared runner."""
+    from pathlib import Path  # noqa: PLC0415
+
+    from tracehound.adapters.base import get_adapter  # noqa: PLC0415
+    from tracehound.cli import Command  # noqa: PLC0415
+    from tracehound.profiles import load_profiles  # noqa: PLC0415
+    from tracehound.runs import StageOutcome, run_stage  # noqa: PLC0415
+
+    def body(ctx):
+        calls.append(ctx.sources_dir)
+        return StageOutcome(result={"profiles": sorted(load_profiles(ctx.sources_dir))})
+
+    def handler(args, ctx):
+        run_dir = Path(ctx.runs_dir) / args.run
+        return run_stage("collect", run_dir, get_adapter(read_manifest(run_dir)["adapter"]), body,
+                         reads_profiles=True)
+
+    return Command(name="collect", help="test collect", configure=lambda p: p.add_argument("run"), handler=handler)
+
+
+def test_later_stages_read_profiles_from_the_recorded_folder(workspace, capsys, tmp_path, monkeypatch):
+    """A stage reads profiles only from the run's [sources] dir, whatever the working folder or
+    --sources-dir value (Requirement 2.17)."""
+    _init(capsys, workspace)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    _other_profiles(elsewhere, "sources")
+    monkeypatch.chdir(elsewhere)
+    calls = []
+
+    code, envelope = _stage_cli(capsys, workspace, _with_stages(_profiles_stage(calls)),
+                                "--sources-dir", "sources", "collect", "demo")
+
+    assert code == ExitCode.OK, envelope["errors"]
+    assert calls == [tmp_path / "sources"]
+    assert envelope["result"]["profiles"] == ["alpha"]
+
+
+def test_stage_with_a_removed_profiles_folder_changes_nothing(workspace, capsys, tmp_path):
+    """When the recorded profiles folder no longer exists, a stage that reads profiles exits USAGE
+    naming the folder and leaves manifest.json and the graph unchanged (Requirement 2.18)."""
+    _init(capsys, workspace)
+    run_dir = workspace / "demo"
+    import shutil  # noqa: PLC0415
+
+    shutil.rmtree(tmp_path / "sources")
+    manifest_before = (run_dir / "manifest.json").read_bytes()
+    graph_before = _graph_with_run(run_dir)
+    calls = []
+
+    code, envelope = _stage_cli(capsys, workspace, _with_stages(_profiles_stage(calls)), "collect", "demo")
+
+    assert code == ExitCode.USAGE and calls == []
+    assert str(tmp_path / "sources") in envelope["errors"][0]["message"]
+    assert (run_dir / "manifest.json").read_bytes() == manifest_before
+    assert _graph_with_run(run_dir) == graph_before
