@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import datetime
+import importlib
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -41,11 +42,11 @@ from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_ro
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
 from tracehound.collect.excerpts import clip, clip_excerpts
 from tracehound.collect.fetch import Fetcher, user_agent
-from tracehound.collect.primary import ExtractHook, collect_primary, default_extract
+from tracehound.collect.primary import ExtractHook, collect_primary, default_extract, host_of, primary_source_for
 from tracehound.collect.records import Candidate, KnownDocuments, MethodReport, doc_id
 from tracehound.collect.relevance import relevance
 from tracehound.collect.rows import document_row, source_row
-from tracehound.config import RunConfig, count_mentions, load_run_config, write_run_config
+from tracehound.config import RunConfig, check_seed_url, count_mentions, load_run_config, write_run_config
 from tracehound.errors import ExitCode, UsageError
 from tracehound.graph.interface import GraphStore
 
@@ -54,9 +55,15 @@ CACHE_DIR = "cache"
 SEED_SCOPE = "seed"
 LINK_LIST_SCOPE = "link_list"
 
-# seed_reader(config=..., fetcher=..., profiles=..., known=..., generation=...)
-#   -> (documents read from seeds, candidate records for candidates.jsonl, whether a seed cap was reached)
+# seed_reader(config=..., fetcher=..., profiles=..., known=..., generation=..., link_list_urls=None)
+#   -> (documents read, one record per page considered, whether max_upstream_pages was reached)
+# A page record holds url, canonical_url, depth, seed, owner (an included profile key or None), source,
+# found_by, role (seed | upstream | primary | reference, None when not read), outcome (read |
+# missing:<reason> | skipped_cap), document_id and access. Called a second time with ``link_list_urls``
+# to read the link-list entries that --add-missing adds.
 SeedReader = Callable[..., "tuple[list[Any], list[dict[str, Any]], bool]"]
+SEEDS_PROFILE_KEY = "seeds"
+SITE_KIND = "site"
 
 
 @dataclass(frozen=True)
@@ -217,12 +224,14 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
             only_sources: Sequence[str] | None = None, seed_reader: SeedReader | None = None,
             link_list: Sequence[ll.LinkListEntry] | None = None, link_list_path: Path | None = None,
             add_missing: bool = False, primary_extract: ExtractHook = default_extract,
-            generation: int | None = None) -> ChangeSet:
+            generation: int | None = None, seed_urls: Sequence[str] | None = None) -> ChangeSet:
     """Collect one generation into the graph and the run folder; see the module docstring.
 
     ``link_list`` holds entries already read by ``link_list.read_link_list``;
     its figures are measured after collection and fixed before
-    ``add_missing`` reads the entries not found.
+    ``add_missing`` reads the entries not found. With a ``seed_reader`` (see
+    ``SeedReader``) those entries are read by the same seed walk, so no URL is
+    requested twice. ``seed_urls`` replaces the Run node's list of seeds.
     """
     run_dir = Path(run_dir)
     collect_dir = run_dir / COLLECT_DIR
@@ -251,35 +260,15 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     published: list[dict[str, Any]] = []
     budget_hit = False
 
-    # -- seeds ---------------------------------------------------------------
+    # -- seeds and the upstream walk ---------------------------------------------
+    walk = _WalkOutput()
     seed_items: list[_Item] = []
     seed_capped = False
     seed_counts = {"seed_listed": 0, "seed_read": 0, "seed_unreadable": 0}
     if seed_reader is not None:
-        seed_docs, seed_records, seed_capped = seed_reader(config=config, fetcher=fetcher, profiles=profiles,
-                                                           known=known, generation=generation)
-        for record in seed_records:
-            row = {"generation": generation, "scope": SEED_SCOPE} | _plain(record)
-            row["generation"], row["scope"] = generation, SEED_SCOPE
-            candidates.append(row)
-            outcome = str(row.get("outcome") or "")
-            if outcome.startswith("unreadable:"):
-                seed_counts["seed_unreadable"] += 1
-                budget_hit |= outcome == "unreadable:budget"
-                unreadable_rows.append(document_row(
-                    id=row.get("document_id") or doc_id(row["canonical_url"]), status="unreadable", counted=False,
-                    reason=outcome.split(":", 1)[1], url=row.get("url"), canonical_url=row["canonical_url"],
-                    external_ids=[], profile=row.get("source"), found_by=row.get("found_by") or SEED_SCOPE,
-                    access=row.get("access") or "direct", generation=generation))
-        seed_counts["seed_listed"] = len(seed_records)
-        seed_counts["seed_read"] = len(seed_docs)
-        for doc in seed_docs:
-            record = {"generation": generation, "scope": SEED_SCOPE, "source": doc.source, "url": doc.url,
-                      "canonical_url": doc.canonical_url, "method": SEED_SCOPE, "listing_url": None,
-                      "listed_date": None, "listed_title": None, "found_by": doc.found_by, "access": doc.access,
-                      "outcome": None, "document_id": doc.id}
-            seed_items.append(_Item(SEED_SCOPE, None, doc, record,
-                                    relevance(doc, config.subject, config.relevance).mentions))
+        seed_docs, seed_pages, seed_capped = seed_reader(config=config, fetcher=fetcher, profiles=profiles,
+                                                         known=known, generation=generation)
+        seed_items = walk.add(SEED_SCOPE, seed_docs, seed_pages, generation, config, candidates)
     discover_known = _effective_known(known, (i.doc.canonical_url for i in seed_items))
 
     # -- discovery and reading, one worker per profile -------------------------
@@ -357,9 +346,14 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         measured, recall_rows = ll.measure_recall(
             link_list, KnownDocuments(canonical_urls=frozenset(known_urls), found_by_url=found_by_url),
             old_candidates + candidates)
-        if add_missing:
+        if add_missing and seed_reader is not None:
+            measured, link_items, capped = _add_missing_walk(measured, seed_reader, walk, profiles, config,
+                                                             fetcher, known, generation, candidates)
+            seed_capped |= capped
+        elif add_missing:
             measured, link_items = _add_missing(measured, adapter, profiles, config, fetcher, generation,
                                                 candidates, unreadable_rows, left_out)
+        if add_missing:
             first_sigs = [signature_of(i.doc, [c.doc.canonical_url for c in seed_items + items
                                                if c.outcome == "copy" and c.kept == i.doc.id])
                           for i in first_pass]
@@ -395,6 +389,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         rec.undated += int(_day(item.doc.date) is None)
         rec.estimated_dates += int(bool(item.doc.date_estimated))
         rec.found_by[item.doc.found_by] = rec.found_by.get(item.doc.found_by, 0) + 1
+    budget_hit |= walk.count(completeness, seed_counts)
     for rec in completeness.values():
         rec.check()
 
@@ -413,7 +408,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         if data is not None:
             doc_rows.append(_kept_row(data, copies_of.get(did, []), int(data["generation"]), config,
                                       data.get("mentions")))
-    collected_ids = set(kept_items) | set(stored_kept)
+    collected_ids = set(kept_items) | set(stored_kept) | {r["id"] for r in walk.rows}
     unreadable_rows = sorted({r["id"]: r for r in unreadable_rows if r["id"] not in collected_ids}.values(),
                              key=lambda r: r["id"])
 
@@ -431,11 +426,17 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
                                            "access_note": profile.access.note})
     for did in sorted(kept_items):
         doc = kept_items[did].doc
-        profile = profiles.get(kept_items[did].profile or doc.profile) or profiles.get(doc.source)
-        row = (source_row(adapter.source_for(doc, profile)) if profile is not None
-               else source_row({"key": doc.source, "name": doc.source, "in_corpus": False}))
+        if kept_items[did].scope in (SEED_SCOPE, LINK_LIST_SCOPE) and kept_items[did].profile is None:
+            row = _site_source(doc.source, doc.canonical_url, in_corpus=True)
+        else:
+            profile = profiles.get(kept_items[did].profile or doc.profile) or profiles.get(doc.source)
+            row = (source_row(adapter.source_for(doc, profile)) if profile is not None
+                   else source_row({"key": doc.source, "name": doc.source, "in_corpus": False}))
         source_rows.setdefault(row["key"], row)
         published.append({"source_key": row["key"], "document_id": did})
+    for row in walk.sources:
+        source_rows.setdefault(row["key"], row)
+    published.extend(walk.published)
     for row in unreadable_rows:
         if row["profile"] in source_rows:
             published.append({"source_key": row["profile"], "document_id": row["id"]})
@@ -454,9 +455,12 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
                              "documents_archived": sum(int(i.doc.access == "archived") for i in kept_items.values())}
     if link_list is not None and link_list_path is not None:
         props |= ll.run_props(link_list_path, measured, recall_rows)
+    if seed_urls is not None:
+        props["seed_urls"] = sorted(set(seed_urls))
     with store.transaction():
         store.write("upsert_sources", [source_rows[k] for k in sorted(source_rows)])
-        store.write("upsert_documents", unreadable_rows + [p.document for p in primary_docs] + doc_rows)
+        store.write("upsert_documents", unreadable_rows + [p.document for p in primary_docs]
+                    + sorted(walk.rows, key=lambda r: r["id"]) + doc_rows)
         store.write("upsert_published", sorted(published, key=lambda r: (r["source_key"], r["document_id"])))
         store.write("set_completeness", graph_rows(records_before, generation, completeness))
         store.run("upsert_run", {"id": run_node["id"], "props": props})
@@ -566,6 +570,160 @@ def _add_missing(entries: Sequence[ll.LinkListEntry], adapter: Any, profiles: Ma
     return out, items
 
 
+def _site_source(key: str, url: str, *, in_corpus: bool) -> dict[str, Any]:
+    """A run-local site source ``site_<host>`` for a seed or upstream page outside every included profile."""
+    return source_row({"key": key, "name": host_of(url), "region": None, "kind": SITE_KIND,
+                       "in_corpus": in_corpus})
+
+
+@dataclass
+class _WalkOutput:
+    """Pages and documents from the seed walk (Requirements 46.1-46.7, 10.6, 8.4).
+
+    Seed and profile-owned upstream documents become items that go through
+    copy collapse like any other; primary and reference documents become
+    Document rows directly, not counted. Pages the walk could not read get no
+    Document.
+    """
+
+    pages: list[tuple[dict[str, Any], dict[str, Any]]] = field(default_factory=list)   # (page, candidate row)
+    items: dict[tuple[str, str], _Item] = field(default_factory=dict)                  # (scope, id) -> item
+    rows: list[dict[str, Any]] = field(default_factory=list)
+    sources: list[dict[str, Any]] = field(default_factory=list)
+    published: list[dict[str, Any]] = field(default_factory=list)
+
+    def add(self, scope: str, docs: Sequence[Any], pages: Sequence[Mapping[str, Any]], generation: int,
+            config: RunConfig, candidates: list[dict[str, Any]]) -> list[_Item]:
+        by_id: dict[str, dict[str, Any]] = {}
+        for page in pages:
+            page = dict(page)
+            record = {"generation": generation, "scope": scope, "source": page.get("source"), "url": page["url"],
+                      "canonical_url": page["canonical_url"],
+                      "method": SEED_SCOPE if page.get("depth", 0) == 0 else "upstream", "listing_url": None,
+                      "listed_date": None, "listed_title": None, "found_by": page.get("found_by"),
+                      "access": page.get("access") or "direct",
+                      "outcome": None if page.get("outcome") == "read" else page.get("outcome"),
+                      "document_id": page.get("document_id") or doc_id(page["canonical_url"]),
+                      "depth": page.get("depth", 0), "role": page.get("role")}
+            candidates.append(record)
+            self.pages.append((page, record))
+            if page.get("document_id"):
+                by_id[page["document_id"]] = record
+        out: list[_Item] = []
+        for doc in docs:
+            record = by_id[doc.id]
+            role = record["role"]
+            page = next(p for p, r in self.pages if r is record)
+            if role in ("seed", "upstream"):
+                item = _Item(scope, page.get("owner"), doc, record,
+                             relevance(doc, config.subject, config.relevance).mentions)
+                self.items[(scope, doc.id)] = item
+                out.append(item)
+                continue
+            if role == "primary":
+                source = primary_source_for(host_of(doc.canonical_url), config)
+                status, record["outcome"] = "ok", "kept"
+            else:
+                source = _site_source(doc.source, doc.canonical_url, in_corpus=True)
+                status, record["outcome"] = "reference", "reference"
+            self.rows.append(document_row(
+                id=doc.id, status=status, counted=False, type=doc.type, reason=None, url=doc.url,
+                canonical_url=doc.canonical_url, external_ids=[], date=doc.date, published_at=doc.published_at,
+                date_estimated=bool(doc.date_estimated), headline=doc.headline,
+                headline_rebuilt=bool(doc.headline_rebuilt), found_by=doc.found_by, access=doc.access,
+                generation=generation, copies=0, copy_sources=[], copy_urls=[]))
+            self.sources.append(source)
+            self.published.append({"source_key": source["key"], "document_id": doc.id})
+        return out
+
+    def count(self, completeness: Mapping[str, Completeness], seed_counts: dict[str, int]) -> bool:
+        """Count every walk page in its profile's completeness record, or in the run-level seed record when
+        it lies outside the profiles collected; returns whether a fetch budget ran out."""
+        budget = False
+        for page, record in self.pages:
+            outcome = str(page.get("outcome") or "")
+            budget |= outcome == "missing:budget"
+            rec = completeness.get(page.get("owner") or "")
+            if rec is None:
+                seed_counts["seed_listed"] += 1
+                seed_counts["seed_read"] += int(outcome == "read")
+                seed_counts["seed_unreadable"] += int(outcome.startswith("missing:"))
+                continue
+            rec.listed += 1
+            if outcome == "skipped_cap":
+                rec.skipped_cap += 1
+                continue
+            rec.attempted += 1
+            if outcome.startswith("missing:"):
+                reason = outcome.split(":", 1)[1]
+                rec.unreadable[reason] = rec.unreadable.get(reason, 0) + 1
+                continue
+            rec.extracted += 1
+            item = self.items[(record["scope"], record["document_id"])]
+            if item.outcome == "copy":
+                rec.copies += 1
+                continue
+            doc = item.doc
+            if doc.text_status == "full":
+                rec.read_full += 1
+            else:
+                rec.read_partial += 1
+            rec.read_archived += int(doc.access == "archived")
+            rec.undated += int(_day(doc.date) is None)
+            rec.estimated_dates += int(bool(doc.date_estimated))
+            rec.found_by[doc.found_by] = rec.found_by.get(doc.found_by, 0) + 1
+        return budget
+
+
+def _add_missing_walk(entries: Sequence[ll.LinkListEntry], seed_reader: SeedReader, walk: _WalkOutput,
+                      profiles: Mapping[str, Any], config: RunConfig, fetcher: Any, known: KnownDocuments,
+                      generation: int, candidates: list[dict[str, Any]]
+                      ) -> tuple[list[ll.LinkListEntry], list[_Item], bool]:
+    """Read every not-found entry through the seed walk (found by ``link_list``, upstream pages followed);
+    the recall figures stay as measured."""
+    urls = [e.canonical_url for e in entries
+            if e.outcome == "not_found" and e.profile is not None and e.canonical_url is not None]
+    if not urls:
+        return list(entries), [], False
+    docs, pages, capped = seed_reader(config=config, fetcher=fetcher, profiles=profiles, known=known,
+                                      generation=generation, link_list_urls=urls)
+    items = walk.add(LINK_LIST_SCOPE, docs, pages, generation, config, candidates)
+    first = {p["canonical_url"]: p for p in pages if p.get("depth", 0) == 0}
+    out: list[ll.LinkListEntry] = []
+    for entry in entries:
+        if entry.outcome != "not_found" or entry.canonical_url not in urls:
+            out.append(entry)
+            continue
+        outcome = str(first.get(entry.canonical_url, {}).get("outcome") or "read")
+        out.append(dataclasses.replace(entry, detail="added" if outcome == "read" else f"added: {outcome}"))
+    return out, items, capped
+
+
+def write_seeds(collect_dir: Path, generation: int, outcomes: Sequence[Any], cap_reached: bool) -> None:
+    """``collect/seeds.json``: per generation, every seed with its outcome and its missing upstream pages."""
+    path = Path(collect_dir) / "seeds.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    data[str(generation)] = {"cap_reached": bool(cap_reached),
+                             "seeds": [o.as_dict() if hasattr(o, "as_dict") else _plain(o) for o in outcomes]}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _seed_reader_for(adapter: Any, urls: Sequence[str]) -> Any:
+    """The adapter's seed reader for these URLs, or ``None`` when the adapter reads no seeds.
+
+    An adapter may offer ``seed_reader(urls)``; the news adapter's walk lives
+    beside it in its package and is loaded by name only when seeds are used.
+    """
+    factory = getattr(adapter, "seed_reader", None)
+    if callable(factory):
+        return factory(tuple(urls))
+    if getattr(adapter, "domain", None) != "news":
+        return None
+    module = importlib.import_module(f"{type(adapter).__module__}_seeds")
+    return module.NewsSeedReader(tuple(urls), adapter)
+
+
 def _write_discovery(collect_dir: Path, generation: int, completeness: Mapping[str, Completeness]) -> None:
     path = collect_dir / "discovery.json"
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -613,6 +771,8 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     if add_missing and path is None:
         raise UsageError("--add-missing needs a link list (--link-list or link_list.path)",
                          code="usage.link_list", field="link_list")
+    extra_seeds = [check_seed_url(u, "--seed") for u in args.seed]
+    seed_urls = [*config.seeds.urls, *extra_seeds]
 
     def body(sctx: Any) -> Any:
         nonlocal config
@@ -624,9 +784,14 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             config = dataclasses.replace(config, collect=dataclasses.replace(config.collect, archive_fallback=True))
             write_run_config(config, run_dir / CONFIG_NAME)
         fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, user_agent(), sctx.generation, offline=args.offline)
+        reader = (_seed_reader_for(sctx.adapter, seed_urls)
+                  if seed_urls or (add_missing and entries is not None) else None)
         change = collect(config, sctx.adapter, sctx.store, run_dir, fetcher, profiles=profiles,
                          max_pages=args.max_pages, only_sources=args.source or None, link_list=entries,
-                         link_list_path=path, add_missing=add_missing, generation=sctx.generation)
+                         link_list_path=path, add_missing=add_missing, generation=sctx.generation,
+                         seed_reader=reader, seed_urls=seed_urls if reader is not None else None)
+        if reader is not None:
+            write_seeds(run_dir / COLLECT_DIR, sctx.generation, reader.outcomes(), reader.cap_reached)
         result = {
             "sources": {k: change.completeness[k].counts() | {"unreadable": dict(sorted(
                 change.completeness[k].unreadable.items()))} for k in sorted(change.completeness)},
@@ -668,10 +833,12 @@ def _configure_collect(parser: argparse.ArgumentParser) -> None:
                         help="after recall is measured, read the link-list URLs that were not found")
     parser.add_argument("--archive-fallback", action="store_true", default=False,
                         help="read failed, robots-allowed pages from the Internet Archive (recorded in run.toml)")
+    parser.add_argument("--seed", action="append", default=[], metavar="URL",
+                        help="also read this document URL and walk upstream from it (repeatable)")
 
 
 register(Command(name="collect", help="discover, read and collapse documents for each included source",
                  configure=_configure_collect, handler=_collect_handler))
 
 
-__all__ = ["COLLECT_DIR", "ChangeSet", "SeedReader", "collect", "read_jsonl", "write_jsonl"]
+__all__ = ["COLLECT_DIR", "ChangeSet", "SeedReader", "collect", "read_jsonl", "write_jsonl", "write_seeds"]
