@@ -1,0 +1,31 @@
+{
+  "markers": {
+    "not_measured": "not measured",
+    "did_not_apply": "did not apply",
+    "measured": "measured",
+    "none_recorded": "none recorded"
+  },
+  "figures": {
+    "share": "{count} of {base} {noun} ({percent}%)",
+    "share_no_base": "{count} of {base} {noun}",
+    "value": "{value} (from {base} {noun})",
+    "value_no_base": "{value}",
+    "count": "{count} {noun}",
+    "list_and": " and ",
+    "list_comma": ", "
+  },
+  "nouns": {
+    "claim_mentions": [
+      "claim mention",
+      "claim mentions"
+    ]
+  },
+  "partial_clause": ", on partial data, with {read_full} read in full",
+  "small_base": "the base is below {min_n}",
+  "sections": {
+    "later_statement_row": "{mentioning} carrying \"{claim}\" and dated on or after {date} mentioned \"{statement}\"",
+    "region_row": "{region}: {documents} from {sources}",
+    "region_tone": "median tone in {region}: {tone}",
+    "region_framing": "attributed or hedged in {region}: {hedged}"
+  }
+}

@@ -95,7 +95,7 @@ BUILTIN_COMMAND_MODULES: tuple[str, ...] = ("tracehound.runs", "tracehound.profi
                                             "tracehound.analyse.trace", "tracehound.analyse.rank",
                                             "tracehound.analyse.tone", "tracehound.analyse.claims",
                                             "tracehound.analyse.resolve", "tracehound.analyse.language",
-                                            "tracehound.analyse.search")
+                                            "tracehound.analyse.search", "tracehound.report.export")
 
 
 def load_builtin_commands() -> None:

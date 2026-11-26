@@ -174,6 +174,8 @@ def _params(name: str, documents: list[dict], source_keys: list[str]) -> list[di
     elif rest == {"vector", "k", "floor"}:
         sets = [{"vector": [1.0] + [0.0] * 255, "k": 5, "floor": 0.0},
                 {"vector": [0.0] * 255 + [1.0], "k": 1, "floor": 0.775}]
+    elif rest == {"min_n"}:
+        sets = [{"min_n": 1}, {"min_n": 2}]
     else:
         raise AssertionError(f"no parameters known for read query {name}: {sorted(info_params)}")
     out = [{**s, **extra} for s in sets]
