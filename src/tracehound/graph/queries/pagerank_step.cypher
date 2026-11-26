@@ -1,7 +1,7 @@
 // does: computes one PageRank iteration into pr_next on every member: teleport share, damped in-flow from citing members by pair weight over out-weight, and the dangling mass spread evenly
 // params: $damping, $n, $dangling, $weighted
 // mode: write
-MATCH (v)
+MATCH (v:Document|Source)
 WHERE v.pr_member = true
 OPTIONAL MATCH (u)-[r:CITES]->(v)
 WHERE u.pr_member = true AND u <> v

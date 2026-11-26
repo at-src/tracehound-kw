@@ -4,6 +4,6 @@
 MATCH (d:Document {counted: true})
 SET d.pr_member = true
 WITH count(d) AS ignored
-MATCH (:Document {counted: true})-[:CITES]->(t)
+MATCH (:Document {counted: true})-[:CITES]->(t:Document|Source)
 WITH DISTINCT t
 SET t.pr_member = true

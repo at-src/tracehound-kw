@@ -291,18 +291,19 @@ def _leader_rows(store: GraphStore, vector: list[float], leaders: int, k_max: in
     """Leader rows to decide on exactly: index candidates down to ``threshold - CANDIDATE_MARGIN``.
 
     The vector index search is exact and filters on ``leader`` before its
-    LIMIT. When it returns a full window of ``k`` leaders, all of them within
-    the margin, while more leaders exist, a leader outside the window might
-    still reach the threshold, so every leader is read instead.
+    LIMIT; ``leader_candidates`` drops the leaders below the floor in the
+    graph, so only kept leaders' embeddings are returned. When every one of
+    the ``k`` searched leaders is kept while more leaders exist, a leader
+    outside the window might still reach the threshold, so every leader is
+    read instead.
     """
     k = min(leaders, k_max)
     if k < 1:
         return []
-    rows = store.read("leader_candidates", {"vector": vector, "k": k})
-    floor = threshold - CANDIDATE_MARGIN
     # The index's cosine score is (1 + cosine) / 2.
-    kept = [r for r in rows if 2.0 * float(r["score"]) - 1.0 >= floor]
-    if len(rows) == k and len(kept) == k and leaders > k:
+    floor = (1.0 + threshold - CANDIDATE_MARGIN) / 2.0
+    kept = store.read("leader_candidates", {"vector": vector, "k": k, "floor": floor})
+    if len(kept) == k and leaders > k:
         return store.read("leader_embeddings")
     return kept
 
