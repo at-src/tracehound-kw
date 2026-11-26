@@ -23,6 +23,10 @@
     "4.3 Write property test for delimiting": {
       "status": "passed",
       "lastRunTimestamp": 1795706788739
+    },
+    "10.2 Implement claim grouping through Relate's vector index, with the equivalence property test and the Relate index check": {
+      "status": "passed",
+      "lastRunTimestamp": 1795724399121
     }
   },
   "executionHistory": {
@@ -1011,6 +1015,73 @@
         "executionId": "145d6703-c495-4f6b-b5df-33095b20ee9e",
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795717419853
+      }
+    ],
+    "10.1 Implement Text and Sentence storage and indexes": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795720953335
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795722154280
+      }
+    ],
+    "10.4 Remove the excerpt cap in collect and the clipping code paths": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795720953776
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795722154358
+      }
+    ],
+    "10.2 Implement claim grouping through Relate's vector index, with the equivalence property test and the Relate index check": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795722154641
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795724428651
+      }
+    ],
+    "10.3 Implement the `search` subcommand": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795722154713
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795724429736
+      }
+    ],
+    "10.5 Checkpoint: Part 10": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795724430215
+      },
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795725983190
+      }
+    ],
+    "10. Full local text, reader pages and Relate-native search": [
+      {
+        "executionId": "1fda4a11-2ea9-4dfa-8286-5512cda23a82",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795725983240
       }
     ]
   }

@@ -489,8 +489,8 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 5, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-5.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Full local text, reader pages and Relate-native search
-  - [ ] 10.1 Implement Text and Sentence storage and indexes
+- [x] 10. Full local text, reader pages and Relate-native search
+  - [x] 10.1 Implement Text and Sentence storage and indexes
     - Schema files `schema/08_sentence_embedding.cypher` (vector index on `Sentence.embedding`, 256 dimensions, cosine, replacing the unused `Document.embedding` index), `10_text_doc.cypher`, `11_sentence_key.cypher`, `12_text_fulltext.cypher`, `13_sentence_fulltext.cypher`; `ensure_schema` stays idempotent
     - Query files `upsert_texts`, `upsert_sentences` (`vector(…, 256, FLOAT32)`), `set_sentence_groups`; remove `embedding` from `upsert_documents` and the `Document` rows
     - Collect writes `(Document)-[:HAS_TEXT]->(Text {doc_id, text})` for every document read in full or in part, text identical to `collect/extracted.jsonl`; claims writes `(Document)-[:HAS_SENTENCE]->(Sentence {key, doc_id, index, text, published_at, embedding})` for every subject sentence with `HashedEmbedder`
@@ -498,29 +498,29 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Tests: design Property 57 (Export leaves out Text and Sentence nodes) as an ordinary test with fixtures, not a property test; reruns leave the graph unchanged; one `Text` per document read in full or in part and none for others
     - _Requirements: 3.10, 13.1, 13.4, 27.5, 27.9, 49.1, 49.2_
 
-  - [ ] 10.2 Implement claim grouping through Relate's vector index, with the equivalence property test and the Relate index check
+  - [x] 10.2 Implement claim grouping through Relate's vector index, with the equivalence property test and the Relate index check
     - `group_sentences_indexed` and `extend_groups_indexed` in `analyse/claims.py` (Algorithm A5, production path): leaders from `leader_candidates.cypher` (`SEARCH` over `Sentence {leader: true}`), candidates kept down to threshold − 0.05, threshold 0.6 and ties on exact cosine of the stored FLOAT32 values, earliest-created leader on ties, sentences in publication time, document id, index order; `sentence_count.cypher` for `k`; exact fallback over `leader_embeddings.cypher`; `group_id` and `leader` written onto every `Sentence`
     - The `claims` stage and `update` use the indexed path; `group_sentences` stays as the reference used only in tests
     - Relate check: with a scratch store in `scratch/`, test whether vector `SEARCH` is exact or approximate on the installed Relate and how the `leader` filter combines with it, set `K_ALL` from the result, and record it in `docs/reviews/relate-checks.md` (design Q23)
     - Property test for **Property 55: Vector-index grouping equals reference grouping**, tag `# tracehound-v1 Property 55: Vector-index grouping equals reference grouping`; the reference runs on the stored FLOAT32 values read back from the graph; generated sets include more leaders than `k` and equal similarities to two leaders; uses the store, `deadline=None`
     - _Requirements: 23.2, 23.6, 49.3, 49.4, 49.5, 49.6_
 
-  - [ ] 10.3 Implement the `search` subcommand
+  - [x] 10.3 Implement the `search` subcommand
     - `analyse/search.py` (Component 4.7) and query files `search_texts` and `search_sentences`; `tracehound search <run> "<text>" [--kind documents|sentences|both] [--limit N] [--json]`
     - Full-text over `Document` headline and summary and `Text.text`; vector `SEARCH` over `Sentence.embedding` with the query embedded by `HashedEmbedder`; each hit with document id, headline, url, source, date, score, the matched sentence and its claim key when it carries one; order score descending, then document id, then sentence key; read-only open; LOCKED when a writer holds the graph; USAGE on empty or whitespace-only text
     - Rewrite `similar_documents.cypher` over `Sentence.embedding`
     - Tests: design Property 56 (Search is deterministic and read-only) as an ordinary test with fixtures, not a property test; same hits in the same order on two calls; SHA-256 of the `.rl` file unchanged; LOCKED and USAGE cases; `--json` output
     - _Requirements: 49.7, 49.8, 49.9, 49.10, 49.11, 1.1_
 
-  - [ ] 10.4 Remove the excerpt cap in collect and the clipping code paths
+  - [x] 10.4 Remove the excerpt cap in collect and the clipping code paths
     - Remove `ExcerptSettings`, the `[excerpts]` table and `clip_excerpts`; an `[excerpts]` table in `run.toml` exits USAGE; headline, summary and `CARRIES` quotes stored as extracted, uncut; the tone stage reads the stored summary
     - Keep the summary length setting: `trim_words(text, n)` in `collect/excerpts.py` and `[report] summary_words` (default 60, whole number of at least 1) in `ReportSettings` with its validation
     - Rewrite the Property 36 test (task 2.13) to the summary-length rule and update the unit tests of tasks 1.6 and 2.14 that checked the cap
     - _Requirements: 13.2, 13.4, 13.5, 13.6, 13.7, 13.8_
 
-  - [ ] 10.5 Checkpoint: Part 10
+  - [x] 10.5 Checkpoint: Part 10
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
-    - Run the `reviewer` agent on Part 10, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-5a.md`
+    - Run the `reviewer` agent on Part 10, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-10.md`
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 6. Part 6: Report
