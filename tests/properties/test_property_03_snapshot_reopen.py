@@ -98,7 +98,7 @@ def _run(name: str, generation: int):
 
 @st.composite
 def graphs(draw):
-    """A valid synthetic graph: sources, documents, PUBLISHED links and Run nodes."""
+    """A valid synthetic graph: sources, documents, PUBLISHED links, CITES edges and Run nodes."""
     source_keys = draw(st.lists(_SLUG, unique=True, max_size=5))
     doc_ids = draw(st.lists(st.integers(min_value=0, max_value=10**15), unique=True, max_size=8))
     doc_ids = [f"d-{i:016d}" for i in doc_ids]
@@ -111,32 +111,69 @@ def graphs(draw):
             unique=True, max_size=12,
         ))
         published = [{"source_key": s, "document_id": d} for s, d in pairs]
+    cites_doc, cites_source = [], []
+    if doc_ids:
+        doc_pairs = draw(st.lists(
+            st.tuples(st.sampled_from(doc_ids), st.sampled_from(doc_ids)).filter(lambda p: p[0] != p[1]),
+            unique=True, max_size=10,
+        ))
+        cites_doc = [_cites(draw, a, {"to_id": b}) for a, b in doc_pairs]
+        if source_keys:
+            source_pairs = draw(st.lists(
+                st.tuples(st.sampled_from(doc_ids), st.sampled_from(source_keys)), unique=True, max_size=6,
+            ))
+            cites_source = [_cites(draw, a, {"to_key": k}) for a, k in source_pairs]
     name = draw(_SLUG)
     generations = draw(st.integers(min_value=0, max_value=3))
     runs = [(f"{name}-g{g:04d}", draw(_run(name, g))) for g in range(1, generations + 1)]
-    return sources, documents, published, runs
+    return sources, documents, published, runs, cites_doc, cites_source
 
 
-def _params(name: str, documents: list[dict]) -> list[dict | None]:
-    """Parameter sets to run read query ``name`` with."""
-    info_params = {q.name: q.params for q in list_queries()}[name]
+def _cites(draw, from_id: str, target: dict) -> dict:
+    """One CITES row from ``from_id`` to ``target`` (``to_id`` or ``to_key``)."""
+    return {"from_id": from_id, **target,
+            "kind": draw(st.sampled_from(["link", "credit", "first_credit", "reference"])),
+            "resolution": draw(st.sampled_from(["url", "domain", "host", "name", "external_id"])),
+            "evidence": draw(_TEXT), "count": draw(st.integers(min_value=1, max_value=5)),
+            "sentence_indexes": draw(st.lists(st.integers(min_value=0, max_value=50), max_size=3)),
+            "later": draw(st.booleans())}
+
+
+LIMIT = 1000
+UNKNOWN_ID = "d-unknown"
+
+
+def _params(name: str, documents: list[dict], source_keys: list[str]) -> list[dict | None]:
+    """Parameter sets to run read query ``name`` with; a read query with unknown parameters fails the test."""
+    info_params = set({q.name: q.params for q in list_queries()}[name])
     if not info_params:
         return [None]
-    if info_params == ("url",):
+    if info_params == {"url"}:
         urls = {d["url"] for d in documents}
         urls |= {d["canonical_url"] for d in documents if d["canonical_url"]}
         urls |= {u for d in documents for u in d["copy_urls"]}
         urls.add("https://nowhere.test/")
         return [{"url": u} for u in sorted(urls)]
-    raise AssertionError(f"no parameters known for read query {name}: {info_params}")
+    ids = sorted(d["id"] for d in documents) + [UNKNOWN_ID]
+    if info_params == {"limit"}:
+        return [{"limit": LIMIT}]
+    if info_params == {"id"}:
+        return [{"id": i} for i in ids]
+    if info_params == {"id", "limit"}:
+        return [{"id": i, "limit": LIMIT} for i in ids]
+    if info_params == {"from", "to"}:
+        targets = ids + sorted(source_keys)
+        starts = list(dict.fromkeys(ids[:3] + [UNKNOWN_ID]))
+        return [{"from": a, "to": b} for a in starts for b in targets]
+    raise AssertionError(f"no parameters known for read query {name}: {sorted(info_params)}")
 
 
-def _results(store, documents: list[dict]) -> dict:
+def _results(store, documents: list[dict], source_keys: list[str]) -> dict:
     out = {}
     for info in list_queries():
         if info.mode != "read":
             continue
-        for params in _params(info.name, documents):
+        for params in _params(info.name, documents, source_keys):
             key = (info.name, tuple(sorted((params or {}).items())))
             out[key] = store.read(info.name, params)
     return out
@@ -146,7 +183,8 @@ def _results(store, documents: list[dict]) -> dict:
 @given(graphs())
 def test_save_snapshot_and_reopen_give_same_query_results(graph):
     """Every read query returns the same rows after close and reopen, and from a snapshot (Requirements 3.13, 32.1)."""
-    sources, documents, published, runs = graph
+    sources, documents, published, runs, cites_doc, cites_source = graph
+    keys = [s["key"] for s in sources]
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "graph.rl"
         store = open_store(path)
@@ -155,15 +193,17 @@ def test_save_snapshot_and_reopen_give_same_query_results(graph):
             store.write("upsert_sources", sources)
             store.write("upsert_documents", documents)
             store.write("upsert_published", published)
+            store.write("upsert_cites_doc", cites_doc)
+            store.write("upsert_cites_source", cites_source)
             for run_id, props in runs:
                 store.run("upsert_run", {"id": run_id, "props": props})
-            before = _results(store, documents)
+            before = _results(store, documents, keys)
         finally:
             store.close()
 
         reopened = open_store(path, read_only=True)
         try:
-            after_reopen = _results(reopened, documents)
+            after_reopen = _results(reopened, documents, keys)
         finally:
             reopened.close()
         assert after_reopen == before
@@ -172,7 +212,7 @@ def test_save_snapshot_and_reopen_give_same_query_results(graph):
         snapshot_store(path, target)
         snap = open_store(target, read_only=True)
         try:
-            from_snapshot = _results(snap, documents)
+            from_snapshot = _results(snap, documents, keys)
         finally:
             snap.close()
         assert from_snapshot == before
