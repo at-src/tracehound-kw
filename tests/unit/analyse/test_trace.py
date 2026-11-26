@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 import tempfile
-from collections import deque
 from pathlib import Path
 
+import networkx as nx
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -47,27 +47,11 @@ def build(store, docs, edges, source_edges=(), later=()):
     store.write("upsert_cites_source", [_edge(a) | {"to_key": k} for a, k in source_edges])
 
 
-def bfs(start, adjacency):
-    """Shortest hop count from ``start`` to every node reached within MAX_HOPS, ``start`` excluded."""
-    depth = {start: 0}
-    queue = deque([start])
-    while queue:
-        node = queue.popleft()
-        if depth[node] == MAX_HOPS:
-            continue
-        for nxt in sorted(adjacency.get(node, ())):
-            if nxt not in depth:
-                depth[nxt] = depth[node] + 1
-                queue.append(nxt)
+def within_hops(graph, start):
+    """Shortest hop count from ``start`` to every node networkx reaches within MAX_HOPS, ``start`` excluded."""
+    depth = dict(nx.single_source_shortest_path_length(graph, start, cutoff=MAX_HOPS))
     del depth[start]
     return depth
-
-
-def adjacency(edges, reverse=False):
-    out: dict[str, set[str]] = {}
-    for a, b in edges:
-        out.setdefault(b if reverse else a, set()).add(a if reverse else b)
-    return out
 
 
 # A chain h0 -> ... -> h7 (7 hops), a diamond d1 -> {d2, d3} -> d4, a cycle c1 -> c2 -> c3 -> c1,
@@ -130,6 +114,16 @@ def test_claim_queries_return_no_rows_without_claims(store):
     assert store.read("origin", {"limit": 10}) == []
 
 
+def test_self_loop_citation_is_not_written(store):
+    """A CITES row from a document to itself is refused, so the CITES count is unchanged (Requirements 17.6-17.9)."""
+    def cites():
+        return sum(1 for r in store.read("graph_relationships") if r["type"] == "CITES")
+
+    before = cites()
+    store.write("upsert_cites_doc", [_edge("d1", kind="reference") | {"to_id": "d1"}])
+    assert cites() == before
+
+
 @st.composite
 def graphs(draw):
     n = draw(st.integers(1, 8))
@@ -144,13 +138,17 @@ def graphs(draw):
 
 @settings(max_examples=100, deadline=None)
 @given(graph=graphs())
-def test_traversal_matches_bfs(graph):
-    """upstream, downstream, reach and reach_of equal a breadth-first search over the same edges within 6 hops
-    (Requirements 18.1-18.6, 46.7)."""
+def test_traversal_matches_networkx(graph):
+    """upstream, downstream, reach and reach_of equal networkx shortest path lengths over the same edges within
+    6 hops (Requirements 18.1-18.6, 46.7)."""
     docs, edges, sources = graph
     counted = {i for i, (c, _) in docs.items() if c}
-    forward = adjacency(list(edges) + list(sources))
-    backward = adjacency(edges, reverse=True)
+    forward = nx.DiGraph()
+    forward.add_nodes_from(docs)
+    forward.add_edges_from(list(edges) + list(sources))
+    backward = nx.DiGraph()
+    backward.add_nodes_from(docs)
+    backward.add_edges_from((b, a) for a, b in edges)
     with tempfile.TemporaryDirectory() as tmp:
         s = open_store(Path(tmp) / "g.rl")
         try:
@@ -159,8 +157,8 @@ def test_traversal_matches_bfs(graph):
             reach = {r["id"]: (r["direct"], r["total"]) for r in s.read("reach", {"limit": 100})}
             for d in docs:
                 up = {r["node"]: r["depth"] for r in s.read("upstream", {"id": d, "limit": 100})}
-                assert up == bfs(d, forward)
-                down_expected = {k: v for k, v in bfs(d, backward).items() if k in counted}
+                assert up == within_hops(forward, d)
+                down_expected = {k: v for k, v in within_hops(backward, d).items() if k in counted}
                 down = {r["id"]: r["depth"] for r in s.read("downstream", {"id": d, "limit": 100})}
                 assert down == down_expected
                 direct = len({a for a, b in edges if b == d and a != d and a in counted})
