@@ -73,3 +73,30 @@ def network_guard(monkeypatch: pytest.MonkeyPatch):
 
     if blocked:
         pytest.fail("network access outside 127.0.0.1:\n" + "\n".join(blocked), pytrace=False)
+
+
+FAKE_ADAPTER_ENTRY_POINT = "tests.fakes.adapter:FakeAdapter"
+
+
+@pytest.fixture
+def fake_adapter(monkeypatch: pytest.MonkeyPatch):
+    """Register the fake adapter, alone, as the process's adapter registry for one test.
+
+    The registry is built through the real loader and registration checks from
+    a test-only entry point named ``fake``; no entry point is added to
+    ``pyproject.toml``. Yields the registered ``FakeAdapter`` instance, whose
+    records the test may load. The registry is reset before and after.
+    """
+    import importlib.metadata  # noqa: PLC0415
+
+    from tracehound.adapters import registry  # noqa: PLC0415
+
+    registry.reset_registry()
+    point = importlib.metadata.EntryPoint(name="fake", value=FAKE_ADAPTER_ENTRY_POINT,
+                                          group=registry.ENTRY_POINT_GROUP)
+    loaded = registry.load_registry([point])
+    if loaded.rejected:
+        pytest.fail(f"the fake adapter failed registration: {loaded.rejected['fake'].problems}", pytrace=False)
+    monkeypatch.setattr(registry, "_current", loaded)
+    yield loaded.adapters["fake"]
+    registry.reset_registry()
