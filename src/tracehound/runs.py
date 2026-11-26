@@ -248,8 +248,10 @@ def _record_skips(store: GraphStore, run_node: Mapping[str, Any], skipped: Mappi
                              "props": {"analyses_skipped": json.dumps(merged, sort_keys=True)}})
 
 
-def _record_ran(store: GraphStore, run_node: Mapping[str, Any], names: list[str]) -> list[str]:
-    ran = list(run_node.get("analyses_ran") or [])
+def _record_ran(store: GraphStore, run_node: Mapping[str, Any], names: list[str],
+                replace: tuple[str, ...] = ()) -> list[str]:
+    """Add ``names`` to ``analyses_ran``, first removing every analysis in ``replace`` (the stage's own)."""
+    ran = [name for name in (run_node.get("analyses_ran") or []) if name not in replace]
     for name in names:
         if name not in ran:
             ran.append(name)
@@ -321,7 +323,8 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
        analyses that the body reports as ran (``StageOutcome.ran``; all of
        them when it reports none) are added to ``analyses_ran``, each at most
        once (Requirement
-       6.5); any other exit code leaves ``analyses_ran`` unchanged (Requirement
+       6.5); when the body reports what ran, the stage's own analyses already
+       in ``analyses_ran`` are removed first, and other stages' are kept; any other exit code leaves ``analyses_ran`` unchanged (Requirement
        6.7). OK, PARTIAL, AWAITING_MODEL and ERROR are recorded in
        ``manifest.json``; USAGE, LOCKED and NOT_APPROVED leave it unchanged.
        The record is merged into ``manifest.json`` as it stands after the
@@ -401,7 +404,10 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
 
         exit_code = ExitCode(outcome.exit_code)
         names = [spec.name for spec in running if outcome.ran is None or spec.name in outcome.ran]
-        if exit_code == ExitCode.OK and names:
+        if exit_code == ExitCode.OK and outcome.ran is not None:
+            # The body reported what ran: the stage's own analyses are replaced, others kept.
+            _record_ran(store, run_node, names, replace=tuple(spec.name for spec in declared))
+        elif exit_code == ExitCode.OK and names:
             _record_ran(store, run_node, names)
         finish(exit_code, names if exit_code == ExitCode.OK else None)
         result = {"stage": stage, "skipped": False} | dict(outcome.result)

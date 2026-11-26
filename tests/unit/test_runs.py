@@ -161,6 +161,19 @@ def test_stage_with_several_analyses_adds_each(run_dir):
     assert _run_node(run_dir)["analyses_ran"] == ["resolution", "statements"]
 
 
+def test_reported_analyses_replace_the_stages_own(run_dir):
+    """A body that reports which analyses ran replaces its stage's analyses in analyses_ran; analyses
+    of other stages are kept (Requirement 6.5)."""
+    _finish(run_dir, "collect", "cite", "claims")
+    run_stage("tone", run_dir, NEWS, _ok_body([]), clock=_clock)
+    run_stage("resolve", run_dir, NEWS, _ok_body([]), clock=_clock)
+    assert _run_node(run_dir)["analyses_ran"] == ["tone", "resolution", "statements"]
+    run_stage("resolve", run_dir, NEWS, lambda ctx: StageOutcome(ran=["resolution"]), clock=_clock)
+    assert _run_node(run_dir)["analyses_ran"] == ["tone", "resolution"]
+    run_stage("resolve", run_dir, NEWS, lambda ctx: StageOutcome(ran=[]), clock=_clock)
+    assert _run_node(run_dir)["analyses_ran"] == ["tone"]
+
+
 def test_partly_applying_stage_runs_and_records_the_skipped_analysis(run_dir):
     """Analyses of a running stage that do not apply are recorded as skipped and not added to
     analyses_ran (Requirement 6.6)."""
