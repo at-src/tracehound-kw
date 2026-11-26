@@ -197,7 +197,7 @@ class QueryLoader:
         )
 
     def _file(self, directory: Traversable | Path, name: str) -> Traversable | Path:
-        if not isinstance(name, str) or not _NAME.match(name):
+        if not isinstance(name, str) or not _NAME.fullmatch(name):
             raise KeyError(name)
         candidate = directory.joinpath(name + QUERY_SUFFIX)
         if not candidate.is_file():

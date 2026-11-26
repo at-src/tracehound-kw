@@ -234,7 +234,7 @@ def _check_one(path: Path, file: str, data: dict[str, Any] | None, read_problems
 
     key = _required_string(clean, "key", file, problems)
     if key is not None:
-        if not KEY_PATTERN.match(key):
+        if not KEY_PATTERN.fullmatch(key):
             problems.append(ProfileProblem(file, "key", f"key {key!r} must match ^[a-z0-9_]{{2,32}}$"))
         if key != stem:
             problems.append(ProfileProblem(file, "key", f"key {key!r} must equal the file name {stem!r}"))

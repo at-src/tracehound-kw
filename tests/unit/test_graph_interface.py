@@ -57,6 +57,22 @@ def test_unknown_name_raises_key_error_naming_it(loader, name):
     assert caught.value.args == (name,)
 
 
+class _UntouchableRoot:
+    """A query root that fails the test if the loader looks anything up in it."""
+
+    def joinpath(self, *parts):
+        raise AssertionError(f"loader looked up {parts!r}")
+
+
+@pytest.mark.parametrize("name", ["item_count\n", "item_count\r\n", "../item_count"])
+def test_invalid_name_is_refused_before_any_file_lookup(name):
+    """A name that is not wholly letters, digits and '_' (a trailing newline included) raises KeyError
+    before the loader looks for a file (Requirement 3.4)."""
+    with pytest.raises(KeyError) as caught:
+        QueryLoader(_UntouchableRoot()).load(name)
+    assert caught.value.args == (name,)
+
+
 def test_package_loader_unknown_name_raises_key_error():
     """The package-resources loader raises KeyError for an unknown name (Requirements 3.2, 3.4)."""
     with pytest.raises(KeyError):

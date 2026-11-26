@@ -146,6 +146,17 @@ min_interval_seconds = 0.5
     assert "examplewire.toml" in problems[2].message
 
 
+def test_key_with_trailing_newline_fails_the_pattern(folder, lookup):
+    """A key ending in a newline does not match ^[a-z0-9_]{2,32}$ and is reported as such, besides
+    differing from the file name (Requirements 14.2, 14.6)."""
+    _write(folder, "newline", VALID.format(key="newline\\n", adapter="stub"))
+
+    messages = [p.message for p in check_profile(folder / "newline.toml", adapters=lookup) if p.field == "key"]
+
+    assert len(messages) == 2
+    assert "must match" in messages[0] and "must equal the file name" in messages[1]
+
+
 def test_required_fields_are_named(folder, lookup):
     """A profile missing its shared fields names each missing field (Requirements 14.2, 14.6)."""
     _write(folder, "empty", 'region = "nowhere"\n')
