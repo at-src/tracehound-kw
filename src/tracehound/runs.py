@@ -252,13 +252,39 @@ def _record_ran(store: GraphStore, run_node: Mapping[str, Any], names: list[str]
     return ran
 
 
+def _manifest_generation(manifest: Mapping[str, Any]) -> int | None:
+    """The highest generation recorded in ``manifest.json``, or ``None`` when it records none."""
+    numbers = [int(g) for g in manifest.get("generations", {}) if str(g).isdigit()]
+    return max(numbers) if numbers else None
+
+
+def _graph_generation(run_dir: Path, run: str) -> int:
+    """The latest generation from the graph, through a read-only open that is closed again."""
+    store = open_store(graph_path(run_dir), read_only=True)
+    try:
+        return int(_latest_run(store, run)["generation"])
+    finally:
+        store.close()
+
+
+def _check_order(manifest: Mapping[str, Any], generation: int, stage: str) -> None:
+    missing = missing_prerequisite(manifest, generation, stage)
+    if missing is not None:
+        raise UsageError(f"stage {stage} needs stage {missing} to finish first in generation {generation}; "
+                         f"run {missing} first", code="usage.stage_order", field=missing)
+
+
 def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody, *,
               clock: Clock = _utc_now) -> CommandResult:
     """Run one stage of the run in ``run_dir`` with the shared checks and records.
 
     1. A stage whose prerequisite stage has not finished in the current
        generation is refused with USAGE naming the missing stage; the graph and
-       the run folder are left unchanged (Requirement 1.7).
+       the run folder are left unchanged (Requirement 1.7). The check uses
+       ``manifest.json`` (and, only when the manifest records no generation, a
+       read-only open of the graph that is closed again) before the graph is
+       opened for writing, so a refused stage never writes to the ``.rl`` file
+       and is refused even while another connection holds the graph.
     2. A stage whose analyses all fail ``applies`` is skipped: the reason is
        recorded in ``manifest.json`` and in ``analyses_skipped`` on the latest
        ``Run`` node, the result carries ``"skipped": true`` and the reason, and
@@ -281,18 +307,22 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
     if not graph_path(run_dir).is_file():
         raise UsageError(f"run {run!r} has no graph file {graph_path(run_dir).name}; run init first",
                          code="usage.run", field="run")
+    expected = _manifest_generation(manifest)
+    if expected is None:
+        expected = _graph_generation(run_dir, run)
+    _check_order(manifest, expected, stage)
+
+    declared = analyses_for_stage(stage)
+    reasons = {spec.name: reason for spec in declared if (reason := skip_reason(spec, adapter)) is not None}
+    running = tuple(spec for spec in declared if spec.name not in reasons)
+
     store = open_store(graph_path(run_dir))
     try:
         run_node = _latest_run(store, run)
         generation = int(run_node["generation"])
-        missing = missing_prerequisite(manifest, generation, stage)
-        if missing is not None:
-            raise UsageError(f"stage {stage} needs stage {missing} to finish first in generation {generation}; "
-                             f"run {missing} first", code="usage.stage_order", field=missing)
-
-        declared = analyses_for_stage(stage)
-        reasons = {spec.name: reason for spec in declared if (reason := skip_reason(spec, adapter)) is not None}
-        running = tuple(spec for spec in declared if spec.name not in reasons)
+        if generation != expected:
+            # The graph is ahead of or behind manifest.json; the graph's generation decides.
+            _check_order(manifest, generation, stage)
 
         if declared and not running:
             reason = "; ".join(reasons[spec.name] for spec in declared)

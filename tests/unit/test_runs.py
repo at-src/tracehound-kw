@@ -282,3 +282,24 @@ def test_stage_without_analyses_runs_without_touching_analyses_ran(run_dir):
     assert outcome.exit_code == ExitCode.OK and len(calls) == 1 and calls[0].analyses == ()
     assert not _run_node(run_dir)["analyses_ran"]
     assert stage_status(read_manifest(run_dir), 1, "collect") == "ok"
+
+
+def test_out_of_order_stage_leaves_graph_file_byte_identical(run_dir):
+    """A refused out-of-order stage leaves the .rl file byte for byte as it was (Requirement 1.7)."""
+    before = graph_path(run_dir).read_bytes()
+    with pytest.raises(UsageError) as caught:
+        run_stage("tone", run_dir, NEWS, _ok_body([]), clock=_clock)
+    assert caught.value.field == "collect"
+    assert graph_path(run_dir).read_bytes() == before
+
+
+def test_out_of_order_stage_is_usage_while_a_reader_holds_the_graph(run_dir):
+    """With a read-only connection open on the graph, an out-of-order stage exits USAGE naming the
+    missing stage, not LOCKED (Requirement 1.7)."""
+    reader = open_store(graph_path(run_dir), read_only=True)
+    try:
+        with pytest.raises(UsageError) as caught:
+            run_stage("tone", run_dir, NEWS, _ok_body([]), clock=_clock)
+    finally:
+        reader.close()
+    assert caught.value.field == "collect" and "stage collect" in caught.value.message
