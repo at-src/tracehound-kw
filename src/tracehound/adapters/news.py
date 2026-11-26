@@ -72,6 +72,13 @@ from tracehound.collect.records import (
     MethodReport,
     doc_id,
 )
+from tracehound.collect.wayback import (
+    ARCHIVED,
+    WAYBACK_METHOD,
+    fallback_applies,
+    read_with_fallback,
+    wayback_listing_entries,
+)
 from tracehound.config import Subject, count_mentions
 
 if TYPE_CHECKING:
@@ -353,10 +360,26 @@ class NewsAdapter:
 
     def read(self, candidate: Candidate, profile: SourceProfile, window: Window,
              fetcher: Fetcher) -> ExtractedDocument | Unreadable:
-        """Fetch and extract one story. Requirements 16.1-16.8, 10.5, 48.7."""
+        """Fetch and extract one story. Requirements 16.1-16.8, 10.5, 48.7.
+
+        With the archive fallback on (the fetcher's settings), a page that could
+        not be read directly for an eligible reason is read from its archived
+        capture. Requirements 7.15, 48.2-48.10.
+        """
+        if fetcher.settings.archive_fallback:
+            return read_with_fallback(candidate, profile, window, fetcher, fetcher.settings, self._read_page,
+                                      markers=_profile_markers(profile))
+        return self._read_page(candidate, profile, window, fetcher)
+
+    def _read_page(self, candidate: Candidate, profile: SourceProfile, window: Window, fetcher: Fetcher,
+                   fetched: FetchResult | None = None) -> ExtractedDocument | Unreadable:
+        """Fetch and extract one page; extract ``fetched`` instead when it is given (an archived capture)."""
         markers = _profile_markers(profile)
-        result = fetcher.fetch(candidate.url, kind="page", host_interval=profile.access.min_interval_seconds,
-                               markers=markers)
+        if fetched is not None:
+            result = fetched
+        else:
+            result = fetcher.fetch(candidate.url, kind="page", host_interval=profile.access.min_interval_seconds,
+                                   markers=markers)
         if result.outcome != "ok":
             return Unreadable(candidate, result.outcome, None if result.outcome == "robots" else result)
         extraction_table = profile.adapter_section.get("extraction", {}) or {}
@@ -483,7 +506,7 @@ class _Discovery:
 
     # -- entries -----------------------------------------------------------
 
-    def _consider(self, entry: ListingEntry, method: str, report: MethodReport) -> bool:
+    def _consider(self, entry: ListingEntry, method: str, report: MethodReport, access: str = "direct") -> bool:
         """Decide one entry; True when it is a new on-domain URL (a candidate or a counted skip)."""
         canonical = canonicalise_url(entry.url, self.profile)
         if canonical in self.seen or not on_domains(canonical, self.profile.domains):
@@ -509,7 +532,7 @@ class _Discovery:
         result.candidates.append(Candidate(
             source=self.profile.key, url=entry.url, canonical_url=canonical, listed_date=listed,
             listed_title=entry.title, method=method, listing_url=entry.listing_url, payload_path=None,
-            found_by="search" if method == SEARCH_METHOD else "listing", access="direct"))
+            found_by="search" if method == SEARCH_METHOD else "listing", access=access))
         report.candidates_added += 1
         return True
 
@@ -579,6 +602,12 @@ class _Discovery:
                 self._run_search(report)
             else:
                 self._run_listing(method, report)
+        if self.settings.archive_fallback and any(fallback_applies(f, self.settings) for f in self.failures):
+            report = MethodReport(WAYBACK_METHOD)
+            self.result.methods.append(report)
+            for entry in wayback_listing_entries(self.profile, self.failures, self.window, self.settings,
+                                                 self.fetcher, report):
+                self._consider(entry, WAYBACK_METHOD, report, access=ARCHIVED)
         self.result.candidates.sort(key=lambda c: (c.listed_date or datetime.date.max, c.canonical_url))
         self.result.listing_failures = list(self.failures)  # type: ignore[attr-defined]
         return self.result
