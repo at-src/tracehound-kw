@@ -37,6 +37,8 @@ Problems returned by `check_profile` use the form `"field: message"`, for exampl
 
 Every network read goes through the shared fetcher passed to `discover`, `read` and `cited_documents`. An adapter never opens connections itself.
 
+The news adapter's profile field `[extraction].drop_selectors` supports simple selectors only: a tag (`aside`), a class (`.related`), an id (`#comments`) or a tag with a class (`div.promo`).
+
 ### Registering an adapter
 
 Adapters are registered under the `tracehound.adapters` entry-point group. The entry-point name is the adapter name used in `run.adapter` and in the `adapter` field of source profiles. The value points to a callable that takes no arguments and returns the adapter, usually the adapter class. In the adapter package's `pyproject.toml`:

@@ -20,14 +20,28 @@ tracehound/
 │   │   └── queries/        # one .cypher file per query, loaded by name
 │   │       └── schema/     # constraints and indexes, applied in file order
 │   ├── collect/            # discovery, fetching, extraction, dedup
-│   │   └── records.py      # shared collection records
+│   │   ├── fetch.py        # polite fetcher: robots.txt, rate limits, caps, access markers, disk cache
+│   │   ├── records.py      # shared collection records
+│   │   ├── rows.py         # document and source rows for the graph
+│   │   ├── run.py          # collection driver and the `collect` subcommand
+│   │   ├── dedup.py        # URL canonicalisation and copy collapse
+│   │   ├── relevance.py    # relevance filter: subject mentions
+│   │   ├── completeness.py # per-source completeness records
+│   │   ├── excerpts.py     # excerpt limits for text stored in the graph
+│   │   ├── primary.py      # primary documents (filings, statements, datasets) cited by coverage
+│   │   ├── link_list.py    # recall against a link list
+│   │   ├── listings.py     # news sitemaps, sitemap indexes, RSS, HTML listings, site search
+│   │   ├── extract_html.py # article text and metadata through trafilatura
+│   │   └── wayback.py      # opt-in archive fallback (Wayback CDX and availability API)
 │   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
+│   │   ├── sentences.py    # rule-based sentence splitting
 │   │   └── lexicons/       # core word lists (.toml)
 │   ├── model/              # model providers: agent batch files, HTTP, fake
 │   │   └── prompts/        # prompt templates (.txt)
 │   ├── adapters/
 │   │   ├── base.py         # adapter interface and registry: entry-point loading, get_adapter, rejected adapters, `adapters` subcommand
 │   │   ├── news.py         # news adapter
+│   │   ├── news_seeds.py   # news seed URLs and the upstream walk
 │   │   ├── papers.py       # papers adapter (OpenAlex)
 │   │   └── lexicons/       # adapter word lists (.toml)
 │   ├── report/
@@ -41,7 +55,10 @@ tracehound/
 │   ├── conftest.py         # blocks sockets to any host other than 127.0.0.1
 │   ├── unit/               # mirrors the package layout
 │   ├── properties/         # Hypothesis property tests
+│   ├── integration/        # end-to-end runs over local HTTP servers, marked `integration`
 │   ├── fakes/              # fake adapter, fetcher and model provider
+│   │   ├── transport.py    # fake transport and clock for fetcher tests
+│   │   └── wayback.py      # fake transport for a synthetic site and the Wayback endpoints
 │   └── fixtures/           # small synthetic fixtures
 ├── docs/
 │   └── reviews/            # review reports written after each part
