@@ -533,7 +533,8 @@ class Exported:
     analyses: tuple[str, ...]
 
 
-def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, text: Mapping[str, Any], graph_sha256: str | None = None, stage_analyses: Iterable[str] | None = None,
+def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, rules: Sequence[fnd.FindingRule],
+                 text: Mapping[str, Any], graph_sha256: str | None = None, stage_analyses: Iterable[str] | None = None,
                  adapter: SourceAdapter | None = None) -> tuple[dict[str, Any], list[str]]:
     """``report.json`` as a dict, and the analyses counted as ran."""
     run = stats.run_node(store)
@@ -553,7 +554,7 @@ def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, tex
     add_notes(sections, ran, settings, nouns_map, text)
     skipped = skipped_analyses(run, adapter)
     limits = _normal(build_limits(store, run, ran, skipped, text))
-    chosen: list[dict[str, Any]] = []
+    chosen = fnd.choose_findings(sections, block, rules, settings, text) if "findings" in ran else []
     seed = sections.get("citation_graph", {}).get("seed")
     report = {"schema_version": SCHEMA_VERSION, "run": block, "findings": _normal(chosen),
               "section_order": order, "sections": sections, "graph_view": build_graph_view(store, seed),
@@ -623,14 +624,15 @@ def check_excerpts(value: Any) -> int | None:
 
 
 def export_run(store: GraphStore, out_dir: Path, *, settings: ReportSettings, nouns: Any,
-               text: Mapping[str, Any] | None = None,
+               rules: Sequence[fnd.FindingRule] | None = None, text: Mapping[str, Any] | None = None,
                graph_file: Path | None = None, excerpts: int | None = None,
                stage_analyses: Iterable[str] | None = None, adapter: SourceAdapter | None = None) -> Exported:
     """Write ``report.json`` and ``graph.json`` (and the excerpt copies) to ``out_dir`` (Requirements
     27.1-27.11). Everything is built before the first file is written."""
     excerpts = check_excerpts(excerpts)
     text = text if text is not None else fnd.load_text()
-    report, ran = build_report(store, settings=settings, nouns=nouns, text=text,
+    rules = rules if rules is not None else fnd.load_rules(None, text)
+    report, ran = build_report(store, settings=settings, nouns=nouns, rules=rules, text=text,
                                graph_sha256=file_sha256(graph_file), stage_analyses=stage_analyses, adapter=adapter)
     graph = build_graph(store, report["run"]["id"])
     files = {REPORT_FILE: dumps(report), GRAPH_FILE: dumps(graph)}
@@ -676,10 +678,18 @@ def _excerpt_words(text: str) -> int:
     return value
 
 
+def rules_path(run_dir: Path, settings: ReportSettings) -> Path | None:
+    """The run's own findings rules file (``report.findings_rules``, read from the run folder when relative)."""
+    path = settings.findings_rules
+    if path is None:
+        return None
+    return path if path.is_absolute() else Path(run_dir) / path
+
+
 def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound export <run> [--out DIR] [--excerpts N]`` (Requirements 27.1-27.11).
 
-    The stage runs
+    The findings rules are checked before anything is written. The stage runs
     through ``run_stage``, which records the export analyses; the report is
     then read from the closed graph through a read-only open, so the recorded
     SHA-256 is that of the final ``.rl`` file.
@@ -698,6 +708,7 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     adapter = get_adapter(config.adapter)
     excerpts = check_excerpts(args.excerpts)
     text = fnd.load_text()
+    rules = fnd.load_rules(rules_path(run_dir, config.report), text)
     out_dir = Path(args.out) if args.out else run_dir / DEFAULT_OUT
     started_at = _iso(_utc_now())
 
@@ -712,7 +723,7 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     try:
         store = open_store(graph_file, read_only=True)
         try:
-            exported = export_run(store, out_dir, settings=config.report, nouns=adapter.nouns,
+            exported = export_run(store, out_dir, settings=config.report, nouns=adapter.nouns, rules=rules,
                                   text=text, graph_file=graph_file, excerpts=excerpts, adapter=adapter)
         finally:
             store.close()

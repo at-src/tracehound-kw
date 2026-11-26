@@ -61,9 +61,11 @@ tracehound/
 │   │   ├── papers.py       # papers adapter (OpenAlex)
 │   │   └── lexicons/       # adapter word lists (.toml): news_attribution, news_sources
 │   ├── report/
-│   │   ├── export.py       # graph → report JSON
+│   │   ├── export.py       # the `export` subcommand: sections, limits and run block → report.json, graph.json, excerpt copies
+│   │   ├── findings.py     # headline findings chosen by rules, figure wording and rule-file checks
+│   │   ├── findings.toml   # shipped finding rules
 │   │   ├── diff.py         # changes between generations of a run
-│   │   └── site/           # static report template
+│   │   └── site/           # static report template; text.json holds report wording templates
 │   └── skill/              # agent skill files shipped in the package
 ├── sources/                # one profile file per source (default profiles folder; `--sources-dir` names another)
 ├── examples/               # finished example reports with their .rl graphs

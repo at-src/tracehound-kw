@@ -15,10 +15,7 @@
     "list_comma": ", "
   },
   "nouns": {
-    "claim_mentions": [
-      "claim mention",
-      "claim mentions"
-    ]
+    "claim_mentions": ["claim mention", "claim mentions"]
   },
   "partial_clause": ", on partial data, with {read_full} read in full",
   "small_base": "the base is below {min_n}",
@@ -27,5 +24,29 @@
     "region_row": "{region}: {documents} from {sources}",
     "region_tone": "median tone in {region}: {tone}",
     "region_framing": "attributed or hedged in {region}: {hedged}"
+  },
+  "findings": {
+    "first_carrier.title": "Who first carried the most-carried claim",
+    "first_carrier.detail": "{first_sources} carried \"{claim}\" first, on {first_date}",
+    "first_carrier.spread": "The claim appears in {documents} from {sources}",
+    "most_cited.title": "The source cited by the most {documents_noun}",
+    "most_cited.detail": "{source} was cited by {citing}",
+    "largest_reach.title": "The {document_noun} with the largest reach",
+    "largest_reach.detail": "\"{headline}\" from {source} is reached along citations by {total}",
+    "largest_reach.direct": "{direct} cite it directly",
+    "framing.title": "How the most-carried claim was framed",
+    "framing.detail": "For \"{claim}\", {asserted} stated it as fact and {hedged} attributed or hedged it",
+    "statement.title": "Mentions of \"{statement}\"",
+    "statement.detail": "{mentioning} dated on or after {date} mentioned \"{statement}\"",
+    "region_tone.title": "The largest regional difference in median tone",
+    "region_tone.detail": "Median tone was {tone_a} in {region_a} and {tone_b} in {region_b}",
+    "region_framing.title": "The largest regional difference in attributed claims",
+    "region_framing.detail": "In {region_a}, {hedged_a} were attributed or hedged, against {hedged_b} in {region_b}",
+    "pagerank.title": "The leading source by PageRank",
+    "pagerank.detail": "{source} has the highest PageRank total, {score}",
+    "pagerank.agreement": "Across the sensitivity variants, the lowest rank agreement for sources (Spearman correlation) was {agreement}",
+    "completeness.title": "How much of the coverage was read",
+    "completeness.detail": "{read_full} were read in full",
+    "completeness.blocked": "{blocked} blocked reading"
   }
 }

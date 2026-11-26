@@ -1,0 +1,117 @@
+# Headline finding rules shipped with tracehound.
+#
+# Each rule picks one row (or, with select = "each", every row) from a report
+# section or one of its parts ("section.part"), copies its figures and fills
+# the templates named by title and details from report/site/text.json.
+#
+# select:      "first", "each", "max:<field>", "min:<field>" or "where:<field>=<value>"
+# figures:     name = { count = "<field>", base = "<field>", noun = "documents" | "sources" | <nouns key> }
+#              or     { value = "<field>", base = "<field>", noun = ... }; base is optional for value
+# fields:      template name = "<row field>" or "@<path in the section>"; lists are joined
+# conditions:  [{ field = "<field>", op = ">=" | ">" | "<=" | "<" | "==" | "!=", value = ... }]
+# min_base:    smallest base for every figure with a base; report.min_n when left out
+# Rules are tried by priority, then key, until report.max_findings findings are chosen.
+
+[[rules]]
+key = "first_carrier"
+priority = 10
+section = "first_reporter.claim_spread"
+select = "first"
+title = "first_carrier.title"
+details = ["first_carrier.detail", "first_carrier.spread"]
+fields = { claim = "label", first_sources = "first_source_names", first_date = "first_date" }
+conditions = [{ field = "documents", op = ">=", value = 2 }]
+figures.documents = { count = "documents", base = "documents_total", noun = "documents" }
+figures.sources = { count = "sources", base = "sources_total", noun = "sources" }
+
+[[rules]]
+key = "most_cited"
+priority = 20
+section = "ranking.source_citation_share"
+select = "first"
+title = "most_cited.title"
+details = ["most_cited.detail"]
+fields = { source = "name" }
+conditions = [{ field = "citing", op = ">=", value = 1 }]
+figures.citing = { count = "citing", base = "counted", noun = "documents" }
+
+[[rules]]
+key = "largest_reach"
+priority = 30
+section = "reach"
+select = "max:total"
+title = "largest_reach.title"
+details = ["largest_reach.detail", "largest_reach.direct"]
+fields = { headline = "headline", source = "source" }
+conditions = [{ field = "total", op = ">=", value = 1 }]
+figures.total = { count = "total", base = "others", noun = "documents", qualifier = "other" }
+figures.direct = { count = "direct", base = "others", noun = "documents", qualifier = "other" }
+
+[[rules]]
+key = "framing"
+priority = 40
+section = "coverage.claim_framing_totals"
+select = "first"
+title = "framing.title"
+details = ["framing.detail"]
+fields = { claim = "label" }
+figures.asserted = { count = "asserted", base = "base", noun = "documents" }
+figures.hedged = { count = "hedged", base = "base", noun = "documents" }
+
+[[rules]]
+key = "later_statement"
+priority = 50
+section = "later_statements.statement_mentions"
+select = "each"
+title = "statement.title"
+details = ["statement.detail"]
+fields = { statement = "label", date = "date" }
+figures.mentioning = { count = "mentioning", base = "base", noun = "documents" }
+
+[[rules]]
+key = "region_tone"
+priority = 60
+section = "regions.region_tone_difference"
+select = "first"
+title = "region_tone.title"
+details = ["region_tone.detail"]
+fields = { region_a = "region_a", region_b = "region_b" }
+conditions = [{ field = "difference", op = ">", value = 0 }]
+figures.tone_a = { value = "tone_a", base = "rated_a", noun = "documents", qualifier = "rated" }
+figures.tone_b = { value = "tone_b", base = "rated_b", noun = "documents", qualifier = "rated" }
+
+[[rules]]
+key = "region_framing"
+priority = 61
+section = "regions.region_framing_difference"
+select = "first"
+title = "region_framing.title"
+details = ["region_framing.detail"]
+fields = { region_a = "region_a", region_b = "region_b" }
+conditions = [{ field = "difference", op = ">", value = 0 }]
+figures.hedged_a = { count = "hedged_a", base = "edges_a", noun = "claim_mentions" }
+figures.hedged_b = { count = "hedged_b", base = "edges_b", noun = "claim_mentions" }
+
+[[rules]]
+key = "pagerank_leader"
+priority = 70
+section = "ranking"
+select = "first"
+title = "pagerank.title"
+details = ["pagerank.detail", "pagerank.agreement"]
+fields = { source = "name" }
+conditions = [{ field = "total", op = ">", value = 0 }]
+figures.score = { value = "total" }
+figures.agreement = { value = "@sensitivity.lowest.sources.spearman", base = "@sensitivity.lowest.sources.n", noun = "sources" }
+
+[[rules]]
+key = "completeness"
+priority = 80
+section = "limits.completeness_totals"
+select = "first"
+min_base = 1
+partial_clause = false
+title = "completeness.title"
+details = ["completeness.detail", "completeness.blocked"]
+figures.read_full = { count = "read_full", base = "found", noun = "documents" }
+figures.blocked = { count = "blocked_sources", base = "sources", noun = "sources" }

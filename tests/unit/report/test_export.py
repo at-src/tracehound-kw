@@ -41,7 +41,8 @@ def full_graph(store, **kw):
 
 
 def report_of(store, **kw):
-    report, _ = export.build_report(store, settings=kw.pop("settings", SETTINGS), nouns=NOUNS, text=export.fnd.load_text(), **kw)
+    report, _ = export.build_report(store, settings=kw.pop("settings", SETTINGS), nouns=NOUNS, rules=[],
+                                    text=export.fnd.load_text(), **kw)
     return report
 
 
@@ -179,7 +180,7 @@ def test_read_report_refuses_other_files(tmp_path):
 
 PROFILE = 'key = "{key}"\nname = "{key}"\nadapter = "fake"\nkind = "desk"\ndomains = ["{key}.test"]\n\n' \
           '[access]\nstatus = "open"\n'
-BASE = '[model]\nprovider = "fake"\n'
+BASE = '[model]\nprovider = "fake"\n\n[report]\nfindings_rules = "rules.toml"\n'
 
 
 def _records():
@@ -195,7 +196,7 @@ def _records():
 
 def test_export_command(tmp_path, monkeypatch, capsys, fake_adapter):
     """`tracehound export` runs after rank, writes report.json and graph.json to <run>/report, refuses an
-    invalid --excerpts with USAGE and nothing written (Requirements 27.1,
+    invalid run-local rules file and an invalid --excerpts with USAGE and nothing written (Requirements 27.1,
     27.6, 27.10)."""
     from tracehound.cli import main  # noqa: PLC0415
     from tracehound.errors import ExitCode  # noqa: PLC0415
@@ -221,6 +222,13 @@ def test_export_command(tmp_path, monkeypatch, capsys, fake_adapter):
         code, envelope = cli(*argv)
         assert code == ExitCode.OK, envelope
     run_dir = runs / "demo"
+    (run_dir / "rules.toml").write_text("[[rules]\n", encoding="utf-8")
+    code, envelope = cli("export", "demo")
+    assert code == ExitCode.USAGE and "rules.toml" in envelope["errors"][0]["message"]
+    assert not (run_dir / "report").exists()
+    (run_dir / "rules.toml").unlink()
+    (run_dir / "rules.toml").write_bytes(export.fnd.resources.files("tracehound.report")
+                                         .joinpath("findings.toml").read_bytes())
     code, envelope = cli("export", "demo", "--excerpts", "0")
     assert code == ExitCode.USAGE and not (run_dir / "report").exists()
     code, envelope = cli("export", "demo")
