@@ -125,151 +125,151 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 1, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-1.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 2. Part 2: Collection core and news adapter
-  - [ ] 2.1 Implement the polite fetcher in `collect/fetch.py`
+- [x] 2. Part 2: Collection core and news adapter
+  - [x] 2.1 Implement the polite fetcher in `collect/fetch.py`
     - `FetchResult` and its outcomes; the fixed user agent `tracehound/<version> (+https://github.com/at-src/tracehound)` on every request, never changed; `robots.txt` read before the first request to a host and followed for every URL, disallowed URLs recorded with outcome `robots` and never requested; per-host interval with an injectable clock and `Crawl-delay`; back-off on 429 (with `Retry-After`) and 503 up to `max_retries`; budget answers stop the host; size caps per kind with `too_large`; redirect cap; timeout; only `http` and `https`
     - Paywall, login and bot-check markers from the profile: the page is requested once, recorded as missing with its reason, and never retried with other headers, cookies or user agents
     - Cache in the run folder keyed by SHA-256 (listings keyed per generation); offline mode serves only the cache; hardened parsing limits
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 37.2, 48.1, 48.6_
 
-  - [ ] 2.2 Write tests for polite fetching
+  - [x] 2.2 Write tests for polite fetching
     - Covers design Property 7 (Polite fetching) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - fake clock and fake transport
     - **Validates: Requirements 7.2, 7.3, 7.4, 7.5, 7.12**
 
-  - [ ] 2.3 Write tests for size caps
+  - [x] 2.3 Write tests for size caps
     - Covers design Property 8 (Size caps) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 7.6**
 
-  - [ ] 2.4 Write unit tests for the fetcher
+  - [x] 2.4 Write unit tests for the fetcher
     - Fake transport: robots, Crawl-delay, 429 with `Retry-After`, 503 back-off, budget answer, size cap, redirect cap, timeout, non-HTTP schemes, paywall and bot-check markers, offline cache, listings keyed per generation, constant user agent
     - _Requirements: 7.1, 7.7, 7.8, 7.9, 7.10, 7.13, 7.14_
 
-  - [ ] 2.5 Implement URL canonicalisation and copy collapse in `collect/dedup.py`
+  - [x] 2.5 Implement URL canonicalisation and copy collapse in `collect/dedup.py`
     - `canonicalise_url(url, profile)`; rules in order: canonical URL or external id, adapter rules, near-duplicate text by MinHash word 5-gram Jaccard at or above 0.9; `copies` count on kept documents, no chains, no node for a copy; `collect/signatures.jsonl` and `collect/copies.jsonl`; comparison against stored signatures for later generations
     - _Requirements: 9.1, 9.2, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10_
 
-  - [ ] 2.6 Write tests for URL canonicalisation
+  - [x] 2.6 Write tests for URL canonicalisation
     - Covers design Property 5 (URL canonicalisation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 9.1**
 
-  - [ ] 2.7 Write property test for copy collapse
+  - [x] 2.7 Write property test for copy collapse
     - **Property 9: Copy collapse is idempotent and order-independent**
     - Tag: `# tracehound-v1 Property 9: Copy collapse is idempotent and order-independent`
     - **Validates: Requirements 9.5, 9.7**
 
-  - [ ] 2.8 Implement the relevance filter in `collect/relevance.py`
+  - [x] 2.8 Implement the relevance filter in `collect/relevance.py`
     - Word-bounded, case-insensitive mention counts with headline counted double by default; `min_mentions` and `keywords_any`; exemptions for `found_by` values `seed`, `citation`, `link_list` and `upstream`; outcomes recorded per candidate; non-relevant documents counted on their profile and not written to the graph
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.8_
 
-  - [ ] 2.9 Write unit tests for copy collapse and relevance
+  - [x] 2.9 Write unit tests for copy collapse and relevance
     - Each copy-collapse rule; copies against stored signatures; relevance thresholds, keywords and exemptions
     - _Requirements: 9.2, 9.4, 9.8, 9.9, 10.1, 10.2, 10.3, 10.6_
 
-  - [ ] 2.10 Implement the completeness record in `collect/completeness.py`
+  - [x] 2.10 Implement the completeness record in `collect/completeness.py`
     - One record per profile with the funnel counts, `Completeness.check()` identities, counts for the current generation only on update, written through the store with `set_completeness.cypher`
     - _Requirements: 8.5, 11.1, 11.2, 11.3, 11.4, 11.6_
 
-  - [ ] 2.11 Implement primary documents and excerpt limits
+  - [x] 2.11 Implement primary documents and excerpt limits
     - `collect/primary.py`: primary documents from `[primary] urls` and `domains`, requested during collect, `counted = false`, sources for primary hosts, matching against `cited_sources` domains
     - `collect/excerpts.py`: `clip_excerpts` with at most `max_per_document` excerpts of at most `max_words` words, one ellipsis when clipped, headline stored as extracted
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.6, 12.7, 12.8, 13.1, 13.2, 13.5, 13.6, 13.7_
 
-  - [ ] 2.12 Implement the collection driver and the `collect` subcommand
+  - [x] 2.12 Implement the collection driver and the `collect` subcommand
     - `collect/run.py`: per profile, discovery and reading through the run's adapter only; up to `max_hosts_in_parallel` hosts at once with store calls on the main thread; document ids `d-<sha256[:16]>`; `counted`, `status` and `found_by`; unreadable candidates written with their reason; copy collapse, relevance, primary documents, completeness; `collect/candidates.jsonl`, `extracted.jsonl`, `discovery.json`; loading through the upsert queries; known documents skipped; idempotent reruns; PARTIAL when a budget or cap was reached
     - `tracehound collect <run>` with `--offline`, `--source`, `--max-pages`
     - Tested against the fake adapter only
     - _Requirements: 4.5, 4.6, 4.15, 7.11, 8.1, 8.2, 8.4, 8.6, 8.8, 8.9, 8.10, 11.3_
 
-  - [ ] 2.13 Write tests for excerpt limits in the graph
+  - [x] 2.13 Write tests for excerpt limits in the graph
     - Covers design Property 36 (Excerpt limits) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - this task covers the graph; task 6.4 extends it to `report.json` and `graph.json`
     - **Validates: Requirements 13.1, 13.4, 13.7, 27.5, 38.2**
 
-  - [ ] 2.14 Write unit tests for the collection driver with the fake adapter
+  - [x] 2.14 Write unit tests for the collection driver with the fake adapter
     - Unreadable candidates, counted flag, document ids, reruns leave the graph unchanged, primary documents, excerpt clipping, completeness identities, PARTIAL exit
     - _Requirements: 4.5, 4.6, 8.4, 8.9, 11.2, 11.6, 12.7, 13.6, 13.7_
 
-  - [ ] 2.15 Implement recall against a link list in `collect/link_list.py`
+  - [x] 2.15 Implement recall against a link list in `collect/link_list.py`
     - Parse text and CSV link lists; canonicalise entries; `invalid` and `out_of_scope` entries recorded and left out of recall; `found`, `seen_not_kept`, `not_found` per profile and overall; `--link-list` and `--add-missing` (missing links read as seeds with `found_by = "link_list"`); `collect/link_list.jsonl`; `link_list_recall.cypher`
     - _Requirements: 43.1, 43.2, 43.3, 43.4, 43.5, 43.6_
 
-  - [ ] 2.16 Write tests for link-list recall
+  - [x] 2.16 Write tests for link-list recall
     - Covers design Property 46 (Link-list recall) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 43.1, 43.2, 43.3, 43.4**
 
-  - [ ] 2.17 Implement the news profile check and the news adapter shell
+  - [x] 2.17 Implement the news profile check and the news adapter shell
     - `adapters/news.py`: domain `news`, document types (story, video, podcast, liveblog, primary), analyses, citation kinds, nouns ("story"/"stories", "outlet"/"outlets"), `check_profile` (domains, listing methods, `site_search` templates on the profile's own domains, access markers, rate settings), `check_settings`, `source_for`, `dedup_rules` (video, podcast and liveblog rule); registered under the `tracehound.adapters` entry-point group
     - A small synthetic news profile under `tests/fixtures/`
     - _Requirements: 9.3, 14.3, 14.5, 5.3_
 
-  - [ ] 2.18 Implement the listing readers in `collect/listings.py`
+  - [x] 2.18 Implement the listing readers in `collect/listings.py`
     - News sitemap, sitemap index with child sitemaps up to `max_sitemap_depth`, RSS and Atom, HTML topic and archive pages, archive templates with `{yyyy}`, `{mm}`, `{dd}`, site search result pages; XML parsed with `lxml` with entity resolution and network access off; malformed or oversized listings recorded as unreadable
     - _Requirements: 8.3, 15.2, 15.3, 15.4, 15.11, 37.2_
 
-  - [ ] 2.19 Implement news discovery (Algorithm A2)
+  - [x] 2.19 Implement news discovery (Algorithm A2)
     - `NewsAdapter.discover`: methods in the profile's order; window filter in the window's timezone with undated entries kept; listing prefilter; unique canonical URLs on the profile's domains; known documents skipped and counted; `max_pages_per_source`, `max_listing_pages_per_source` and `max_search_pages_per_source`; site search only on the profile's own domains and only where `robots.txt` allows; methods and results in `discovery.json`
     - _Requirements: 8.7, 8.8, 10.5, 15.1, 15.5, 15.6, 15.7, 15.8, 15.9, 15.10, 15.11, 48.7_
 
-  - [ ] 2.20 Write tests for discovery and the window
+  - [x] 2.20 Write tests for discovery and the window
     - Covers design Property 6 (Discovery respects the window and counts every entry) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 8.6, 15.5, 15.6, 15.7, 15.9, 32.4**
 
-  - [ ] 2.21 Write tests for site search
+  - [x] 2.21 Write tests for site search
     - Covers design Property 44 (Site search stays on the source's own site) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 48.7**
 
-  - [ ] 2.22 Implement HTML extraction and news reading
+  - [x] 2.22 Implement HTML extraction and news reading
     - `collect/extract_html.py`: `trafilatura` extraction with scripts and styles discarded first; date and headline fallbacks with their flags; partial text below `min_full_text_chars`; extraction errors recorded as unreadable
     - `NewsAdapter.read`: document type, bylines as printed, metadata, summary and sentences
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 37.3_
 
-  - [ ] 2.23 Write unit tests for listings, discovery and extraction
+  - [x] 2.23 Write unit tests for listings, discovery and extraction
     - Each listing reader on small synthetic sitemaps, feeds, listing and site search pages; malformed and oversized listings; discovery caps; extraction on synthetic fixtures with date and headline fallbacks
     - _Requirements: 8.3, 15.2, 15.3, 15.4, 15.6, 16.2, 16.3, 16.5, 16.8_
 
-  - [ ] 2.24 Implement news seed URLs and the upstream walk (Algorithm A15)
+  - [x] 2.24 Implement news seed URLs and the upstream walk (Algorithm A15)
     - `adapters/news_seeds.py`: seeds from `[seeds] urls` and `--seed`, canonicalised and merged; every readable seed kept as `found_by = "seed"`; body links followed up to `follow_depth` hops, `max_links_per_document` per page and `max_upstream_pages` in total; no URL read twice; order-independent; seeds outside the included sources under a run-local `site_<host>` source (design Q18); upstream pages outside the profiles stored as reference or primary documents; `collect/seeds.json`; robots-disallowed seeds and pages recorded with outcome `robots`
     - _Requirements: 46.1, 46.2, 46.3, 46.4, 46.5, 10.6_
 
-  - [ ] 2.25 Write tests for seeds and the upstream walk
+  - [x] 2.25 Write tests for seeds and the upstream walk
     - Covers design Property 45 (Seeds are kept and the upstream walk is bounded) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 46.1, 46.2, 46.3, 46.4**
 
-  - [ ] 2.26 Implement the opt-in archive fallback (Algorithm A14)
+  - [x] 2.26 Implement the opt-in archive fallback (Algorithm A14)
     - `collect/wayback.py`: off by default; turned on only by `archive_fallback = true` in `run.toml` or `--archive-fallback` on `init`, `collect`, `run` or `update`, which writes the setting to `run.toml` and records it per generation in `manifest.json`
-    - `fallback_applies`: only for listings and pages that the source's `robots.txt` allows and whose direct read gave `http_error` 403 (without access markers), 404, 410 or 5xx after back-off, or `timeout`; never for outcomes in `ARCHIVE_INELIGIBLE_OUTCOMES` (including `robots`, `paywall`, `login`, `bot_check`); a robots-disallowed URL is never named in any CDX, availability or capture request
+    - `fallback_applies`: only for listings and pages that the source's `robots.txt` allows and whose direct read gave `http_error` 404, 410 or 5xx after back-off (a 403 is an access control and never eligible), or `timeout`; never for outcomes in `ARCHIVE_INELIGIBLE_OUTCOMES` (including `robots`, `paywall`, `login`, `bot_check`); a robots-disallowed URL is never named in any CDX, availability or capture request
     - Availability and CDX requests and capture reads through the shared fetcher with the same user agent, the Internet Archive's own `robots.txt`, `archive_min_interval_seconds` and `max_archive_requests_per_source`; a CAPTCHA or login answer stops the fallback for the profile; documents marked `access = "archived"` and counted in `read_archived`
     - _Requirements: 7.15, 48.2, 48.3, 48.4, 48.5, 48.8, 48.9_
 
-  - [ ] 2.27 Write tests for the archive fallback
+  - [x] 2.27 Write tests for the archive fallback
     - Covers design Property 42 (Archive fallback is off by default and marks what it reads) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 48.3, 48.4, 48.5**
 
-  - [ ] 2.28 Write property test for robots.txt
+  - [x] 2.28 Write property test for robots.txt
     - **Property 41: robots.txt is followed**
     - Tag: `# tracehound-v1 Property 41: robots.txt is followed`; random `robots.txt` rules and fetch settings, archive fallback on and off, covering listings, site search pages, seeds, upstream pages and every Wayback request
     - **Validates: Requirements 48.1, 48.2**
 
-  - [ ] 2.29 Write property test for the access line
+  - [x] 2.29 Write property test for the access line
     - **Property 43: The access line holds in every mode**
     - Tag: `# tracehound-v1 Property 43: The access line holds in every mode`
     - **Validates: Requirements 48.5, 48.6**
 
-  - [ ] 2.30 Write tests for the completeness funnel
+  - [x] 2.30 Write tests for the completeness funnel
     - Covers design Property 10 (Completeness funnel) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - synthetic sources with seeds and with the archive fallback on; task 7.4 extends it to runs extended by `update`
     - **Validates: Requirements 11.2, 11.4, 11.8**
 
-  - [ ] 2.31 Write unit tests for seeds and the Wayback client
+  - [x] 2.31 Write unit tests for seeds and the Wayback client
     - Seed reading and the upstream walk on synthetic link structures; Wayback client against synthetic CDX and availability answers (captures, no capture, cap reached, CAPTCHA answer); `--archive-fallback` written to `run.toml` and `manifest.json`
     - _Requirements: 46.2, 46.5, 48.8, 48.9_
 
-  - [ ] 2.32 Write the news collection integration test
+  - [x] 2.32 Write the news collection integration test
     - Local `http.server` on `127.0.0.1` with synthetic sites: robots files, news sitemaps, sitemap indexes, feeds, topic, archive and site search pages, article and primary pages, blocked, paywalled, oversized and malformed cases; a synthetic Wayback-shaped server on another local port; runs with the archive fallback off and on, with seeds and with a link list; marked `integration`
     - _Requirements: 8.1, 8.2, 11.2, 43.1, 46.1, 48.1, 48.3, 48.4_
 
-  - [ ] 2.33 Checkpoint: Part 2
+  - [x] 2.33 Checkpoint: Part 2
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 2, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-2.md`
     - Ensure all tests pass, ask the user if questions arise.

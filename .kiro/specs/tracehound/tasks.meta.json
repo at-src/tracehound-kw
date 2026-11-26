@@ -317,6 +317,289 @@
         "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
         "timestamp": 1795689354334
       }
+    ],
+    "2.1 Implement the polite fetcher in `collect/fetch.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692586191
+      },
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692884879
+      }
+    ],
+    "2.5 Implement URL canonicalisation and copy collapse in `collect/dedup.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692586273
+      },
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692888358
+      }
+    ],
+    "2.2 Write tests for polite fetching": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692885864
+      }
+    ],
+    "2.3 Write tests for size caps": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692886355
+      }
+    ],
+    "2.4 Write unit tests for the fetcher": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692887363
+      }
+    ],
+    "2.6 Write tests for URL canonicalisation": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692889357
+      }
+    ],
+    "2.7 Write property test for copy collapse": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692889878
+      }
+    ],
+    "2.8 Implement the relevance filter in `collect/relevance.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692891395
+      }
+    ],
+    "2.9 Write unit tests for copy collapse and relevance": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692891842
+      }
+    ],
+    "2.10 Implement the completeness record in `collect/completeness.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692929553
+      },
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693927198
+      }
+    ],
+    "2.17 Implement the news profile check and the news adapter shell": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795692929627
+      },
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693931208
+      }
+    ],
+    "2.11 Implement primary documents and excerpt limits": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693927253
+      }
+    ],
+    "2.12 Implement the collection driver and the `collect` subcommand": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693927316
+      }
+    ],
+    "2.13 Write tests for excerpt limits in the graph": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693927697
+      }
+    ],
+    "2.14 Write unit tests for the collection driver with the fake adapter": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693928728
+      }
+    ],
+    "2.15 Implement recall against a link list in `collect/link_list.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693929711
+      }
+    ],
+    "2.16 Write tests for link-list recall": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693930722
+      }
+    ],
+    "2.18 Implement the listing readers in `collect/listings.py`": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693932310
+      }
+    ],
+    "2.19 Implement news discovery (Algorithm A2)": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693933279
+      }
+    ],
+    "2.20 Write tests for discovery and the window": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693934190
+      }
+    ],
+    "2.21 Write tests for site search": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693935196
+      }
+    ],
+    "2.22 Implement HTML extraction and news reading": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693936192
+      }
+    ],
+    "2.23 Write unit tests for listings, discovery and extraction": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693936509
+      }
+    ],
+    "2.24 Implement news seed URLs and the upstream walk (Algorithm A15)": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693952221
+      },
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695687583
+      },
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695828437
+      }
+    ],
+    "2.26 Implement the opt-in archive fallback (Algorithm A14)": [
+      {
+        "executionId": "97f9fdb1-bfc2-458b-875e-a6d8ccb2d88b",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795693952288
+      },
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695829259
+      }
+    ],
+    "2.25 Write tests for seeds and the upstream walk": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695828510
+      }
+    ],
+    "2.27 Write tests for the archive fallback": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695829598
+      }
+    ],
+    "2.31 Write unit tests for seeds and the Wayback client": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695841190
+      }
+    ],
+    "2.28 Write property test for robots.txt": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795695841480
+      },
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795696498431
+      }
+    ],
+    "2.29 Write property test for the access line": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795696498506
+      }
+    ],
+    "2.30 Write tests for the completeness funnel": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795696498931
+      }
+    ],
+    "2.32 Write the news collection integration test": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795696499401
+      }
+    ],
+    "2.33 Checkpoint: Part 2": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795696500041
+      },
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795697566452
+      }
+    ],
+    "2. Part 2: Collection core and news adapter": [
+      {
+        "executionId": "2d177934-f643-420f-ba21-a328805eb3b8",
+        "chatSessionId": "sess_96748b59-5727-4c17-847f-a2c3fb680369",
+        "timestamp": 1795697566510
+      }
     ]
   }
 }
