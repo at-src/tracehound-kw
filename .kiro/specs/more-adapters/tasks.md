@@ -1,0 +1,55 @@
+# Implementation Plan: more-adapters
+
+## Overview
+
+Three adapters on the existing adapter interface, each with its source profile and one end-to-end test on synthetic responses. Every Python command runs through `.venv/Scripts/python -m …`.
+
+## Tasks
+
+- [x] 1. Courts adapter on CourtListener
+  - [x] 1.1 Add the token header and the API exception to the shared fetcher
+    - `Fetcher.fetch(..., authorization=None)`: sent only for `api` requests, dropped on a cross-host redirect, never cached; token-authenticated `api` requests follow the API's terms instead of robots.txt
+    - _Requirements: 1.3_
+  - [x] 1.2 Implement `CourtsAdapter`, `CourtListenerClient` and `sources/courtlistener.toml`
+    - Seeds, search, cited and citing hops with caps; cached records as payloads; rulings read in part; `reference` citations by external id; missing token exits USAGE
+    - _Requirements: 1.1, 1.2, 1.3_
+  - [x] 1.3 Write the courts tests
+    - Settings checks; missing token is USAGE with no request; end-to-end run on a fake transport with token isolation
+    - **Property 1: Token isolation**
+    - **Property 2: Missing token stops before any request**
+    - **Property 3: References resolve by external id**
+    - **Validates: Requirements 1.1, 1.2, 1.3**
+
+- [x] 2. Web publication kinds
+  - [x] 2.1 Accept `blog`, `newsletter` and `press office`, with press office documents as primary documents
+    - _Requirements: 2.1, 2.2_
+  - [x] 2.2 Write the kinds tests
+    - _Requirements: 2.1, 2.2_
+
+- [x] 3. Wikipedia adapter
+  - [x] 3.1 Implement `WikiAdapter` and `sources/wikipedia_en.toml`
+    - `/wiki/` pages only; paragraphs, last-edited date, reference links and links between collected articles
+    - _Requirements: 3.1_
+  - [x] 3.2 Write the Wikipedia test
+    - End-to-end run on synthetic article pages
+    - _Requirements: 3.1_
+
+- [x] 4. Checkpoint
+  - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
+
+## Notes
+
+- The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
+- Each adapter can be removed by deleting its module, its profile and its entry point; the core does not import it.
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1", "2.1", "3.1"] },
+    { "id": 1, "tasks": ["1.2", "2.2", "3.2"] },
+    { "id": 2, "tasks": ["1.3"] }
+  ]
+}
+```
