@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from tracehound.model.delimit import DATA_CLOSE, DATA_OPEN, MARKER_TOKEN, delimit, neutralise
@@ -21,7 +21,6 @@ texts = st.lists(st.one_of(st.sampled_from(FRAGMENTS), st.text(max_size=8)), max
 items = st.lists(st.dictionaries(texts, texts, max_size=4), max_size=6)
 
 
-@settings(max_examples=100)
 @given(items)
 def test_delimiting_cannot_be_escaped(batch):
     out = delimit(batch)

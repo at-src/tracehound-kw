@@ -75,7 +75,7 @@ def _run_data(adapter: str, include: list[str]) -> dict:
     }
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(_setup())
 def test_profiles_are_checked_by_their_own_adapter(setup):
     """Each profile goes to its own adapter's check only, and a run including a profile

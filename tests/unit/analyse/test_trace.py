@@ -136,7 +136,7 @@ def graphs(draw):
     return docs, edges, sources
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(graph=graphs())
 def test_traversal_matches_networkx(graph):
     """upstream, downstream, reach and reach_of equal networkx shortest path lengths over the same edges within

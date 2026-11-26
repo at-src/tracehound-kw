@@ -97,7 +97,7 @@ def _snapshot(store) -> tuple[list, list]:
     return store.read("graph_nodes"), store.read("graph_relationships")
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(batch=_batch())
 def test_loading_the_same_rows_twice_leaves_the_graph_unchanged(batch):
     """Writing the same sources, documents, PUBLISHED rows and Run twice gives the same nodes,

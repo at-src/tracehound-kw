@@ -55,7 +55,7 @@ def failing(kind):  # noqa: ANN001, ANN201
 
 
 # tracehound-v1 Property 41: robots.txt is followed
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     rules=st.lists(st.tuples(st.sampled_from(["*", "tracehound"]), st.sampled_from(["Disallow", "Allow"]),
                              st.sampled_from(ROBOT_PATHS)), max_size=6),

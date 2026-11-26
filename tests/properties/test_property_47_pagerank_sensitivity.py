@@ -26,7 +26,7 @@ from tests.properties.test_property_13_pagerank_networkx import (
 COLUMNS = {"main": "pagerank", "d50": "pagerank_d50", "d95": "pagerank_d95", "unweighted": "pagerank_unweighted"}
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(graph=citation_graphs())
 def test_variants_match_networkx_and_leave_main_unchanged(graph):
     """Each variant matches networkx with its own damping and weighting; main is the same with or without
@@ -57,7 +57,6 @@ _VALUES = st.lists(st.sampled_from([0.0, 0.1, 0.25, 0.5, 1.0]) | st.floats(0, 1,
                    max_size=12)
 
 
-@settings(max_examples=100)
 @given(data=st.data())
 def test_spearman_bounds_symmetry_and_none_cases(data):
     """Spearman is None for fewer than three pairs or a constant side, otherwise in [-1, 1], symmetric and

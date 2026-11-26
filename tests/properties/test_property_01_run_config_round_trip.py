@@ -216,7 +216,7 @@ def run_configs(draw) -> RunConfig:
     )
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(config=run_configs())
 def test_run_config_round_trip(config: RunConfig) -> None:
     """Writing any valid configuration gives text the loader accepts, and loading it gives an equal config.

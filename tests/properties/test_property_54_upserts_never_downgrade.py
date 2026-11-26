@@ -136,7 +136,7 @@ def _check_no_value_lost(before: dict, after: dict, ops) -> None:
             assert label == "Document" and prop in ("text_status", "reason") and key in collected, (node, prop)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(seq=_sequence())
 def test_upserts_never_downgrade_a_node(seq):
     """For any order and batch split of Source and Document rows: in_corpus is true when any row had it

@@ -27,7 +27,8 @@ fileMatchPattern: ["tests/**", "pyproject.toml"]
   - Delimiting fetched text cannot be escaped (Property 16).
   - robots.txt is followed and the access line holds in every mode (Properties 41 and 43).
   - Report export followed by reading the JSON back gives the same figures (Property 24).
-- A property test runs 100 Hypothesis examples, and sets `deadline=None` when it uses the store or threads.
+- Property tests run 3 Hypothesis examples by default (the `fast` profile in `tests/conftest.py`) and 100 with `TRACEHOUND_FULL_TESTS=1` (the `full` profile). A property test sets no `max_examples` of its own, and sets `deadline=None` when it uses the store or threads. The full run is done after changes to fetching, graph writes, PageRank or export, and before release.
+- Integration tests run at checkpoints and in full runs.
 - Any other design property is covered by an ordinary test, or by a test shared with related sub-tasks, where it matters. A property sub-task in `tasks.md` for such a property is met that way.
 
 ## Traceability

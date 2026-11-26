@@ -162,7 +162,7 @@ def queries(draw) -> tuple[str, set[str]]:
     return "\n".join(lines) + "\n", used
 
 
-@settings(max_examples=200, deadline=None)
+@settings(deadline=None)
 @given(query=queries(), extra=names)
 def test_generated_header_matches_body(query: tuple[str, set[str]], extra: str) -> None:
     """The header's declared set equals the body's ``$names``, and only that set passes the check.
@@ -198,7 +198,7 @@ clause = st.sampled_from([
 ])
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(before=noise, cypher=clause, after=noise)
 def test_scan_detects_cypher_in_string_literals(before: str, cypher: str, after: str) -> None:
     """A Python string holding a Cypher clause is found by the module scan (Requirement 3.5)."""

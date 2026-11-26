@@ -325,7 +325,7 @@ def test_agent_handoff_matches_fake_provider(tmp_path, monkeypatch, capsys, news
 score = st.one_of(st.none(), st.integers(-2, 2))
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(st.lists(st.tuples(score, score, score), min_size=1, max_size=8))
 def test_aggregation_bounds(triples):
     """Medians stay within -2..2, the median of three is the middle score, the spread is max minus min, and

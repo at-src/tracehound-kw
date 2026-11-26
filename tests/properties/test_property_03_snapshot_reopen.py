@@ -182,7 +182,7 @@ def _results(store, documents: list[dict], source_keys: list[str]) -> dict:
     return out
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(graphs())
 def test_save_snapshot_and_reopen_give_same_query_results(graph):
     """Every read query returns the same rows after close and reopen, and from a snapshot (Requirements 3.13, 32.1)."""

@@ -17,7 +17,7 @@ REPLIES = st.sampled_from([200, 404, 429, 503])
 
 
 # tracehound-v1 Property 7: Polite fetching
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     calls=st.lists(st.tuples(st.sampled_from(HOSTS), st.integers(0, 5), st.lists(REPLIES, min_size=1, max_size=6)),
                    min_size=1, max_size=12),

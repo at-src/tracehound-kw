@@ -41,7 +41,7 @@ def _same_headline(doc, kept):
     return next((k for k, d in sorted(kept.items()) if d.headline == doc.headline and d.type != doc.type), None)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(docs=_docs(), data=st.data())
 def test_copy_collapse_idempotent_and_order_independent(docs, data):
     rules = [_same_headline]

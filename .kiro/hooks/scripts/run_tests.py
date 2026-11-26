@@ -60,6 +60,9 @@ def main() -> int:
     args = [python, "-m", "pytest", "-q", "--no-header"]
     if keyword:
         args += ["-k", keyword]
+    else:
+        # Checkpoint: the default fast suite plus the integration tests.
+        args += ["-m", "integration or not integration"]
     result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
     lines = (result.stdout + result.stderr).strip().splitlines()
     print("\n".join(lines[-25:]))

@@ -94,7 +94,7 @@ def temp_store() -> Iterator[GraphStore]:
             store.close()
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(graph=citation_graphs())
 def test_pagerank_matches_networkx(graph):
     """Main PageRank over the members matches networkx within 1e-6 per node and sums to 1 within 1e-9

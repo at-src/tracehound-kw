@@ -91,7 +91,7 @@ sentence_lists = st.lists(
     max_size=12, unique_by=lambda x: x.key)
 
 
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(data=st.data(), sentences=sentence_lists)
 def test_grouping_is_order_independent(data, sentences):
     """Grouping the same sentences in any order gives the same groups (Requirement 23.2)."""

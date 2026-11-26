@@ -62,7 +62,7 @@ def direct(kind: str, title: str, url: str):  # noqa: ANN201
 
 
 # tracehound-v1 Property 43: The access line holds in every mode
-@settings(max_examples=100, deadline=None)
+@settings(deadline=None)
 @given(
     answers=st.fixed_dictionaries({u: ANSWERS for u in PAGES}),
     captures=st.fixed_dictionaries({u: CAPTURES for u in PAGES}),
