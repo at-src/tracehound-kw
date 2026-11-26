@@ -1,0 +1,15 @@
+key = "courtlistener"
+name = "CourtListener"
+adapter = "courts"
+kind = "index"
+region = "US"
+domains = ["www.courtlistener.com", "courtlistener.com"]
+aliases = []
+
+[api]
+base_url = "https://www.courtlistener.com/api/rest/v4"
+
+[access]
+status = "partial"
+note = "US federal and state courts. Needs the user's own free API token in an environment variable. Rulings are read from search results: syllabus and opinion snippets, not the full opinion text."
+min_interval_seconds = 1.0

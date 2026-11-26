@@ -150,7 +150,13 @@ class _CountingRedirectHandler(urllib.request.HTTPRedirectHandler):
         self.redirects += 1
         if self.redirects > self.max_redirects:
             raise TooManyRedirects(f"more than {self.max_redirects} redirects")
-        return super().redirect_request(req, fp, code, msg, headers, target)
+        new = super().redirect_request(req, fp, code, msg, headers, target)
+        if new is not None and urlsplit(target).hostname != urlsplit(req.full_url).hostname:
+            # A credential sent to an API host never follows a redirect to another host.
+            for name in list(new.headers):
+                if name.lower() == "authorization":
+                    del new.headers[name]
+        return new
 
 
 def _read_capped(stream, max_bytes: int) -> tuple[bytes, bool]:  # noqa: ANN001
@@ -263,7 +269,9 @@ class Fetcher:
     # -- public -------------------------------------------------------------
 
     def fetch(self, url: str, *, kind: Kind, host_interval: float | None = None,
-              markers: AccessMarkers | None = None) -> FetchResult:
+              markers: AccessMarkers | None = None, authorization: str | None = None) -> FetchResult:
+        """Fetch ``url``. ``authorization`` is an ``Authorization`` header value for an ``api`` request to a
+        service the user holds a token for; it is sent only to that URL's host and never cached or logged."""
         with self._lock:
             recorded = self._blocked.get(url)
         if recorded is not None:
@@ -289,7 +297,10 @@ class Fetcher:
             return FetchResult.missing(url, "budget", f"request budget for {host} is exhausted")
 
         crawl_delay = 0.0
-        if kind != "robots":
+        # robots.txt governs crawling. A token-authenticated request to a service's own API, made with a
+        # token that service issued to the user, follows the API's terms and rate limits instead; every
+        # other request follows robots.txt.
+        if kind != "robots" and not (kind == "api" and authorization):
             parser = self._robots_for(parts.scheme.lower(), parts.netloc.lower(), host_interval)
             if not parser.can_fetch(self.user_agent, url):
                 with self._lock:
@@ -303,7 +314,8 @@ class Fetcher:
         interval = max(_MIN_INTERVAL_SECONDS,
                        host_interval if host_interval is not None else self.settings.default_min_interval_seconds,
                        crawl_delay)
-        result = self._request(url, host, kind, interval, markers)
+        result = self._request(url, host, kind, interval, markers,
+                               authorization if kind == "api" else None)
         if result.outcome not in ("budget", "offline_miss"):
             self._write_cache(key, result)
         self._remember_blocked(result)
@@ -352,9 +364,11 @@ class Fetcher:
     # -- request ------------------------------------------------------------
 
     def _request(self, url: str, host: str, kind: Kind, interval: float,
-                 markers: AccessMarkers | None) -> FetchResult:
+                 markers: AccessMarkers | None, authorization: str | None = None) -> FetchResult:
         max_bytes = self.settings.max_listing_bytes if kind in ("listing", "api") else self.settings.max_response_bytes
         headers = {"User-Agent": self.user_agent}
+        if authorization:
+            headers["Authorization"] = authorization
         attempt = 0
         while True:
             self._limiter.wait(host, interval)
