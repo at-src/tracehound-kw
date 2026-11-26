@@ -12,12 +12,11 @@ from __future__ import annotations
 import dataclasses
 import datetime
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import pytest
 
+from tests.fakes.http_server import LocalServer
 from tests.fakes.transport import FakeClock
 from tests.fakes.wayback import CDX_HEADER, TIMESTAMP, article, html_listing, news_sitemap, rss
 from tracehound.cli import main
@@ -33,40 +32,6 @@ from tracehound.runs import graph_path
 pytestmark = pytest.mark.integration
 
 MAX_PAGE_BYTES = 50_000
-
-
-class _Server:
-    """A ThreadingHTTPServer on 127.0.0.1 answering from ``route(path) -> (status, content type, body)``."""
-
-    def __init__(self, route) -> None:  # noqa: ANN001
-        self.route = route
-        self.log: list[tuple[str, str]] = []   # (path with query, user agent)
-        server = self
-
-        class Handler(BaseHTTPRequestHandler):
-            def do_GET(self) -> None:  # noqa: N802
-                server.log.append((self.path, self.headers.get("User-Agent", "")))
-                status, ctype, body = server.route(self.path)
-                self.send_response(status)
-                self.send_header("Content-Type", ctype)
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-
-            def log_message(self, *args) -> None:  # noqa: ANN002
-                pass
-
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
-        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
-
-    def __enter__(self) -> _Server:
-        self.thread.start()
-        return self
-
-    def __exit__(self, *exc) -> None:  # noqa: ANN002
-        self.httpd.shutdown()
-        self.httpd.server_close()
 
 
 def slug(name: str) -> str:
@@ -166,7 +131,7 @@ def servers(monkeypatch):
     def site_route(path):  # noqa: ANN001, ANN202
         return site_route_box[0](path)
 
-    with _Server(site_route) as site, _Server(wayback_routes(holder)) as archive:
+    with LocalServer(site_route) as site, LocalServer(wayback_routes(holder)) as archive:
         route, archived = site_routes(site.base)
         site_route_box.append(route)
         holder.update(archived)
