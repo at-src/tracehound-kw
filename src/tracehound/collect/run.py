@@ -1,0 +1,677 @@
+"""The collection driver and the ``collect`` subcommand (Requirements 4.5, 4.6, 8.1-8.10, 10.4, 12.1-12.8, 43.1-43.7).
+
+``collect`` runs, for each included source profile, the adapter's
+``discover`` and then ``read`` for each candidate. Profiles run in parallel,
+one worker per profile and at most ``collect.max_hosts_in_parallel`` at a
+time; every graph call happens on the calling thread after the workers end.
+
+Read documents are checked against the window, then for relevance (seed,
+citation, link-list and upstream documents are exempt), then collapsed into
+copies across all profiles together. Kept documents, unreadable candidates
+(kept with their reason) and primary documents are written to the graph with
+their Sources and PUBLISHED relationships, and each profile's completeness
+record is checked and written.
+
+The run folder gets ``collect/candidates.jsonl``, ``extracted.jsonl`` (local
+only, with full text), ``signatures.jsonl``, ``copies.jsonl``,
+``discovery.json`` and ``completeness.json``, each written in a fixed order.
+Rows carry their generation and scope (the profile key, ``seed`` or
+``link_list``); running collect again replaces the rows of the same
+generation and scope, so a rerun over the same cache leaves the graph and
+every count unchanged.
+"""
+
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import datetime
+import json
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from tracehound.adapters.base import Unreadable
+from tracehound.cli import Command, CommandResult, Context, register
+from tracehound.collect import link_list as ll
+from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_rows, load_records, merge_records, \
+    method_dict, save_records
+from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
+from tracehound.collect.excerpts import clip, clip_excerpts
+from tracehound.collect.fetch import Fetcher, user_agent
+from tracehound.collect.primary import ExtractHook, collect_primary, default_extract
+from tracehound.collect.records import Candidate, KnownDocuments, MethodReport, doc_id
+from tracehound.collect.relevance import relevance
+from tracehound.collect.rows import document_row, source_row
+from tracehound.config import RunConfig, count_mentions, load_run_config, write_run_config
+from tracehound.errors import ExitCode, UsageError
+from tracehound.graph.interface import GraphStore
+
+COLLECT_DIR = "collect"
+CACHE_DIR = "cache"
+SEED_SCOPE = "seed"
+LINK_LIST_SCOPE = "link_list"
+
+# seed_reader(config=..., fetcher=..., profiles=..., known=..., generation=...)
+#   -> (documents read from seeds, candidate records for candidates.jsonl, whether a seed cap was reached)
+SeedReader = Callable[..., "tuple[list[Any], list[dict[str, Any]], bool]"]
+
+
+@dataclass(frozen=True)
+class ChangeSet:
+    """What one collect call changed."""
+
+    generation: int
+    new_ids: tuple[str, ...]
+    upgraded_ids: tuple[str, ...]
+    copy_updates: Mapping[str, tuple[str, ...]]   # stored kept document id -> canonical URLs of new copies
+    partial: bool
+    completeness: Mapping[str, Completeness] = field(default_factory=dict)
+    recall: tuple[ll.Recall, ...] = ()
+    seed_counts: Mapping[str, int] = field(default_factory=dict)
+    primary: tuple[str, ...] = ()
+
+
+# ---------------------------------------------------------------------------
+# Files
+# ---------------------------------------------------------------------------
+
+
+def _json_default(value: Any) -> Any:
+    if isinstance(value, (datetime.date, datetime.datetime)):
+        return value.isoformat()
+    if isinstance(value, Path):
+        return value.as_posix()
+    if isinstance(value, (set, frozenset)):
+        return sorted(value)
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return dataclasses.asdict(value)
+    raise TypeError(f"cannot write {type(value).__name__} to JSON")
+
+
+def _dumps(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, default=_json_default)
+
+
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def write_jsonl(path: Path, rows: Iterable[Mapping[str, Any]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(_dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
+
+
+def _plain(value: Any) -> dict[str, Any]:
+    """A record as a JSON-ready dict (dates as ISO text, paths as text)."""
+    data = dataclasses.asdict(value) if dataclasses.is_dataclass(value) else dict(value)
+    return json.loads(_dumps(data))
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class _Item:
+    """One read document on its way through window, relevance and copy checks."""
+
+    scope: str
+    profile: str | None
+    doc: Any
+    record: dict[str, Any]
+    mentions: int = 0
+    outcome: str = ""
+    kept: str | None = None
+    rule: str | None = None
+
+
+def _day(text: Any) -> datetime.date | None:
+    if not text:
+        return None
+    try:
+        return datetime.date.fromisoformat(str(text)[:10])
+    except ValueError:
+        return None
+
+
+def _candidate_record(generation: int, scope: str, candidate: Any) -> dict[str, Any]:
+    listed = getattr(candidate, "listed_date", None)
+    return {
+        "generation": generation, "scope": scope, "source": getattr(candidate, "source", None),
+        "url": candidate.url, "canonical_url": candidate.canonical_url,
+        "method": getattr(candidate, "method", None), "listing_url": getattr(candidate, "listing_url", None),
+        "listed_date": listed.isoformat() if isinstance(listed, datetime.date) else listed,
+        "listed_title": getattr(candidate, "listed_title", None), "found_by": getattr(candidate, "found_by", None),
+        "access": getattr(candidate, "access", None), "outcome": None,
+        "document_id": doc_id(candidate.canonical_url),
+    }
+
+
+def _effective_known(known: KnownDocuments, extra_urls: Iterable[str]) -> KnownDocuments:
+    """``known`` without the documents to retry, plus the canonical URLs of documents read from seeds."""
+    retry = known.retry_ids
+    urls = {u for u in known.canonical_urls if doc_id(u) not in retry} | set(extra_urls)
+    return dataclasses.replace(known, ids=frozenset(known.ids - retry), canonical_urls=frozenset(urls))
+
+
+def _replaced(row: Mapping[str, Any], generation: int, scopes: set[str]) -> bool:
+    return row.get("generation") == generation and row.get("scope") in scopes
+
+
+def _unreadable_row(candidate: Any, reason: str, generation: int, profile: str | None, found_by: str) -> dict:
+    return document_row(
+        id=doc_id(candidate.canonical_url), status="unreadable", counted=False, reason=reason, url=candidate.url,
+        canonical_url=candidate.canonical_url, external_ids=[], profile=profile,
+        date=(candidate.listed_date.isoformat() if isinstance(getattr(candidate, "listed_date", None), datetime.date)
+              else None),
+        headline=getattr(candidate, "listed_title", None), found_by=found_by,
+        access=getattr(candidate, "access", None) or "direct", generation=generation)
+
+
+def _kept_row(data: Mapping[str, Any], copies: Sequence[Mapping[str, Any]], generation: int,
+              config: RunConfig, mentions: int | None) -> dict[str, Any]:
+    """The Document row of a kept document from its extracted fields and every copy collapsed into it."""
+    own = data["canonical_url"]
+    dates = [c["published_at"] for c in copies if c.get("published_at")]
+    earliest = min(dates) if dates else None
+    if earliest is not None and data.get("published_at") and earliest >= data["published_at"]:
+        earliest = None
+    summary = data.get("summary") or ""
+    summary = clip(summary, config.excerpts.max_words) if config.excerpts.max_per_document >= 1 else ""
+    return document_row(
+        id=data["id"], status="ok", counted=data.get("type") != "primary", type=data.get("type"),
+        text_status=data.get("text_status"), reason=None, url=data.get("url"), canonical_url=own,
+        external_ids=list(data.get("external_ids") or []), profile=data.get("profile"), date=data.get("date"),
+        published_at=data.get("published_at"), date_estimated=bool(data.get("date_estimated")),
+        headline=data.get("headline"), headline_rebuilt=bool(data.get("headline_rebuilt")), summary=summary,
+        authors=list(data.get("authors") or []), venue=data.get("venue"), found_by=data.get("found_by"),
+        access=data.get("access"), generation=generation, copies=len(copies),
+        copy_sources=sorted({str(c["source"]) for c in copies if c.get("source")}),
+        copy_urls=sorted({c["canonical_url"] for c in copies if c["canonical_url"] != own})[:MAX_COPY_URLS],
+        earliest_copy_at=earliest, subject_mentions=mentions,
+        word_count=len(str(data.get("text") or "").split()))
+
+
+def _signature_row(sig: StoredSignature, generation: int, scope: str) -> dict[str, Any]:
+    return {"generation": generation, "scope": scope, "id": sig.id, "keys": list(sig.keys),
+            "minhash": list(sig.minhash), "published_at": sig.published_at}
+
+
+def _signature(row: Mapping[str, Any]) -> StoredSignature:
+    return StoredSignature(row["id"], tuple(row["keys"]), tuple(row["minhash"]), row.get("published_at"))
+
+
+# ---------------------------------------------------------------------------
+# The driver
+# ---------------------------------------------------------------------------
+
+
+def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, fetcher: Any, *,
+            profiles: Mapping[str, Any], known: KnownDocuments | None = None, max_pages: int | None = None,
+            only_sources: Sequence[str] | None = None, seed_reader: SeedReader | None = None,
+            link_list: Sequence[ll.LinkListEntry] | None = None, link_list_path: Path | None = None,
+            add_missing: bool = False, primary_extract: ExtractHook = default_extract,
+            generation: int | None = None) -> ChangeSet:
+    """Collect one generation into the graph and the run folder; see the module docstring.
+
+    ``link_list`` holds entries already read by ``link_list.read_link_list``;
+    its figures are measured after collection and fixed before
+    ``add_missing`` reads the entries not found.
+    """
+    run_dir = Path(run_dir)
+    collect_dir = run_dir / COLLECT_DIR
+    generation = int(generation if generation is not None else fetcher.generation)
+    known = known or KnownDocuments()
+    include = tuple(config.sources.include)
+    keys = sorted(set(only_sources)) if only_sources else sorted(include)
+    for key in keys:
+        if key not in include:
+            raise UsageError(f"--source: {key!r} is not in sources.include", code="usage.source", field="source")
+        if key not in profiles:
+            raise UsageError(f"--source: no valid source profile named {key!r}", code="usage.source",
+                             field="source")
+    settings = config.collect if max_pages is None else dataclasses.replace(config.collect,
+                                                                            max_pages_per_source=max_pages)
+    scopes = set(keys) | {SEED_SCOPE, LINK_LIST_SCOPE}
+
+    old_candidates = [r for r in read_jsonl(collect_dir / "candidates.jsonl") if not _replaced(r, generation, scopes)]
+    old_extracted = [r for r in read_jsonl(collect_dir / "extracted.jsonl") if not _replaced(r, generation, scopes)]
+    old_signatures = [r for r in read_jsonl(collect_dir / "signatures.jsonl") if not _replaced(r, generation, scopes)]
+    old_copies = [r for r in read_jsonl(collect_dir / "copies.jsonl") if not _replaced(r, generation, scopes)]
+    records_before = load_records(collect_dir)
+
+    candidates: list[dict[str, Any]] = []
+    unreadable_rows: list[dict[str, Any]] = []
+    published: list[dict[str, Any]] = []
+    budget_hit = False
+
+    # -- seeds ---------------------------------------------------------------
+    seed_items: list[_Item] = []
+    seed_capped = False
+    seed_counts = {"seed_listed": 0, "seed_read": 0, "seed_unreadable": 0}
+    if seed_reader is not None:
+        seed_docs, seed_records, seed_capped = seed_reader(config=config, fetcher=fetcher, profiles=profiles,
+                                                           known=known, generation=generation)
+        for record in seed_records:
+            row = {"generation": generation, "scope": SEED_SCOPE} | _plain(record)
+            row["generation"], row["scope"] = generation, SEED_SCOPE
+            candidates.append(row)
+            outcome = str(row.get("outcome") or "")
+            if outcome.startswith("unreadable:"):
+                seed_counts["seed_unreadable"] += 1
+                budget_hit |= outcome == "unreadable:budget"
+                unreadable_rows.append(document_row(
+                    id=row.get("document_id") or doc_id(row["canonical_url"]), status="unreadable", counted=False,
+                    reason=outcome.split(":", 1)[1], url=row.get("url"), canonical_url=row["canonical_url"],
+                    external_ids=[], profile=row.get("source"), found_by=row.get("found_by") or SEED_SCOPE,
+                    access=row.get("access") or "direct", generation=generation))
+        seed_counts["seed_listed"] = len(seed_records)
+        seed_counts["seed_read"] = len(seed_docs)
+        for doc in seed_docs:
+            record = {"generation": generation, "scope": SEED_SCOPE, "source": doc.source, "url": doc.url,
+                      "canonical_url": doc.canonical_url, "method": SEED_SCOPE, "listing_url": None,
+                      "listed_date": None, "listed_title": None, "found_by": doc.found_by, "access": doc.access,
+                      "outcome": None, "document_id": doc.id}
+            seed_items.append(_Item(SEED_SCOPE, None, doc, record,
+                                    relevance(doc, config.subject, config.relevance).mentions))
+    discover_known = _effective_known(known, (i.doc.canonical_url for i in seed_items))
+
+    # -- discovery and reading, one worker per profile -------------------------
+    def work(key: str) -> tuple[Any, list[tuple[Any, Any]]]:
+        profile = profiles[key]
+        found = adapter.discover(profile, config.window, config.subject, settings, config.relevance,
+                                 config.adapter_settings, fetcher, discover_known)
+        return found, [(c, adapter.read(c, profile, config.window, fetcher)) for c in found.candidates]
+
+    results: dict[str, tuple[Any, list[tuple[Any, Any]]]] = {}
+    if keys:
+        with ThreadPoolExecutor(max_workers=max(1, min(settings.max_hosts_in_parallel, len(keys)))) as pool:
+            futures = {key: pool.submit(work, key) for key in keys}
+            results = {key: futures[key].result() for key in keys}
+
+    # -- per profile: unreadable, window and relevance -------------------------
+    completeness: dict[str, Completeness] = {}
+    items: list[_Item] = []
+    left_out: list[_Item] = []
+    for key in keys:
+        found, reads = results[key]
+        profile = profiles[key]
+        rec = Completeness(
+            source=key, skipped_window=int(found.skipped_window), skipped_prefilter=int(found.skipped_prefilter),
+            skipped_cap=int(found.skipped_cap), skipped_known=int(found.skipped_known),
+            methods=[MethodReport(**method_dict(m)) for m in found.methods],
+            access_status=profile.access.status, access_note=profile.access.note,
+            archive_fallback=bool(config.collect.archive_fallback))
+        rec.listed = (rec.skipped_window + rec.skipped_prefilter + rec.skipped_cap + rec.skipped_known
+                      + len(reads))
+        completeness[key] = rec
+        for candidate, result in reads:
+            rec.attempted += 1
+            record = _candidate_record(generation, key, candidate)
+            candidates.append(record)
+            if isinstance(result, Unreadable):
+                reason = str(result.reason)
+                rec.unreadable[reason] = rec.unreadable.get(reason, 0) + 1
+                rec.archive_missed += int(bool(result.archive_missed))
+                budget_hit |= reason == "budget"
+                record["outcome"] = f"unreadable:{reason}"
+                unreadable_rows.append(_unreadable_row(candidate, reason, generation, key,
+                                                       getattr(candidate, "found_by", None) or "listing"))
+                continue
+            rec.extracted += 1
+            doc = result
+            record["document_id"] = doc.id
+            day = _day(doc.date)
+            if day is not None and not config.window.contains(day):
+                rec.skipped_window += 1
+                rec.skipped_window_after_extraction += 1
+                record["outcome"] = "skipped_window"
+                left_out.append(_Item(key, key, doc, record, outcome="skipped_window"))
+                continue
+            judged = relevance(doc, config.subject, config.relevance)
+            if not judged.relevant:
+                rec.not_relevant += 1
+                record["outcome"] = "not_relevant"
+                left_out.append(_Item(key, key, doc, record, judged.mentions, outcome="not_relevant"))
+                continue
+            items.append(_Item(key, key, doc, record, judged.mentions))
+
+    # -- copy collapse across every profile ------------------------------------
+    existing = [_signature(r) for r in sorted(old_signatures, key=lambda r: (r["id"], r["generation"]))]
+    rules = adapter.dedup_rules()
+    _decide(seed_items + items, rules, existing)
+    first_pass = [i for i in seed_items + items if i.outcome == "kept"]
+
+    # -- link list: figures fixed before any entry is added --------------------
+    measured: list[ll.LinkListEntry] = []
+    recall_rows: list[ll.Recall] = []
+    link_items: list[_Item] = []
+    if link_list is not None:
+        known_urls, found_by_url = _known_urls(old_extracted, old_copies, seed_items + items)
+        measured, recall_rows = ll.measure_recall(
+            link_list, KnownDocuments(canonical_urls=frozenset(known_urls), found_by_url=found_by_url),
+            old_candidates + candidates)
+        if add_missing:
+            measured, link_items = _add_missing(measured, adapter, profiles, config, fetcher, generation,
+                                                candidates, unreadable_rows, left_out)
+            first_sigs = [signature_of(i.doc, [c.doc.canonical_url for c in seed_items + items
+                                               if c.outcome == "copy" and c.kept == i.doc.id])
+                          for i in first_pass]
+            _decide(link_items, rules, existing + first_sigs)
+
+    every = seed_items + items + link_items
+    for item in every:
+        item.record["outcome"] = "copy" if item.outcome == "copy" else "kept"
+        if item.outcome == "kept":
+            item.record["document_id"] = item.doc.id
+
+    # -- copies, counts and document rows --------------------------------------
+    new_copies = [{"generation": generation, "scope": i.scope, "url": i.doc.url,
+                   "canonical_url": i.doc.canonical_url, "source": i.profile or i.doc.source,
+                   "found_by": i.doc.found_by, "kept": i.kept, "rule": i.rule, "published_at": i.doc.published_at}
+                  for i in every if i.outcome == "copy"]
+    all_copies = old_copies + new_copies
+    copies_of: dict[str, list[dict[str, Any]]] = {}
+    for c in sorted(all_copies, key=lambda c: (c["kept"], c["canonical_url"], str(c.get("source")))):
+        copies_of.setdefault(c["kept"], []).append(c)
+
+    kept_items = {i.doc.id: i for i in every if i.outcome == "kept"}
+    for item in items:
+        rec = completeness[item.profile]
+        if item.outcome == "copy":
+            rec.copies += 1
+            continue
+        if item.doc.text_status == "full":
+            rec.read_full += 1
+        else:
+            rec.read_partial += 1
+        rec.read_archived += int(item.doc.access == "archived")
+        rec.undated += int(_day(item.doc.date) is None)
+        rec.estimated_dates += int(bool(item.doc.date_estimated))
+        rec.found_by[item.doc.found_by] = rec.found_by.get(item.doc.found_by, 0) + 1
+    for rec in completeness.values():
+        rec.check()
+
+    doc_rows: list[dict[str, Any]] = []
+    for did in sorted(kept_items):
+        item = kept_items[did]
+        clipped = clip_excerpts(item.doc, config.excerpts)
+        data = _plain(clipped)
+        doc_rows.append(_kept_row(data, copies_of.get(did, []), generation, config, item.mentions))
+    stored_kept = {r["id"]: r for r in sorted(old_extracted, key=lambda r: (r["generation"], str(r.get("scope"))))
+                   if r.get("outcome") == "kept"}
+    copy_updates: dict[str, tuple[str, ...]] = {}
+    for did in sorted({c["kept"] for c in new_copies} - set(kept_items)):
+        copy_updates[did] = tuple(sorted({c["canonical_url"] for c in new_copies if c["kept"] == did}))
+        data = stored_kept.get(did)
+        if data is not None:
+            doc_rows.append(_kept_row(data, copies_of.get(did, []), int(data["generation"]), config,
+                                      data.get("mentions")))
+    collected_ids = set(kept_items) | set(stored_kept)
+    unreadable_rows = sorted({r["id"]: r for r in unreadable_rows if r["id"] not in collected_ids}.values(),
+                             key=lambda r: r["id"])
+
+    primary_docs = [p for p in collect_primary(config, fetcher, generation, extract=primary_extract)
+                    if p.id not in collected_ids]
+
+    # -- sources and PUBLISHED --------------------------------------------------
+    source_rows: dict[str, dict[str, Any]] = {}
+    for key in sorted(include):
+        profile = profiles.get(key)
+        if profile is not None:
+            source_rows[key] = source_row({"key": key, "name": profile.name, "region": profile.region,
+                                           "kind": profile.kind, "in_corpus": True,
+                                           "access_status": profile.access.status,
+                                           "access_note": profile.access.note})
+    for did in sorted(kept_items):
+        doc = kept_items[did].doc
+        profile = profiles.get(kept_items[did].profile or doc.profile) or profiles.get(doc.source)
+        row = (source_row(adapter.source_for(doc, profile)) if profile is not None
+               else source_row({"key": doc.source, "name": doc.source, "in_corpus": False}))
+        source_rows.setdefault(row["key"], row)
+        published.append({"source_key": row["key"], "document_id": did})
+    for row in unreadable_rows:
+        if row["profile"] in source_rows:
+            published.append({"source_key": row["profile"], "document_id": row["id"]})
+    for p in primary_docs:
+        source_rows.setdefault(p.source["key"], p.source)
+        published.append(p.published)
+
+    # -- graph writes, all on this thread ---------------------------------------
+    run_node = store.read("run_info")[0]
+    partial = (budget_hit or seed_capped or bool(getattr(fetcher, "exhausted_hosts", ()))
+               or any(r.skipped_cap > 0 for r in completeness.values()))
+    new_ids = tuple(sorted(d for d in kept_items if d not in known.ids))
+    upgraded = tuple(sorted(d for d in kept_items if d in known.retry_ids))
+    props: dict[str, Any] = {"archive_fallback": bool(config.collect.archive_fallback), **seed_counts,
+                             "new_documents": len(new_ids),
+                             "documents_archived": sum(int(i.doc.access == "archived") for i in kept_items.values())}
+    if link_list is not None and link_list_path is not None:
+        props |= ll.run_props(link_list_path, measured, recall_rows)
+    with store.transaction():
+        store.write("upsert_sources", [source_rows[k] for k in sorted(source_rows)])
+        store.write("upsert_documents", unreadable_rows + [p.document for p in primary_docs] + doc_rows)
+        store.write("upsert_published", sorted(published, key=lambda r: (r["source_key"], r["document_id"])))
+        store.write("set_completeness", graph_rows(records_before, generation, completeness))
+        store.run("upsert_run", {"id": run_node["id"], "props": props})
+        if link_list is not None:
+            store.write("set_link_list_recall", ll.source_rows(recall_rows))
+
+    # -- run folder files ----------------------------------------------------------
+    new_extracted = [_plain(i.doc) | {"generation": generation, "scope": i.scope, "outcome": i.outcome,
+                                      "mentions": i.mentions} for i in every + left_out]
+    new_signatures = [_signature_row(signature_of(i.doc, [c["canonical_url"] for c in copies_of.get(i.doc.id, [])]),
+                                     generation, i.scope) for i in every if i.outcome == "kept"]
+    candidates_all = old_candidates + candidates
+    write_jsonl(collect_dir / "candidates.jsonl",
+                sorted(candidates_all, key=lambda r: (r["generation"], str(r["canonical_url"]), str(r.get("source")),
+                                                      str(r["url"]), str(r.get("scope")))))
+    write_jsonl(collect_dir / "extracted.jsonl",
+                sorted(old_extracted + new_extracted,
+                       key=lambda r: (r["generation"], r["id"], str(r.get("scope")), str(r.get("url")))))
+    write_jsonl(collect_dir / "signatures.jsonl",
+                sorted(old_signatures + new_signatures, key=lambda r: (r["generation"], r["id"], r["scope"])))
+    write_jsonl(collect_dir / "copies.jsonl",
+                sorted(all_copies, key=lambda r: (r["generation"], r["canonical_url"], str(r.get("source")),
+                                                  r["url"], r["scope"])))
+    _write_discovery(collect_dir, generation, completeness)
+    save_records(collect_dir, merge_records(records_before, generation, completeness))
+    if link_list is not None:
+        ll.write_link_list(collect_dir, measured)
+
+    return ChangeSet(generation=generation, new_ids=new_ids, upgraded_ids=upgraded, copy_updates=copy_updates,
+                     partial=partial, completeness=completeness, recall=tuple(recall_rows), seed_counts=seed_counts,
+                     primary=tuple(p.id for p in primary_docs))
+
+
+def _decide(items: Sequence[_Item], rules: Sequence[Any], existing: Sequence[StoredSignature]) -> None:
+    """Set each item's outcome to kept or copy; a repeat of a document id is a copy of the first."""
+    first: dict[str, _Item] = {}
+    repeats: list[_Item] = []
+    for item in items:
+        if item.doc.id in first:
+            repeats.append(item)
+        else:
+            first[item.doc.id] = item
+    decisions, _ = collapse([i.doc for i in first.values()], rules, existing=existing)
+    by_id = {d.id: d for d in decisions}
+    for did, item in first.items():
+        decision = by_id[did]
+        if decision.rule is None:
+            item.outcome, item.kept, item.rule = "kept", did, None
+        else:
+            item.outcome, item.kept, item.rule = "copy", decision.kept, decision.rule
+    for item in repeats:
+        item.outcome, item.kept, item.rule = "copy", by_id[item.doc.id].kept, "canonical_url"
+
+
+def _known_urls(old_extracted: Sequence[Mapping[str, Any]], old_copies: Sequence[Mapping[str, Any]],
+                items: Sequence[_Item]) -> tuple[set[str], dict[str, str]]:
+    """Canonical URLs of collected documents and collapsed copies, and how each was found."""
+    urls: set[str] = set()
+    found_by: dict[str, str] = {}
+    for row in old_extracted:
+        if row.get("outcome") == "kept":
+            urls.add(row["canonical_url"])
+            found_by.setdefault(row["canonical_url"], str(row.get("found_by")))
+    for row in old_copies:
+        urls.add(row["canonical_url"])
+        found_by.setdefault(row["canonical_url"], str(row.get("found_by")))
+    for item in items:
+        if item.outcome in ("kept", "copy"):
+            urls.add(item.doc.canonical_url)
+            found_by.setdefault(item.doc.canonical_url, str(item.doc.found_by))
+    return urls, found_by
+
+
+def _add_missing(entries: Sequence[ll.LinkListEntry], adapter: Any, profiles: Mapping[str, Any], config: RunConfig,
+                 fetcher: Any, generation: int, candidates: list[dict[str, Any]],
+                 unreadable_rows: list[dict[str, Any]],
+                 left_out: list[_Item]) -> tuple[list[ll.LinkListEntry], list[_Item]]:
+    """Read every not-found entry as a link-list document; the recall figures stay as measured."""
+    out: list[ll.LinkListEntry] = []
+    items: list[_Item] = []
+    for entry in entries:
+        if entry.outcome != "not_found" or entry.profile is None or entry.canonical_url is None:
+            out.append(entry)
+            continue
+        profile = profiles[entry.profile]
+        candidate = Candidate(source=entry.profile, url=entry.url, canonical_url=entry.canonical_url,
+                              listed_date=entry.listed_date, listed_title=None, method=LINK_LIST_SCOPE,
+                              listing_url=None, payload_path=None, found_by=LINK_LIST_SCOPE)
+        record = _candidate_record(generation, LINK_LIST_SCOPE, candidate)
+        candidates.append(record)
+        result = adapter.read(candidate, profile, config.window, fetcher)
+        if isinstance(result, Unreadable):
+            record["outcome"] = f"unreadable:{result.reason}"
+            unreadable_rows.append(_unreadable_row(candidate, str(result.reason), generation, entry.profile,
+                                                   LINK_LIST_SCOPE))
+        else:
+            doc = result if result.found_by == LINK_LIST_SCOPE else dataclasses.replace(result, found_by=LINK_LIST_SCOPE)
+            day = _day(doc.date)
+            if day is not None and not config.window.contains(day):
+                record["outcome"] = "skipped_window"
+                left_out.append(_Item(LINK_LIST_SCOPE, entry.profile, doc, record, outcome="skipped_window"))
+            else:
+                items.append(_Item(LINK_LIST_SCOPE, entry.profile, doc, record,
+                                   count_mentions(f"{doc.headline}\n{doc.text}", config.subject)))
+        out.append(dataclasses.replace(entry, detail="added" if record["outcome"] is None else
+                                       f"added: {record['outcome']}"))
+    return out, items
+
+
+def _write_discovery(collect_dir: Path, generation: int, completeness: Mapping[str, Completeness]) -> None:
+    path = collect_dir / "discovery.json"
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    by_profile = data.setdefault(str(generation), {})
+    for key in sorted(completeness):
+        by_profile[key] = [method_dict(m) for m in completeness[key].methods]
+    path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# The `collect` subcommand
+# ---------------------------------------------------------------------------
+
+
+def _totals(completeness: Mapping[str, Completeness]) -> dict[str, Any]:
+    totals = dict.fromkeys(COUNT_FIELDS, 0)
+    reasons: dict[str, int] = {}
+    for rec in completeness.values():
+        for name, value in rec.counts().items():
+            totals[name] += value
+        for reason, n in rec.unreadable.items():
+            reasons[reason] = reasons.get(reason, 0) + n
+    return totals | {"unreadable": dict(sorted(reasons.items()))}
+
+
+def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+    """``tracehound collect <run>`` (Requirements 8.1-8.10, 12.1-12.8, 43.1-43.7)."""
+    from tracehound.adapters.base import get_adapter  # noqa: PLC0415
+    from tracehound.profiles import load_profiles  # noqa: PLC0415
+    from tracehound.runs import CONFIG_NAME, StageOutcome, check_run_name, generation_entry, read_manifest, \
+        run_stage, write_manifest  # noqa: PLC0415
+
+    run_dir = Path(ctx.runs_dir) / check_run_name(args.run)
+    read_manifest(run_dir)
+    config = load_run_config(run_dir / CONFIG_NAME)
+    adapter = get_adapter(config.adapter)
+    if args.max_pages is not None and args.max_pages < 0:
+        raise UsageError("--max-pages must be a whole number of at least 0", code="usage.arguments",
+                         field="max_pages")
+    for key in args.source:
+        if key not in config.sources.include:
+            raise UsageError(f"--source: {key!r} is not in sources.include", code="usage.source", field="source")
+    path = Path(args.link_list).resolve() if args.link_list is not None else config.link_list.path
+    add_missing = bool(args.add_missing or config.link_list.add_missing)
+    if add_missing and path is None:
+        raise UsageError("--add-missing needs a link list (--link-list or link_list.path)",
+                         code="usage.link_list", field="link_list")
+
+    def body(sctx: Any) -> Any:
+        nonlocal config
+        profiles = load_profiles(sctx.sources_dir)
+        included = {k: profiles[k] for k in config.sources.include if k in profiles}
+        entries = (ll.read_link_list(path, included, config.window, max_bytes=config.collect.max_listing_bytes)
+                   if path is not None else None)
+        if args.archive_fallback and not config.collect.archive_fallback:
+            config = dataclasses.replace(config, collect=dataclasses.replace(config.collect, archive_fallback=True))
+            write_run_config(config, run_dir / CONFIG_NAME)
+        fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, user_agent(), sctx.generation, offline=args.offline)
+        change = collect(config, sctx.adapter, sctx.store, run_dir, fetcher, profiles=profiles,
+                         max_pages=args.max_pages, only_sources=args.source or None, link_list=entries,
+                         link_list_path=path, add_missing=add_missing, generation=sctx.generation)
+        result = {
+            "sources": {k: change.completeness[k].counts() | {"unreadable": dict(sorted(
+                change.completeness[k].unreadable.items()))} for k in sorted(change.completeness)},
+            "totals": _totals(change.completeness),
+            "new_documents": len(change.new_ids), "primary_documents": len(change.primary),
+            "partial": change.partial, "archive_fallback": config.collect.archive_fallback,
+            **change.seed_counts,
+        }
+        if entries is not None:
+            result["link_list"] = [dataclasses.asdict(r) for r in change.recall]
+        return StageOutcome(result=result, exit_code=ExitCode.PARTIAL if change.partial else ExitCode.OK)
+
+    outcome = run_stage("collect", run_dir, adapter, body, reads_profiles=True)
+    if outcome.exit_code in (ExitCode.OK, ExitCode.PARTIAL) and outcome.generation is not None:
+        manifest = read_manifest(run_dir)
+        generation_entry(manifest, outcome.generation)["fetch_policy"] = {
+            "archive_fallback": bool(config.collect.archive_fallback)}
+        write_manifest(run_dir, manifest)
+    if outcome.text is None:
+        totals = outcome.result.get("totals")
+        if totals:
+            outcome.text = (f"collect: {totals['listed']} listed, {totals['attempted']} attempted, "
+                            f"{totals['read_full']} read in full, {totals['read_partial']} read in part, "
+                            f"{totals['unreadable_total']} unreadable, {totals['copies']} copies")
+    return outcome
+
+
+def _configure_collect(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", help="run name")
+    parser.add_argument("--offline", action="store_true", default=False,
+                        help="read only from the run's cache; nothing is requested")
+    parser.add_argument("--source", action="append", default=[], metavar="KEY",
+                        help="collect only this included source (repeatable)")
+    parser.add_argument("--max-pages", type=int, default=None, metavar="N",
+                        help="read at most N documents per source (collect.max_pages_per_source)")
+    parser.add_argument("--link-list", default=None, metavar="PATH",
+                        help="measure recall against this list of URLs (.csv with a url column, or one URL per line)")
+    parser.add_argument("--add-missing", action="store_true", default=False,
+                        help="after recall is measured, read the link-list URLs that were not found")
+    parser.add_argument("--archive-fallback", action="store_true", default=False,
+                        help="read failed, robots-allowed pages from the Internet Archive (recorded in run.toml)")
+
+
+register(Command(name="collect", help="discover, read and collapse documents for each included source",
+                 configure=_configure_collect, handler=_collect_handler))
+
+
+__all__ = ["COLLECT_DIR", "ChangeSet", "SeedReader", "collect", "read_jsonl", "write_jsonl"]
