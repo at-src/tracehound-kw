@@ -20,25 +20,34 @@ prerequisite stages have not finished (USAGE), skips a stage whose analyses do
 not apply to the run's adapter (OK, ``"skipped": true``), runs the stage body
 otherwise, and keeps ``analyses_ran`` and ``analyses_skipped`` on the latest
 ``Run`` node in step with the outcome.
+
+This module also implements the run-folder subcommands ``init``, ``status``
+and ``query``.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import re
+import shutil
+import tomllib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tracehound.analyse.registry import AnalysisSpec, analyses_for_stage, skip_reason
-from tracehound.errors import ExitCode, UsageError, exit_code_for
-from tracehound.graph.interface import GraphStore, open_store
+from tracehound.analyse.registry import ANALYSES, AnalysisSpec, analyses_for_stage, skip_reason
+from tracehound.cli import Command, CommandResult, Context, register
+from tracehound.errors import ExitCode, StoreError, UsageError, exit_code_for
+from tracehound.graph.interface import GraphStore, check_params, list_queries, open_store
 
 if TYPE_CHECKING:
+    import argparse
+
     from tracehound.adapters.base import SourceAdapter
-    from tracehound.cli import CommandResult
+    from tracehound.config import RunConfig
 
 MANIFEST_NAME = "manifest.json"
 GRAPH_SUFFIX = ".rl"
@@ -262,8 +271,6 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
        6.7). OK, PARTIAL, AWAITING_MODEL and ERROR are recorded in
        ``manifest.json``; USAGE, LOCKED and NOT_APPROVED leave it unchanged.
     """
-    from tracehound.cli import CommandResult  # noqa: PLC0415  (cli is the entry point; import on use)
-
     if stage not in PREREQUISITES:
         raise ValueError(f"unknown stage {stage!r}")
     run_dir = Path(run_dir)
@@ -331,8 +338,383 @@ def run_stage(stage: str, run_dir: Path, adapter: SourceAdapter, body: StageBody
         store.close()
 
 
+# ---------------------------------------------------------------------------
+# Run folder subcommands: init, status, query
+# ---------------------------------------------------------------------------
+
+CONFIG_NAME = "run.toml"
+MODEL_DIR = "model"
+RESPONSE_NAME = "response.txt"
+SOURCES_DIR = Path("sources")      # source profiles, relative to the working directory (as `sources` reads them)
+NODE_LABELS: tuple[str, ...] = ("Source", "Run", "Document", "Claim", "Statement")
+RUN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+
+
+def run_id(run: str, generation: int) -> str:
+    """The ``Run`` node id of a generation, ``<run>-g0001``."""
+    return f"{run}-g{generation:04d}"
+
+
+def check_run_name(run: str) -> str:
+    """Return ``run`` when it can name a run folder; raise ``UsageError`` (field ``run``) otherwise."""
+    if not RUN_NAME.fullmatch(run):
+        raise UsageError(f"run name {run!r} must be 1 to 64 letters, digits, '-' or '_', "
+                         "starting with a letter or digit", code="usage.run", field="run")
+    return run
+
+
+def _run_dir(ctx: Context, run: str) -> Path:
+    return Path(ctx.runs_dir) / check_run_name(run)
+
+
+def _package_version(name: str) -> str:
+    import importlib.metadata  # noqa: PLC0415
+
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown"
+
+
+# -- init -------------------------------------------------------------------
+
+
+def _date_value(value: str) -> Any:
+    """A date option as a date; text that is not a date is passed on so the configuration check names it."""
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return value
+
+
+def _set(data: dict[str, Any], table: str, key: str, value: Any) -> None:
+    # A table that is present but not a table is left for the configuration check to reject.
+    target = data.setdefault(table, {})
+    if isinstance(target, dict):
+        target[key] = value
+
+
+def _read_config_file(path: Path) -> dict[str, Any]:
+    try:
+        raw = path.read_bytes()
+    except OSError:
+        raise UsageError(f"--from-config: run configuration {str(path)!r} cannot be read",
+                         code="config.file", field="from_config") from None
+    try:
+        return tomllib.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        raise UsageError(f"--from-config: run configuration {str(path)!r} is not valid UTF-8",
+                         code="config.file", field="from_config") from None
+    except tomllib.TOMLDecodeError as exc:
+        raise UsageError(f"--from-config: run configuration {str(path)!r} is not valid TOML: {exc}",
+                         code="config.file", field="from_config") from None
+
+
+def init_config_data(args: argparse.Namespace, run: str) -> tuple[dict[str, Any], Path]:
+    """The ``run.toml`` data for ``init``, and the folder its relative paths are read from.
+
+    Starts from ``--from-config`` when given (relative paths in it are read
+    from the file's folder), then applies each option that was given. The run
+    name in a configuration file must equal ``<run>``.
+    """
+    if args.from_config is not None:
+        path = Path(args.from_config)
+        data = _read_config_file(path)
+        base_dir = path.parent
+        table = data.get("run")
+        if isinstance(table, dict) and "name" in table and table["name"] != run:
+            raise UsageError(f"run.name {table['name']!r} in {str(path)!r} differs from the run name {run!r}",
+                             code="config.run", field="run.name")
+    else:
+        data = {}
+        base_dir = Path.cwd()
+    _set(data, "run", "name", run)
+    options = (("adapter", "run", "adapter"), ("topic", "run", "topic"), ("subject", "subject", "name"))
+    for attr, table, key in options:
+        value = getattr(args, attr)
+        if value is not None:
+            _set(data, table, key, value)
+    if args.alias:
+        _set(data, "subject", "aliases", list(args.alias))
+    for attr in ("start", "end", "event"):
+        value = getattr(args, attr)
+        if value is not None:
+            _set(data, "window", attr, _date_value(value))
+    if args.sources:
+        keys = [key.strip() for value in args.sources for key in value.split(",") if key.strip()]
+        _set(data, "sources", "include", keys)
+    if args.seed:
+        seeds = data.get("seeds", {})
+        existing = seeds.get("urls", []) if isinstance(seeds, dict) else []
+        _set(data, "seeds", "urls", [*(existing if isinstance(existing, list) else []), *args.seed])
+    if args.link_list is not None:
+        _set(data, "link_list", "path", str((Path.cwd() / args.link_list).resolve()))
+    if args.archive_fallback:
+        _set(data, "collect", "archive_fallback", True)
+    return data, base_dir
+
+
+def _with_absolute_link_list(config: RunConfig, base_dir: Path) -> RunConfig:
+    # run.toml lives in the run folder, so a link list path relative to the configuration file is written absolute.
+    path = config.link_list.path
+    if path is None or path.is_absolute():
+        return config
+    return replace(config, link_list=replace(config.link_list, path=(base_dir / path).resolve()))
+
+
+def _run_node_props(config: RunConfig, adapter: SourceAdapter, created_at: str, config_text: str) -> dict[str, Any]:
+    """Properties of the generation 1 ``Run`` node written by ``init`` (Requirement 4.7)."""
+    import hashlib  # noqa: PLC0415
+
+    from tracehound import __version__  # noqa: PLC0415
+
+    window = config.window
+    return {
+        "name": config.name, "generation": 1, "created_at": created_at,
+        "adapter": config.adapter, "domain": adapter.domain, "topic": config.topic,
+        "subject": config.subject.name, "aliases": list(config.subject.aliases),
+        "window_start": window.start.isoformat(), "window_end": window.end.isoformat(),
+        "timezone": window.timezone,
+        "event_date": window.event.isoformat() if window.event is not None else None,
+        "config_sha256": hashlib.sha256(config_text.encode("utf-8")).hexdigest(),
+        "tracehound_version": __version__, "relate_version": _package_version("relate-db"),
+        "model_provider": config.model.provider,
+        "model_name": config.model.http.model if config.model.http is not None else None,
+        "model_requests": 0, "model_input_tokens": 0, "model_output_tokens": 0,
+        "model_tokens_estimated": False, "model_requests_total": 0,
+        "tone_failed_batches": 0, "claims_failed_batches": 0, "tone_rated_by_three": 0,
+        "analyses_ran": [], "analyses_skipped": "{}", "new_documents": 0,
+        "archive_fallback": config.collect.archive_fallback, "documents_archived": 0,
+        "seed_urls": list(config.seeds.urls),
+        "linklist_name": config.link_list.path.name if config.link_list.path is not None else None,
+    }
+
+
+def _init_handler(args: argparse.Namespace, ctx: Context, *, clock: Clock = _utc_now) -> CommandResult:
+    """``tracehound init <run>`` (Requirements 2.1, 2.6, 2.14, 2.15, 4.7, 5.9).
+
+    Every check runs before anything is written: the run name, an existing
+    run folder, the whole configuration, the adapter and the included source
+    profiles. A rejected configuration exits USAGE and leaves no run folder,
+    ``run.toml`` or graph behind.
+    """
+    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+    from tracehound.config import check_run_sources, parse_run_config, render_run_config  # noqa: PLC0415
+
+    run = check_run_name(args.run)
+    run_dir = Path(ctx.runs_dir) / run
+    if run_dir.exists():
+        raise UsageError(f"run {run!r} already exists in {str(ctx.runs_dir)!r}", code="usage.run", field="run")
+
+    data, base_dir = init_config_data(args, run)
+    config = _with_absolute_link_list(parse_run_config(data, base_dir=base_dir), base_dir)
+    check_run_sources(config, SOURCES_DIR)
+    adapter = get_adapter(config.adapter)
+    config_text = render_run_config(config)
+    created_at = _iso(clock())
+    rid = run_id(run, 1)
+
+    run_dir.mkdir(parents=True)
+    try:
+        (run_dir / CONFIG_NAME).write_text(config_text, encoding="utf-8", newline="\n")
+        store = open_store(graph_path(run_dir))
+        try:
+            store.ensure_schema()
+            store.run("upsert_run", {"id": rid, "props": _run_node_props(config, adapter, created_at, config_text)})
+        finally:
+            store.close()
+        manifest = new_manifest(run)
+        manifest["adapter"] = config.adapter
+        manifest["generation"] = 1
+        entry = generation_entry(manifest, 1)
+        entry["created_at"] = created_at
+        entry["fetch_policy"] = {"archive_fallback": config.collect.archive_fallback}
+        record_stage(manifest, 1, "init", status="ok", exit_code=ExitCode.OK,
+                     started_at=created_at, finished_at=_iso(clock()))
+        write_manifest(run_dir, manifest)
+    except BaseException:
+        # The folder was created by this command; a failed init leaves nothing behind.
+        shutil.rmtree(run_dir, ignore_errors=True)
+        raise
+
+    result = {"run_dir": run_dir.as_posix(), "config": CONFIG_NAME, "graph": graph_path(run_dir).name,
+              "run_id": rid, "adapter": config.adapter, "domain": adapter.domain,
+              "sources": list(config.sources), "archive_fallback": config.collect.archive_fallback}
+    return CommandResult(result=result, run=run, generation=1,
+                         text=f"initialised run {run} in {run_dir.as_posix()} (adapter {config.adapter}, generation 1)")
+
+
+def _configure_init(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", help="run name; the run folder is <runs-dir>/<run>")
+    parser.add_argument("--from-config", default=None, metavar="PATH",
+                        help="start from this run configuration file; options given here override its values")
+    parser.add_argument("--adapter", default=None, metavar="NAME", help="adapter for the run (run.adapter)")
+    parser.add_argument("--topic", default=None, help="the topic in your wording (run.topic)")
+    parser.add_argument("--subject", default=None, help="the subject's name (subject.name)")
+    parser.add_argument("--alias", action="append", default=[], help="another name for the subject (repeatable)")
+    parser.add_argument("--start", default=None, metavar="DATE", help="first day of the window, YYYY-MM-DD")
+    parser.add_argument("--end", default=None, metavar="DATE", help="last day of the window, YYYY-MM-DD")
+    parser.add_argument("--event", default=None, metavar="DATE", help="optional event date within the window")
+    parser.add_argument("--sources", action="append", default=[], metavar="KEYS",
+                        help="source profile keys, comma-separated (repeatable)")
+    parser.add_argument("--seed", action="append", default=[], metavar="URL", help="a seed URL (repeatable)")
+    parser.add_argument("--link-list", default=None, metavar="PATH", help="a list of URLs to measure recall against")
+    parser.add_argument("--archive-fallback", action="store_true", default=False,
+                        help="read failed, robots-allowed pages from the Internet Archive (off by default)")
+
+
+# -- status -----------------------------------------------------------------
+
+
+def pending_model_requests(run_dir: Path) -> list[dict[str, str]]:
+    """Model requests written to ``model/<stage>/<request_id>/`` that have no ``response.txt`` yet."""
+    root = Path(run_dir) / MODEL_DIR
+    if not root.is_dir():
+        return []
+    pending = []
+    for stage_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+        for request_dir in sorted(p for p in stage_dir.iterdir() if p.is_dir()):
+            if not (request_dir / RESPONSE_NAME).is_file():
+                pending.append({"stage": stage_dir.name, "request_id": request_dir.name})
+    return pending
+
+
+def _open_existing(run_dir: Path, *, read_only: bool) -> GraphStore:
+    if not graph_path(run_dir).is_file():
+        raise UsageError(f"run {run_dir.name!r} has no graph file {graph_path(run_dir).name}; run init first",
+                         code="usage.run", field="run")
+    return open_store(graph_path(run_dir), read_only=read_only)
+
+
+def _status_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+    """``tracehound status <run>`` (Requirement 1.11).
+
+    Prints the current generation, the status of each stage in it, the count
+    of nodes of each type, the pending model requests and, for each analysis,
+    whether it applies to the run's adapter. Opens the graph read-only.
+    """
+    from tracehound.adapters.registry import get_adapter  # noqa: PLC0415
+
+    run_dir = _run_dir(ctx, args.run)
+    manifest = read_manifest(run_dir)
+    store = _open_existing(run_dir, read_only=True)
+    try:
+        run_node = _latest_run(store, run_dir.name)
+        count_rows = store.read("node_counts")
+    finally:
+        store.close()
+
+    generation = int(run_node["generation"])
+    adapter = get_adapter(run_node["adapter"])
+    stages = {}
+    for stage in STAGES:
+        # init runs once per run, in generation 1.
+        status = stage_status(manifest, 1 if stage == "init" else generation, stage)
+        stages[stage] = status or "not_run"
+    counts = {label: 0 for label in NODE_LABELS} | {str(r["label"]): int(r["count"]) for r in count_rows}
+    pending = pending_model_requests(run_dir)
+    analyses = [{"name": spec.name, "stage": spec.stage, "applies": (reason := skip_reason(spec, adapter)) is None,
+                 "reason": reason} for spec in ANALYSES]
+    result = {
+        "generation": generation, "run_id": run_node["id"], "adapter": run_node["adapter"],
+        "domain": adapter.domain, "stages": stages, "counts": counts,
+        "pending_model_requests": len(pending), "pending": pending,
+        "analyses_apply": [a["name"] for a in analyses if a["applies"]], "analyses": analyses,
+        "analyses_ran": list(run_node.get("analyses_ran") or []),
+        "analyses_skipped": _skipped_map(run_node.get("analyses_skipped")),
+    }
+    lines = [f"run {run_dir.name}, generation {generation}, adapter {run_node['adapter']} ({adapter.domain})",
+             "stages: " + ", ".join(f"{s} {v}" for s, v in stages.items()),
+             "nodes: " + ", ".join(f"{label} {n}" for label, n in counts.items()),
+             f"pending model requests: {len(pending)}",
+             "analyses that apply: " + (", ".join(result["analyses_apply"]) or "none")]
+    return CommandResult(result=result, run=run_dir.name, generation=generation, text="\n".join(lines))
+
+
+def _configure_run_only(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", help="run name")
+
+
+# -- query ------------------------------------------------------------------
+
+
+def parse_query_params(values: list[str]) -> dict[str, Any]:
+    """``key=value`` options as a parameter map. A value that is valid JSON is read as JSON, otherwise as text."""
+    params: dict[str, Any] = {}
+    for item in values:
+        key, sep, value = item.partition("=")
+        key = key.strip()
+        if not sep or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            raise UsageError(f"--param {item!r} must have the form key=value", code="usage.query_params",
+                             field="param")
+        if key in params:
+            raise UsageError(f"--param {key!r} is given more than once", code="usage.query_params", field="param")
+        try:
+            params[key] = json.loads(value)
+        except json.JSONDecodeError:
+            params[key] = value
+    return params
+
+
+def _query_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+    """``tracehound query <run> <name>`` (Requirements 1.9, 1.16, 3.15).
+
+    Runs one named read query over the run's graph, opened read-only, and
+    prints its rows, at most ``--limit`` of them. An unknown name, a write
+    query or parameters that differ from the query's header exit USAGE before
+    the graph is opened.
+    """
+    if args.limit is not None and args.limit < 0:
+        raise UsageError("--limit must be a whole number of at least 0", code="usage.arguments", field="limit")
+    run_dir = _run_dir(ctx, args.run)
+    infos = {info.name: info for info in list_queries()}
+    info = infos.get(args.name)
+    if info is None:
+        raise UsageError(f"no saved query named {args.name!r}", code="usage.query", field="name")
+    if info.is_write:
+        raise UsageError(f"query {args.name} is a write query; tracehound query runs read queries only",
+                         code="usage.query_mode", field="name")
+    params = parse_query_params(args.param)
+    try:
+        check_params(info, params)
+    except StoreError as exc:
+        raise UsageError(exc.message, code="usage.query_params", field="param") from None
+    read_manifest(run_dir)
+
+    store = _open_existing(run_dir, read_only=True)
+    try:
+        rows = store.read(args.name, params or None)
+        latest = store.read("run_info")
+    finally:
+        store.close()
+    shown = rows if args.limit is None else rows[: args.limit]
+    generation = int(latest[0]["generation"]) if latest else None
+    result = {"query": args.name, "returns": info.header, "params": params, "rows": shown,
+              "row_count": len(rows), "limited": len(shown) < len(rows)}
+    text = "\n".join(json.dumps(row, ensure_ascii=False, sort_keys=True, default=str) for row in shown)
+    return CommandResult(result=result, run=run_dir.name, generation=generation, text=text)
+
+
+def _configure_query(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("run", help="run name")
+    parser.add_argument("name", help="name of a saved read query")
+    parser.add_argument("--param", action="append", default=[], metavar="KEY=VALUE",
+                        help="a query parameter (repeatable); a value that is valid JSON is read as JSON")
+    parser.add_argument("--limit", type=int, default=None, metavar="N", help="print at most N rows")
+
+
+register(Command(name="init", help="create a run folder, its run.toml, its graph and the generation 1 Run node",
+                 configure=_configure_init, handler=_init_handler))
+register(Command(name="status",
+                 help="show the generation, stage status, node counts, pending model requests and analyses that apply",
+                 configure=_configure_run_only, handler=_status_handler))
+register(Command(name="query", help="run one saved read query over a run's graph",
+                 configure=_configure_query, handler=_query_handler))
+
+
 __all__ = [
-    "FINISHED", "MANIFEST_NAME", "PREREQUISITES", "STAGES", "StageBody", "StageContext", "StageOutcome",
-    "generation_entry", "graph_path", "manifest_path", "missing_prerequisite", "new_manifest",
-    "read_manifest", "record_stage", "run_stage", "stage_status", "write_manifest",
+    "CONFIG_NAME", "FINISHED", "MANIFEST_NAME", "NODE_LABELS", "PREREQUISITES", "STAGES", "StageBody",
+    "StageContext", "StageOutcome", "check_run_name", "generation_entry", "graph_path", "init_config_data",
+    "manifest_path", "missing_prerequisite", "new_manifest", "parse_query_params", "pending_model_requests",
+    "read_manifest", "record_stage", "run_id", "run_stage", "stage_status", "write_manifest",
 ]

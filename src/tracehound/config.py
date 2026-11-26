@@ -242,6 +242,37 @@ def default_adapter_lookup(name: str) -> Any:
         return None
 
 
+def _registered_names(lookup: AdapterLookup) -> list[str] | None:
+    """The registered adapter names behind a lookup, or None when the lookup cannot list them.
+
+    The default lookup lists the adapter registry; a lookup that is a mapping's
+    ``get`` lists the mapping's keys.
+    """
+    if lookup is default_adapter_lookup:
+        if importlib.util.find_spec("tracehound.adapters.registry") is None:
+            return []
+        from tracehound.adapters import registry  # noqa: PLC0415
+
+        return registry.adapter_names()
+    owner = getattr(lookup, "__self__", None)
+    if isinstance(owner, Mapping):
+        return sorted(str(k) for k in owner)
+    return None
+
+
+def check_run_sources(config: RunConfig, sources_dir: Path, *, adapters: AdapterLookup | None = None) -> None:
+    """Check ``sources.include`` against the profiles in ``sources_dir`` (Requirements 2.6, 2.14).
+
+    Raises ``UsageError`` (field ``sources.include``) for the first key that
+    names no profile, names a profile the profile loader rejects, or names a
+    profile for an adapter other than ``run.adapter``.
+    """
+    from tracehound import profiles  # noqa: PLC0415  (profiles imports this module)
+
+    checks = profiles.check_profiles(Path(sources_dir), adapters=adapters)
+    profiles.check_included(config.sources, config.adapter, checks)
+
+
 # ---------------------------------------------------------------------------
 # Validation helpers
 # ---------------------------------------------------------------------------
@@ -442,7 +473,10 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
     adapter_name = _str(run, "run", "adapter")
     adapter = lookup(adapter_name)
     if adapter is None:
-        raise _fail("run.adapter", f"run.adapter: no adapter named {adapter_name!r} is registered")
+        # Requirement 5.9: name the unknown adapter and list the registered ones.
+        names = _registered_names(lookup)
+        listed = "" if names is None else "; registered adapters: " + (", ".join(names) if names else "none")
+        raise _fail("run.adapter", f"run.adapter: no adapter named {adapter_name!r} is registered{listed}")
     topic = _str(run, "run", "topic")
     project_url = _str(run, "run", "project_url", DEFAULT_PROJECT_URL)
 
