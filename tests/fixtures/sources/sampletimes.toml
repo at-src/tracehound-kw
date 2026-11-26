@@ -1,0 +1,12 @@
+# Synthetic profile for tests. The outlet and its URLs are invented.
+key = "sampletimes"
+name = "Sample Times"
+adapter = "stub"
+kind = "newspaper"
+domains = ["sampletimes.test"]
+
+[discovery]
+news_sitemap = ["https://sampletimes.test/news.xml"]
+
+[access]
+status = "partial"

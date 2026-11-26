@@ -1,0 +1,16 @@
+# Synthetic profile for tests. The outlet and its URLs are invented.
+key = "examplewire"
+name = "Example Wire"
+adapter = "stub"
+kind = "news service"
+region = "global"
+domains = ["examplewire.test", "www.examplewire.test"]
+aliases = ["Example Wire"]
+
+[discovery]
+rss = ["https://www.examplewire.test/rss.xml"]
+
+[access]
+status = "open"
+note = ""
+min_interval_seconds = 3.0

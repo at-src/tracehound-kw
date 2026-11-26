@@ -10,6 +10,7 @@ Subcommands are added with ``register`` by the module that implements them.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import logging
 import re
@@ -85,6 +86,16 @@ class Command:
 
 _COMMANDS: dict[str, Command] = {}
 
+# Modules that register built-in subcommands when imported. They are imported
+# on first use, so importing ``tracehound.cli`` alone registers nothing.
+BUILTIN_COMMAND_MODULES: tuple[str, ...] = ("tracehound.profiles",)
+
+
+def load_builtin_commands() -> None:
+    """Import every module in ``BUILTIN_COMMAND_MODULES`` so its subcommands are registered."""
+    for module in BUILTIN_COMMAND_MODULES:
+        importlib.import_module(module)
+
 
 def register(command: Command) -> Command:
     """Add a subcommand. Names are single lowercase words and must be unique."""
@@ -98,6 +109,7 @@ def register(command: Command) -> Command:
 
 def registered_commands() -> dict[str, Command]:
     """The registered subcommands by name, in registration order."""
+    load_builtin_commands()
     return dict(_COMMANDS)
 
 
@@ -161,7 +173,9 @@ def _add_global_options(parser: argparse.ArgumentParser, *, defaults: bool) -> N
 
 def build_parser(commands: Mapping[str, Command] | None = None) -> argparse.ArgumentParser:
     """Build the argument parser for the given subcommands (default: the registered ones)."""
-    commands = _COMMANDS if commands is None else commands
+    if commands is None:
+        load_builtin_commands()
+        commands = _COMMANDS
     parser = _Parser(prog=PROG, description="Trace a claim through a set of dated documents that cite each other.")
     _add_global_options(parser, defaults=True)
     parser.add_argument("--version", action=_VersionAction, help="print the version and exit")
@@ -242,7 +256,9 @@ def _start_logging(quiet: bool) -> tuple[logging.Logger, logging.Handler]:
 def main(argv: list[str] | None = None, *, commands: Mapping[str, Command] | None = None) -> int:
     """Parse arguments, run one subcommand, print a result, return an exit code."""
     argv = list(sys.argv[1:] if argv is None else argv)
-    commands = _COMMANDS if commands is None else commands
+    if commands is None:
+        load_builtin_commands()
+        commands = _COMMANDS
     as_json = _wants_json(argv)
     parser = build_parser(commands)
 
@@ -281,4 +297,8 @@ def main(argv: list[str] | None = None, *, commands: Mapping[str, Command] | Non
 
 
 if __name__ == "__main__":  # pragma: no cover
-    sys.exit(main())
+    # Run through the importable module, so subcommands registered against
+    # ``tracehound.cli`` are the ones this entry point sees.
+    from tracehound import cli as _cli
+
+    sys.exit(_cli.main())

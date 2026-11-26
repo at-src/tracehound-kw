@@ -12,6 +12,7 @@ tracehound/
 │   ├── cli.py              # entry point and subcommands
 │   ├── errors.py           # exit codes, exception types, exception → exit code mapping
 │   ├── config.py           # run configuration: topic, window, sources
+│   ├── profiles.py         # source profile loader and checks, `sources` subcommand
 │   ├── graph/
 │   │   ├── interface.py    # the store interface every backend implements
 │   │   ├── relate_store.py # Relate implementation
