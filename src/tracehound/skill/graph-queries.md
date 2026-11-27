@@ -31,7 +31,7 @@ Example client configuration (paths are placeholders; stdio needs no credential)
 }
 ```
 
-A read-only server offers `read_cypher` and `get_schema` and refuses writes.
+A read-only server offers `read_cypher` (its Cypher goes in the `statement` argument) and `get_schema`, and refuses writes.
 
 - Use stdio and `--read-only` only. Do not use the HTTP transport; it creates a token file next to the store.
 - Stop the server before running `update` or any stage on the run. While it holds the file, stages exit with code 5 (LOCKED).
