@@ -281,7 +281,19 @@
       ul.appendChild(li);
     });
     p.appendChild(ul);
+    capList(p, ul, 12);
   }
+  // Long lists show the first n items; the rest open on request.
+  function capList(p, ul, n) {
+    var items = ul.children;
+    if (items.length <= n) return;
+    for (var i = n; i < items.length; i++) items[i].hidden = true;
+    var more = el("button", { type: "button", class: "more-btn" }, "Show all " + fmtInt(items.length));
+    more.addEventListener("click", function () { for (var j = n; j < items.length; j++) items[j].hidden = false; more.remove(); });
+    p.appendChild(more);
+  }
+  // Row labels that would not fit their column are cut with an ellipsis; the full name stays in the panel.
+  function fitLabel(t, w) { var n = Math.floor(w / 6.4); return t.length <= n ? t : t.slice(0, Math.max(3, n - 1)).replace(/\s+$/, "") + "\u2026"; }
   function nodeName(x) {
     if (typeof x === "number" && ST[x]) return shortName(ST[x].o) + ", " + fmtDate(ST[x].d);
     if (x === "person0") return "Person 0";
@@ -396,12 +408,13 @@
       p.appendChild(el("h4", null, title + " (" + list.length + ")"));
       if (!list.length) { p.appendChild(el("p", { class: "muted small" }, "None detected.")); return; }
       var ul = el("ul", { class: "plist" });
-      list.slice().sort(function (a, b) { return b.w - a.w; }).slice(0, 25).forEach(function (e) {
+      list.slice().sort(function (a, b) { return b.w - a.w; }).forEach(function (e) {
         var li = el("li");
         li.appendChild(itemButton(panelId, { type: "source", id: e[end] }, nm(e[end]), plural(e.w, ND[0], ND[1])));
         ul.appendChild(li);
       });
       p.appendChild(ul);
+      capList(p, ul, 10);
     }
     rel("Relied on", arr(OF[k]), "t");
     rel("Relied on by", arr(OT[k]), "f");
@@ -415,9 +428,9 @@
       p.appendChild(el("h4", null, "Stories that cite it (" + stories.length + ")"));
     }
     var ul = el("ul", { class: "plist" });
-    stories.slice(0, 30).forEach(function (x) { var li = el("li"); li.appendChild(itemButton(panelId, { type: "story", id: x.id }, x.h, fmtDate(x.d) + " · " + shortName(x.o))); ul.appendChild(li); });
+    stories.forEach(function (x) { var li = el("li"); li.appendChild(itemButton(panelId, { type: "story", id: x.id }, x.h, fmtDate(x.d) + " · " + shortName(x.o))); ul.appendChild(li); });
     p.appendChild(ul);
-    if (stories.length > 30) p.appendChild(el("p", { class: "muted small" }, "Showing 30 of " + stories.length + "."));
+    capList(p, ul, 10);
   }
 
   // ---------- claim browser ----------
@@ -898,7 +911,7 @@
       bandG.appendChild(band); tl.bands[o] = band;
       labG.appendChild(sv("text", { x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end",
         class: o === "person0" ? "lab-p0" : focus.role[o] === "self" ? "lab-self" : focus.role[o] === "rest" ? "lab-rest" : null },
-        o === "person0" ? "Person 0" : shortName(o)));
+        o === "person0" ? "Person 0" : fitLabel(shortName(o), labelW - 12)));
       if (focus.split[r]) gg.appendChild(sv("line", { x1: 0, x2: W, y1: y, y2: y, class: "row-split" }));
     });
     svg.appendChild(bandG); svg.appendChild(gg); svg.appendChild(labG);
@@ -1158,7 +1171,7 @@
       for (i = 0; i < n; i++) {
         var a = nodes[i], pa = P[a.k], ra = R(a);
         for (j = i + 1; j < n; j++) {
-          var b = nodes[j], pb = P[b.k], need = ra + R(b) + 30;
+          var b = nodes[j], pb = P[b.k], need = ra + R(b) + (W < 560 ? 12 : 30);
           var dx = pb[0] - pa[0], dy = pb[1] - pa[1], d2 = dx * dx + dy * dy;
           if (d2 >= need * need) continue;
           var d = Math.sqrt(d2);
@@ -1177,11 +1190,12 @@
   function drawNet() {
     var box = $("net-chart");
     var lay = G.network_layout || { w: 1, h: 1 };
-    var W = Math.max(560, Math.min(860, box.clientWidth || 760)), pad = 54;
+    var W = Math.max(320, Math.min(860, box.clientWidth || 760)), pad = W < 560 ? 30 : 54;
     var H = Math.round(pad * 2 + (W - pad * 2) * (lay.h / lay.w));
     var nodes = arr(G.sources).filter(function (s) { return s.xy; });
     var maxPr = Math.max.apply(null, nodes.map(function (s) { return s.pr; }));
-    function R(s) { return s.kind === "anonymous_source" ? 7 : 3.5 + 20 * Math.sqrt(s.pr / maxPr); }
+    var rs = W < 560 ? 0.6 : 1;
+    function R(s) { return s.kind === "anonymous_source" ? 7 : (3.5 + 20 * Math.sqrt(s.pr / maxPr)) * rs; }
     var P = {}, byK = {};
     nodes.forEach(function (s) { byK[s.k] = s; P[s.k] = [pad + s.xy[0] / lay.w * (W - 2 * pad), pad + s.xy[1] / lay.h * (H - 2 * pad)]; });
     netSpread(nodes, P, R, W, H, pad);

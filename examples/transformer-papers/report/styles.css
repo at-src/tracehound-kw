@@ -840,3 +840,6 @@ table.data td .n-sub { display: block; font-size: 11px; color: var(--ink-3); }
 .row-lab .lab-rest { fill: var(--ink-3); }
 .row-split { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
 .c-dot.sel { stroke: var(--ink); stroke-width: 3.5; }
+
+.more-btn { margin-top: 10px; font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--rule, #ccc); background: transparent; color: inherit; cursor: pointer; }
+.more-btn:hover { border-color: currentColor; }
