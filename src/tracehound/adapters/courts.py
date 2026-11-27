@@ -58,7 +58,7 @@ if TYPE_CHECKING:
 DOMAIN = "courts"
 RULING_URL = "https://www.courtlistener.com/opinion/"
 PAYLOAD_DIR = "courtlistener"
-IDS_PER_CALL = 40
+IDS_PER_CALL = 12
 DEFAULT_TOKEN_ENV = "COURTLISTENER_API_TOKEN"
 DOCUMENT_TYPES = (
     DocumentType("opinion", True, "a court ruling (opinion cluster)"),
@@ -124,6 +124,7 @@ class CourtListenerClient:
         self.interval = profile.access.min_interval_seconds
         self.fetcher = fetcher
         self._auth = f"Token {token}"
+        self.failed = 0
 
     def _get(self, url: str) -> dict[str, Any]:
         if urllib.parse.urlsplit(url).hostname != self.host:
@@ -157,7 +158,13 @@ class CourtListenerClient:
         out: list[dict[str, Any]] = []
         for start in range(0, len(ids), IDS_PER_CALL):
             chunk = ids[start:start + IDS_PER_CALL]
-            found, _ = self.search({"q": "id:(" + " OR ".join(str(i) for i in chunk) + ")"}, len(chunk))
+            try:
+                found, _ = self.search({"q": "id:(" + " OR ".join(str(i) for i in chunk) + ")"}, len(chunk))
+            except Stop as exc:
+                if exc.reason == "budget":
+                    raise
+                self.failed += len(chunk)       # a slow or failed lookup leaves these rulings out; the rest go on
+                continue
             out += found
         return out
 
@@ -317,6 +324,8 @@ class CourtsAdapter:
             for report in reports.values():
                 if report.listings_tried:
                     report.notes.append(note)
+        if client.failed:
+            reports["references"].notes.append(f"{client.failed} cited opinions could not be looked up")
         result.methods = [reports[m] for m in ("seeds", "search", "references", "citing") if reports[m].listings_tried]
         return result
 
