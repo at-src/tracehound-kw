@@ -50,6 +50,7 @@ from tracehound.report import findings as fnd
 
 DATA_FILE = "data.js"
 ARTICLES_DIR = export.ARTICLES_DIR
+READER_MARKER = "present.js"
 READABLE = export.READABLE
 SITE_SKIP = frozenset({".gitkeep", "__pycache__", "text.json"})
 SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$")
@@ -978,6 +979,13 @@ def build_site(report: Mapping[str, Any], texts: Mapping[str, str], out_dir: Pat
     for name, page in sorted(pages.items()):
         _write(articles / name, page)
         readers.append(f"{ARTICLES_DIR}/{name}")
+    # The pages link reader pages only when this marker loads, so a copy of the site without
+    # articles/ (as in the shipped examples) shows no dead links.
+    marker = articles / READER_MARKER
+    if pages:
+        _write(marker, "window.TRACEHOUND_READER = true;\n")
+    elif marker.exists():
+        marker.unlink()
 
     _write(out_dir / DATA_FILE, data_js(report, view))
     files.append(DATA_FILE)

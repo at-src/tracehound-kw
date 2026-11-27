@@ -181,6 +181,7 @@
   var REG = { US: "US", Europe: "Europe" };
   var YEARLY = false;   // long runs count by year, not by day
   var NOUN = { d1: "story", dn: "stories", s1: "outlet", sn: "outlets" };
+  function Cap(x) { x = String(x || ""); return x.charAt(0).toUpperCase() + x.slice(1); }
   // Sections whose data the run does not have are hidden, and the rest are numbered in order.
   function sectionsFor(D) {
     var hide = { facts: !(window.TRACEHOUND_SITE || {}).language, market: !D.market, exits: !D.baseline, topics: !arr(D.topics).length && !arr(D.framing).length,
@@ -427,7 +428,7 @@
       cross.setAttribute("x1", cx(i)); cross.setAttribute("x2", cx(i)); cross.setAttribute("visibility", "visible");
       if (num(row.total)) { dot.setAttribute("cx", cx(i)); dot.setAttribute("cy", y(row.mean_score)); dot.setAttribute("visibility", "visible"); }
       else dot.setAttribute("visibility", "hidden");
-      showTip(e, fmtDate(row.date, true), [["Mean score", num(row.total) ? fmtScore(row.mean_score) : "no stories"], ["Negative", num(row.negative)], ["Neutral", num(row.neutral)], ["Positive", num(row.positive)]], eventText(row.date) || null);
+      showTip(e, fmtDate(row.date, true), [["Mean score", num(row.total) ? fmtScore(row.mean_score) : "no " + NOUN.dn], ["Negative", num(row.negative)], ["Neutral", num(row.neutral)], ["Positive", num(row.positive)]], eventText(row.date) || null);
     };
     hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
     hit.addEventListener("pointerleave", function () { hideTip(); cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
@@ -454,14 +455,14 @@
   // ---------- outlets ----------
   var outletState = { key: "stories", dir: -1, region: "All" };
   var OUTLET_COLS = [
-    { key: "name", label: "Outlet", num: false },
-    { key: "stories", label: "Stories", num: true },
+    { key: "name", label: Cap(NOUN.s1), num: false },
+    { key: "stories", label: Cap(NOUN.dn), num: true },
     { key: "citations_received", label: "Cited", num: true },
     { key: "pct_negative", label: "% negative", num: true },
     { key: "mean_score", label: "Mean score", num: true },
     { key: "opinion_share", label: "Opinion", num: true },
     { key: "completeness", label: "Completeness", num: false },
-    { key: "first", label: "First scandal story", num: false, nosort: true }
+    { key: "first", label: "First " + NOUN.d1, num: false, nosort: true }
   ];
   var COMP_RANK = { high: 3, medium: 2, low: 1 };
   function renderOutletControls() {
@@ -516,7 +517,7 @@
       td.appendChild(el("div", { class: "outlet-name" }, o.name));
       td.appendChild(el("div", { class: "outlet-sub" }, [o.country, o.kind].filter(Boolean).join(" · ")));
       tr.appendChild(td);
-      tr.appendChild(el("td", { class: "r", "data-label": "Stories" }, fmtInt(o.stories)));
+      tr.appendChild(el("td", { class: "r", "data-label": Cap(NOUN.dn) }, fmtInt(o.stories)));
       tr.appendChild(el("td", { class: "r", "data-label": "Cited" }, fmtInt(o.citations_received)));
       tr.appendChild(el("td", { class: "r", "data-label": "% negative" }, num(o.stories) ? fmtPct(o.pct_negative) : "–"));
       tr.appendChild(el("td", { class: "r", "data-label": "Mean score" }, num(o.stories) ? fmtScore(o.mean_score) : "–"));
@@ -527,7 +528,7 @@
       tc.appendChild(comp); tc.appendChild(document.createTextNode(o.completeness || "unknown"));
       if (o.notes) tc.setAttribute("title", o.notes);
       tr.appendChild(tc);
-      var tf = el("td", { class: "c-first", "data-label": "First scandal story" });
+      var tf = el("td", { class: "c-first", "data-label": "First " + NOUN.d1 });
       var fs = o.first_scandal_story || {};
       if (fs.headline) {
         tf.appendChild(el("div", { class: "outlet-sub mono" }, fmtDate(fs.date)));
@@ -568,7 +569,7 @@
       var counts = fr.counts || {}, total = 0;
       var entries = Object.keys(counts).map(function (k) { total += num(counts[k]); return [k, num(counts[k])]; });
       entries.sort(function (a, b) { if (a[0] === "other") return 1; if (b[0] === "other") return -1; return b[1] - a[1]; });
-      wrap.appendChild(el("p", { class: "chart-sub" }, fmtInt(total) + " stories with a clear description"));
+      wrap.appendChild(el("p", { class: "chart-sub" }, fmtInt(total) + " " + NOUN.dn + " with a clear description"));
       var ul = el("ul", { class: "hbars wide-val" });
       hbars(ul, entries.map(function (e) { return { label: e[0].charAt(0).toUpperCase() + e[0].slice(1), value: e[1], display: e[1] + (total ? " · " + Math.round(100 * e[1] / total) + "%" : "") }; }));
       wrap.appendChild(ul);
@@ -599,7 +600,7 @@
   }
   function renderCompare() {
     var e = D.election || {}, r = D.region_compare || {};
-    var base = [["stories", "Stories", fmtInt], ["mean_score", "Mean score", fmtScore], ["pct_negative", "Negative", fmtPct]];
+    var base = [["stories", Cap(NOUN.dn), fmtInt], ["mean_score", "Mean score", fmtScore], ["pct_negative", "Negative", fmtPct]];
     var eBox = $("vs-election"), eWrap = eBox && eBox.parentNode;
     if (D.election && (e.before || e.after)) { if (eWrap) eWrap.hidden = false; vs(eBox, [{ label: "Before " + fmtDate(e.date || ELECTION), data: e.before }, { label: fmtDate(e.date || ELECTION) + " onward", data: e.after }], base); }
     else if (eWrap) { eWrap.hidden = true; var h = $("h-compare"); if (h) h.textContent = "By region group"; var dk = h && h.parentNode.querySelector(".sec-dek"); if (dk) dk.textContent = "The run's " + NOUN.dn + " split by region group."; }
@@ -621,7 +622,7 @@
   function setupStoryControls() {
     arr(D.topics).forEach(function (t) { topicLabel[t.key] = t.label || t.key; });
     var S = arr(D.stories);
-    fillSelect($("f-outlet"), [["", "All outlets"]].concat(uniq(S.map(function (s) { return s.outlet; })).sort().map(function (o) { return [o, o]; })), "");
+    fillSelect($("f-outlet"), [["", "All " + NOUN.sn]].concat(uniq(S.map(function (s) { return s.outlet; })).sort().map(function (o) { return [o, o]; })), "");
     fillSelect($("f-region"), [["", "All regions"]].concat(uniq(S.map(function (s) { return s.region; })).map(function (o) { return [o, o]; })), "");
     var tk = uniq([].concat.apply([], S.map(function (s) { return arr(s.topics); })));
     fillSelect($("f-topic"), [["", "All topics"]].concat(tk.map(function (k) { return [k, topicLabel[k] || k]; })), "");
@@ -669,13 +670,13 @@
     var total = arr(D.stories).length;
     var cnt = clear($("story-count"));
     if (st.only != null) {
-      cnt.appendChild(document.createTextNode("Showing one story from the search. "));
-      var all = el("button", { type: "button", class: "inline-btn" }, "Show all stories");
+      cnt.appendChild(document.createTextNode("Showing one " + NOUN.d1 + " from the search. "));
+      var all = el("button", { type: "button", class: "inline-btn" }, "Show all " + NOUN.dn);
       all.addEventListener("click", function () { st.only = null; st.page = 0; renderStories(); });
       cnt.appendChild(all);
-    } else cnt.textContent = list.length === total ? "Showing all " + fmtInt(total) + " stories." : fmtInt(list.length) + " of " + fmtInt(total) + " stories match.";
+    } else cnt.textContent = list.length === total ? "Showing all " + fmtInt(total) + " " + NOUN.dn + "." : fmtInt(list.length) + " of " + fmtInt(total) + " " + NOUN.dn + " match.";
     var ol = clear($("story-list"));
-    if (!list.length) ol.appendChild(el("li", { class: "empty" }, "No stories match these filters."));
+    if (!list.length) ol.appendChild(el("li", { class: "empty" }, "No " + NOUN.dn + " match these filters."));
     list.slice(st.page * PAGE_SIZE, (st.page + 1) * PAGE_SIZE).forEach(function (s) {
       var li = el("li", { class: "story" });
       li.appendChild(el("div", { class: "s-date" }, fmtDate(s.date)));
@@ -737,6 +738,7 @@
       var nn = mm.nouns || {};
       if (nn.document) { NOUN.d1 = nn.document[0]; NOUN.dn = nn.document[1]; }
       if (nn.source) { NOUN.s1 = nn.source[0]; NOUN.sn = nn.source[1]; }
+      OUTLET_COLS.forEach(function (c) { if (c.key === "name") c.label = Cap(NOUN.s1); else if (c.key === "stories") c.label = Cap(NOUN.dn); else if (c.key === "first") c.label = "First " + NOUN.d1; });
       sectionsFor(D);
       renderAll();
       window.TracehoundApp = window.JensenApp = {

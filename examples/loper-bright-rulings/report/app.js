@@ -40,7 +40,7 @@
   }
 
   function safeReader(path) {
-    return typeof path === "string" && /^articles\/[A-Za-z0-9_-]+\.html$/.test(path) ? path : null;
+    return window.TRACEHOUND_READER === true && typeof path === "string" && /^articles\/[A-Za-z0-9_-]+\.html$/.test(path) ? path : null;
   }
 
   function externalLink(url, text) {

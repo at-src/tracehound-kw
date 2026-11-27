@@ -78,7 +78,7 @@
     if (k === "first_credit") return "credited as first";
     if (k === "link") return "exact link";
     if (k === "source") return "placeholder source";
-    return r === "claim" ? "credit, story inferred" : "credit";
+    return r === "claim" ? "credit, " + ND[0] + " inferred" : "credit";
   }
   function hashFor(key) { return "#claim-" + String(key).replace(/_/g, "-"); }
   function keyFromHash(h) {
@@ -215,7 +215,7 @@
   function renderTotals() {
     var T = G.stats || {};
     var ul = clear($("g-totals"));
-    [[T.citing_stories, "stories cite a source"], [(T.edges || 1) - 1, "citations"], [arr(G.sources).length, "sources"], [arr(G.claims).length, "claims traced"]].forEach(function (t) {
+    [[T.citing_stories, ND[1] + " cite a source"], [(T.edges || 1) - 1, "citations"], [arr(G.sources).length, "sources"], [arr(G.claims).length, "claims traced"]].forEach(function (t) {
       var li = el("li"); li.appendChild(el("span", { class: "n" }, fmtInt(t[0]))); li.appendChild(el("span", { class: "l" }, t[1])); ul.appendChild(li);
     });
     var N = G.nouns || { document: [ND[0], ND[1]], source: [NS[0], NS[1]] }, dn = N.document[1], sn = N.source[1];
@@ -266,7 +266,7 @@
   }
   function edgeList(p, panelId, title, edges, dir) {
     p.appendChild(el("h4", null, title + " (" + edges.length + ")"));
-    if (!edges.length) { p.appendChild(el("p", { class: "muted small" }, dir === "out" ? "No citations detected." : "No citing story found.")); return; }
+    if (!edges.length) { p.appendChild(el("p", { class: "muted small" }, dir === "out" ? "No citations detected." : "No citing " + ND[0] + " found.")); return; }
     var ul = el("ul", { class: "plist" });
     function d(e) { var x = dir === "out" ? e.t : e.f; return typeof x === "number" && ST[x] ? ST[x].d : ""; }
     edges.slice().sort(function (a, b) { return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : 0; }).forEach(function (e) {
@@ -303,10 +303,10 @@
     var path = pathTo(id);
     p.appendChild(el("h4", null, "Path to origin"));
     if (!path) {
-      p.appendChild(el("p", { class: "muted small" }, TREE && TREE.inc[id] ? "No citation chain from this story back to " + shortName(TREE.kind === "p0" ? "person0" : TREE.origin) + " was found." : "This story is not on the selected claim."));
+      p.appendChild(el("p", { class: "muted small" }, TREE && TREE.inc[id] ? "No citation chain from this " + ND[0] + " back to " + shortName(TREE.kind === "p0" ? "person0" : TREE.origin) + " was found." : "This story is not on the selected claim."));
       return;
     }
-    var ol = el("ol", { class: "crumbs", "aria-label": "Path from this story to the origin" });
+    var ol = el("ol", { class: "crumbs", "aria-label": "Path from this " + ND[0] + " to the origin" });
     path.forEach(function (x, i) {
       var li = el("li");
       if (i === 0) li.appendChild(el("span", { class: "crumb here", "aria-current": "true" }, nodeName(x)));
@@ -325,8 +325,8 @@
   }
   function storyPanel(p, panelId, id) {
     var s = ST[id];
-    if (!s) { p.appendChild(el("p", { class: "muted" }, "Story not found.")); return; }
-    p.appendChild(el("p", { class: "p-kicker" }, "Story"));
+    if (!s) { p.appendChild(el("p", { class: "muted" }, cap(ND[0]) + " not found.")); return; }
+    p.appendChild(el("p", { class: "p-kicker" }, cap(ND[0])));
     var h = el("h3", { class: "p-head" }); h.appendChild(link(s.u, s.h)); p.appendChild(h);
     var meta = el("p", { class: "p-meta" });
     meta.appendChild(document.createTextNode(fmtDate(s.d, true) + " · "));
@@ -365,7 +365,7 @@
     edgeList(p, panelId, "Cited by", arr(IN[id]), "in");
   }
   function clusterPanel(p, panelId, item) {
-    p.appendChild(el("p", { class: "p-kicker" }, "Same outlet, same day"));
+    p.appendChild(el("p", { class: "p-kicker" }, "Same " + NS[0] + ", same day"));
     p.appendChild(el("h3", { class: "p-head" }, nm(item.o) + ", " + fmtDate(item.d)));
     p.appendChild(el("p", { class: "p-meta" }, plural(item.ids.length, ND[0], ND[1]) + " on this claim. Select one to see what it cites."));
     var ul = el("ul", { class: "plist" });
@@ -421,11 +421,11 @@
     var stories;
     if (s.in_corpus) {
       stories = arr(G.stories).filter(function (x) { return x.o === k; }).sort(function (a, b) { return b.pr - a.pr; });
-      p.appendChild(el("h4", null, "Its stories, by PageRank (" + stories.length + ")"));
+      p.appendChild(el("h4", null, "Its " + ND[1] + ", by PageRank (" + stories.length + ")"));
     } else {
       var seen = {};
       stories = arr(IN[k]).map(function (e) { return e.f; }).filter(function (f) { if (seen[f] || typeof f !== "number") return false; seen[f] = 1; return true; }).map(function (f) { return ST[f]; }).sort(byDate);
-      p.appendChild(el("h4", null, "Stories that cite it (" + stories.length + ")"));
+      p.appendChild(el("h4", null, cap(ND[1]) + " that cite it (" + stories.length + ")"));
     }
     var ul = el("ul", { class: "plist" });
     stories.forEach(function (x) { var li = el("li"); li.appendChild(itemButton(panelId, { type: "story", id: x.id }, x.h, fmtDate(x.d) + " · " + shortName(x.o))); ul.appendChild(li); });
@@ -473,8 +473,8 @@
         var meta = el("span", { class: "cb-meta" });
         meta.appendChild(el("span", { class: "cb-date" }, fmtDate(c.first_date)));
         meta.appendChild(el("span", { class: "cb-seed" }, shortName(c.seed.o)));
-        meta.appendChild(el("span", { class: "cb-count", title: "Stories carrying the claim" }, fmtInt(c.stories)));
-        meta.appendChild(el("span", { class: "cb-credit", title: "Share of other outlets' readable stories that cite the origin" }, c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%"));
+        meta.appendChild(el("span", { class: "cb-count", title: cap(ND[1]) + " carrying the claim" }, fmtInt(c.stories)));
+        meta.appendChild(el("span", { class: "cb-credit", title: "Share of other " + NS[1] + "' readable " + ND[1] + " that cite the origin" }, c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%"));
         opt.appendChild(meta);
         opt.appendChild(spark(counts[k], max));
         opt.addEventListener("click", function () { setClaim(k, null, false, false, true); });
@@ -562,12 +562,12 @@
     var dl = el("dl", { class: "sum-dl" });
     function add(dt, text) { var d = el("div"); d.appendChild(el("dt", null, dt)); d.appendChild(el("dd", null, text)); dl.appendChild(d); }
     add("Credited origin", c.origin_basis === "credited"
-      ? nm(c.origin) + ", named by " + (c.credited[0] ? c.credited[0].stories : 0) + " stories that state the claim" + (c.credited[0] && c.credited[0].first_credits ? ", " + c.credited[0].first_credits + " of them as first" : "") + (c.root === "person0" ? ". Root: Person 0, the unnamed source(s) behind the report" : "")
-      : nm(c.origin) + ". No source was credited by two or more stories, so the seed outlet is shown");
+      ? nm(c.origin) + ", named by " + (c.credited[0] ? c.credited[0].stories : 0) + " " + ND[1] + " that state the claim" + (c.credited[0] && c.credited[0].first_credits ? ", " + c.credited[0].first_credits + " of them as first" : "") + (c.root === "person0" ? ". Root: Person 0, the unnamed source(s) behind the report" : "")
+      : nm(c.origin) + ". No source was credited by two or more " + ND[1] + ", so the seed " + NS[0] + " is shown");
     add("Spread", c.stories + " " + ND[1] + " (" + c.primary + " in headlines) across " + c.outlets + " " + NS[1] + ". The median " + NS[0] + " joined after " + c.lag_median + " " + unitWord(c.lag_median) + "; " + c.outlets_by_day1 + " outlets by day 1");
-    add("Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other outlets' readable stories cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
+    add("Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other " + NS[1] + "' readable " + ND[1] + " cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
     add("Tone", fmtScore(c.mean_score) + " mean score, " + c.pct_negative + "% negative");
-    if (c.root === "person0" && c.anon_sourcing) add("Unnamed sources", c.anon_sourcing + " stories describe unnamed sources near the claim; " + c.anon_sourcing_no_nyt_credit + " of them do not cite NYT");
+    if (c.root === "person0" && c.anon_sourcing) add("Unnamed sources", c.anon_sourcing + " " + ND[1] + " describe unnamed sources near the claim; " + c.anon_sourcing_no_nyt_credit + " of them do not cite NYT");
     box.appendChild(dl);
     adoptionTable(c);
   }
@@ -582,8 +582,8 @@
   function legend() {
     var ul = clear($("claim-legend")), c = CL[state.claim];
     var items = state.view === "tree"
-      ? [["line", "Exact link"], ["dash", "Credit, story inferred"], ["box", "Outlet group, select to open"]]
-      : [["dot-full", "Headline states the claim"], ["dot-body", "Claim in the text only"], ["dot-n", "Same outlet, same day"], ["dot-seed", "Seed story"], ["line", "Exact link"], ["dash", "Credit, story inferred"]];
+      ? [["line", "Exact link"], ["dash", "Credit, " + ND[0] + " inferred"], ["box", cap(NS[0]) + " group, select to open"]]
+      : [["dot-full", "Headline states the claim"], ["dot-body", "Claim in the text only"], ["dot-n", "Same " + NS[0] + ", same day"], ["dot-seed", "Seed " + ND[0]], ["line", "Exact link"], ["dash", "Credit, " + ND[0] + " inferred"]];
     if (c.root === "person0") items.push(["dot-p0", "Person 0, placeholder"]);
     items.forEach(function (t) { var li = el("li"); li.appendChild(el("span", { class: "sw " + t[0], "aria-hidden": "true" })); li.appendChild(document.createTextNode(t[1])); ul.appendChild(li); });
   }
@@ -680,7 +680,7 @@
     });
     wrap.appendChild(cols);
     var foot = el("p", { class: "tree-foot" });
-    foot.textContent = plural(T.reached, ND[0], ND[1]) + " trace back to the origin. " + (T.unlinked ? plural(T.unlinked, "other story", "other stories") + " on this claim cite nothing that leads back; the Timeline shows them all." : "");
+    foot.textContent = plural(T.reached, ND[0], ND[1]) + " trace back to the origin. " + (T.unlinked ? plural(T.unlinked, "other " + ND[0], "other " + ND[1]) + " on this claim cite nothing that leads back; the Timeline shows them all." : "");
     box.appendChild(wrap);
     box.appendChild(foot);
     requestAnimationFrame(treeLines);
@@ -755,8 +755,8 @@
   }
   function setupTreeTools() {
     var t = $("tree-tools");
-    var a = el("button", { type: "button", class: "tool", "aria-label": "Open all outlet groups" }, "Open all");
-    var b = el("button", { type: "button", class: "tool", "aria-label": "Close all outlet groups" }, "Close all");
+    var a = el("button", { type: "button", class: "tool", "aria-label": "Open all " + NS[0] + " groups" }, "Open all");
+    var b = el("button", { type: "button", class: "tool", "aria-label": "Close all " + NS[0] + " groups" }, "Close all");
     a.addEventListener("click", function () { state.expandAll = true; resetOpen(); keepScroll(drawTree); });
     b.addEventListener("click", function () { state.expandAll = false; resetOpen(); keepScroll(drawTree); });
     t.appendChild(a); t.appendChild(b);
@@ -938,13 +938,13 @@
       g.addEventListener("keydown", function (e) { tlKey(e, q); });
       g.addEventListener("mouseenter", function (e) {
         tl.bands[q.o] && tl.bands[q.o].classList.add("on");
-        var rows2 = [["Date", fmtDate(q.d)], ["Outlet", shortName(q.o)]];
+        var rows2 = [["Date", fmtDate(q.d)], [cap(NS[0]), shortName(q.o)]];
         if (n > 1) rows2.push([cap(ND[1]), String(n)]);
         showTip(e, n > 1 ? ST[q.ids[0]].h + (n > 1 ? " …and " + (n - 1) + " more" : "") : ST[q.ids[0]].h, rows2);
         tlFocus(q.ids);
       });
       g.addEventListener("mouseleave", function () { tl.bands[q.o] && tl.bands[q.o].classList.remove("on"); hideTip(); tlFocus(null); });
-      g.addEventListener("focus", function (e) { showTip(e, n > 1 ? nm(q.o) + ", " + fmtDate(q.d) + ": " + plural(n, ND[0], ND[1]) : ST[q.ids[0]].h, [["Date", fmtDate(q.d)], ["Outlet", shortName(q.o)]]); tlFocus(q.ids); });
+      g.addEventListener("focus", function (e) { showTip(e, n > 1 ? nm(q.o) + ", " + fmtDate(q.d) + ": " + plural(n, ND[0], ND[1]) : ST[q.ids[0]].h, [["Date", fmtDate(q.d)], [cap(NS[0]), shortName(q.o)]]); tlFocus(q.ids); });
       g.addEventListener("blur", function () { hideTip(); tlFocus(null); });
       q.g = g;
       return g;
@@ -968,7 +968,7 @@
     box.scrollLeft = keepL;
     function pin() { labG.setAttribute("transform", "translate(" + box.scrollLeft + ",0)"); }
     box.onscroll = pin; pin();
-    if (!tl.order.length) box.appendChild(el("p", { class: "muted small tl-empty" }, "No stories in these days."));
+    if (!tl.order.length) box.appendChild(el("p", { class: "muted small tl-empty" }, "No " + ND[1] + " in these days."));
     var cur = currentCluster() || tl.order[0];
     if (cur && cur.g) cur.g.setAttribute("tabindex", "0");
     tlHighlight(true);
@@ -1334,12 +1334,12 @@
       tb.appendChild(r);
     });
     t.appendChild(tb);
-    t.insertBefore(el("caption", { class: "sr-table" }, "Sources ranked by PageRank. Cited by: stories and outlets."), t.firstChild);
+    t.insertBefore(el("caption", { class: "sr-table" }, "Sources ranked by PageRank. Cited by: " + ND[1] + " and " + NS[1] + "."), t.firstChild);
   }
   function rankStories() {
     var t = clear($("rank-stories"));
     var thead = el("thead"), tr = el("tr");
-    ["#", "Story", "PageRank", "Cited by"].forEach(function (h, i) { tr.appendChild(el("th", { scope: "col", class: i === 0 || i > 1 ? "r" : null }, h)); });
+    ["#", cap(ND[0]), "PageRank", "Cited by"].forEach(function (h, i) { tr.appendChild(el("th", { scope: "col", class: i === 0 || i > 1 ? "r" : null }, h)); });
     thead.appendChild(tr); t.appendChild(thead);
     var tb = el("tbody");
     arr(G.pagerank.stories_top).slice(0, 30).forEach(function (x, i) {
