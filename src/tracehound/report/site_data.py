@@ -178,6 +178,13 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
                     for s, n in credits.most_common(6)]
         eligible = [x for x in credited if x["eligible"]]
         origin, basis = (eligible[0]["src"], "credited") if eligible else (seed_src, "first")
+        # When the credited origin carried the claim on the first day, its earliest document is the seed: on a tie
+        # of first-day carriers the one the others credit is the one the claim is traced from.
+        if basis == "credited" and origin != seed_src:
+            own = [d for d in carriers if publisher.get(d) == origin]
+            if own and docs[own[0]].get("date") == docs[seed].get("date"):
+                seed, seed_src = own[0], origin
+                same_day = [origin] + [o for o in same_day if o != origin]
         seeds_of[seed_src].append(key)
         origins_of[origin].append(key)
         adoption = []
@@ -188,7 +195,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             day = _day(docs[ds[0]].get("date"))
             lag = (day - first_day).days if day and first_day else 0
             adoption.append({"o": s, "id": sid[ds[0]], "d": docs[ds[0]].get("date"), "lag": lag, "n": len(ds)})
-        adoption.sort(key=lambda a: (a["lag"], a["o"] or ""))
+        adoption.sort(key=lambda a: (a["o"] != seed_src, a["lag"], a["o"] or ""))
         others = [d for d in carriers if publisher.get(d) != origin]
         others_text = [d for d in others if docs[d].get("text_status") in TEXT]
         credit_origin = {f for f, t, label, p in cites if f in set(others_text)
