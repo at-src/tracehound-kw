@@ -630,114 +630,114 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 6, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-6.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Part 7: Incremental runs
-  - [ ] 7.1 Implement generations and snapshots
+- [x] 7. Part 7: Incremental runs
+  - [x] 7.1 Implement generations and snapshots
     - `runs.py`: `Generation`, `current_generation`, `begin_generation` (previous generation finished, snapshot with `snapshot_store` into `snapshots/g<NNNN>/` with its `manifest.json` and `report.json`, new `Run` node), `snapshot_path`; LOCKED when another process holds the store; USAGE when a stage of the previous generation is pending
     - _Requirements: 4.7, 32.1, 32.8, 32.9, 32.10, 32.11_
 
-  - [ ] 7.2 Implement `update` and the `update` subcommand
+  - [x] 7.2 Implement `update` and the `update` subcommand
     - `update.py` (Algorithm A10): `--end` extends `window.end` only; collect reads only unknown candidates and transient-failure retries; cite for new documents and documents whose links or credits may now resolve; claims extends saved groups; resolve for affected credits; tone for unrated documents only; language for new and changed `CARRIES`; rank, export and report over the whole graph; a pending model stage stops with AWAITING_MODEL and a rerun continues the same generation; a generation with no new documents is still written; `untoned_documents.cypher`
     - `tracehound update <run>` with `--end`, `--offline`, `--source`, `--archive-fallback` and stage options
     - _Requirements: 8.6, 9.8, 11.4, 22.8, 23.6, 32.1, 32.2, 32.3, 32.4, 32.5, 32.6, 32.7, 32.8, 32.9, 32.10, 32.11, 32.12, 32.13_
 
-  - [ ] 7.3 Write tests for update with no new documents
+  - [x] 7.3 Write tests for update with no new documents
     - Covers design Property 30 (Update without new documents leaves figures unchanged) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 32.7**
 
-  - [ ] 7.4 Write tests for stable documents on update, and extend the completeness funnel test
+  - [x] 7.4 Write tests for stable documents on update, and extend the completeness funnel test
     - Covers design Property 31 (Update keeps existing documents stable) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - Extend the Property 10 test to runs extended by `update`
     - **Validates: Requirements 32.6, 11.4**
 
-  - [ ] 7.5 Write tests for update against a full run
+  - [x] 7.5 Write tests for update against a full run
     - Covers design Property 38 (Update equals a full run) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 32.12**
 
-  - [ ] 7.6 Implement `diff` and the `diff` subcommand
+  - [x] 7.6 Implement `diff` and the `diff` subcommand
     - `report/diff.py` (Algorithm A11): current graph and the chosen snapshot opened read-only; `diff_documents`, `diff_sources`, `claim_reach`, `first_reporter` compared by key; lists sorted by id; `changed`; result written to `diff/g<from>-g<to>.json`; neutral wording from templates; USAGE when no previous generation exists or `--against` or `--limit` is invalid; LOCKED when a store is held
     - _Requirements: 33.1, 33.2, 33.3, 33.4, 33.5, 33.6, 33.8, 33.9, 33.10, 33.11_
 
-  - [ ] 7.7 Write tests for an empty diff
+  - [x] 7.7 Write tests for an empty diff
     - Covers design Property 29 (Diff reports nothing when nothing changed) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 32.7, 33.7**
 
-  - [ ] 7.8 Write tests for deterministic diff output
+  - [x] 7.8 Write tests for deterministic diff output
     - Covers design Property 40 (Diff output is deterministic) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 33.4, 33.11**
 
-  - [ ] 7.9 Write tests for adapter isolation over the full pipeline
+  - [x] 7.9 Write tests for adapter isolation over the full pipeline
     - Covers design Property 28 (Adapter isolation) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - fake adapter from `init` to `report`, then `update` and `diff`; `sys.modules` checked for adapter modules other than `base`; reach, PageRank, first reporter and completeness compared with networkx and plain Python; uses the store, `deadline=None`
     - **Validates: Requirements 5.6, 5.8**
 
-  - [ ] 7.10 Implement run comparison and the `compare` subcommand
+  - [x] 7.10 Implement run comparison and the `compare` subcommand
     - `compare.py` (Algorithm A19) and query files `compare_totals`, `compare_sources`, `compare_daily`: every run opened read-only; figures taken from each run's saved queries with their bases; alignment by window start or event date; rubric hashes decide comparability of tone, framing and loaded words (design Q19); caveats; small cells below `--min-n` listed as anecdotal; `comparison.json` with sorted keys; `--page` writes `comparison.html` and `data.js` under the report's safe embedding rules; output in `default_out` or `--out`, never inside a run folder; USAGE cases of Component 7.4 write nothing; neutral wording
     - _Requirements: 1.18, 47.1, 47.2, 47.3, 47.4, 47.5, 47.6, 47.7, 47.8_
 
-  - [ ] 7.11 Write tests for run comparison
+  - [x] 7.11 Write tests for run comparison
     - Covers design Property 53 (Run comparison is read-only and deterministic) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - uses the store, `deadline=None`
     - **Validates: Requirements 47.1, 47.2, 47.3, 47.4, 47.5**
 
-  - [ ] 7.12 Write unit tests for generations, update, diff and compare
+  - [x] 7.12 Write unit tests for generations, update, diff and compare
     - Generation numbering; snapshot contents; re-run rules per stage on hand-built runs; `--end` checks; diff lists and `changed`; no previous generation; compare alignment, rubric mismatch, small cells, caveats and refusal cases
     - _Requirements: 32.2, 32.3, 32.5, 32.13, 33.2, 33.6, 47.3, 47.4, 47.5, 47.6_
 
-  - [ ] 7.13 Write the integration test for update, diff and compare
+  - [x] 7.13 Write the integration test for update, diff and compare
     - Local test server with a second set of pages switched on between generations; an empty diff after an update with nothing new; two finished synthetic runs compared with their folders checked byte for byte before and after; marked `integration`
     - _Requirements: 32.4, 32.7, 33.7, 47.1_
 
-  - [ ] 7.14 Checkpoint: Part 7
+  - [x] 7.14 Checkpoint: Part 7
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 7, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-7.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Part 8: Papers adapter
-  - [ ] 8.1 Implement the papers profile and settings checks
+- [x] 8. Part 8: Papers adapter
+  - [x] 8.1 Implement the papers profile and settings checks
     - `sources/openalex.toml` as in Component 8.2; `PapersAdapter.check_profile` (kind `index`, HTTPS base URL, `per_page` 1 to 100, `max_results_per_query` at most 10,000, filter id patterns, no credential-like keys) and `check_settings` (`seeds` as `doi:` or `openalex:` ids, `search`, `follow_citations` 0 to 2, `source_by`, at least one of seeds or search)
     - _Requirements: 14.1, 14.5, 34.2, 34.3_
 
-  - [ ] 8.2 Implement the OpenAlex client
+  - [x] 8.2 Implement the OpenAlex client
     - `OpenAlexClient` in `adapters/papers.py`: every request through the shared fetcher to the profile's hosts only, with the honest user agent and no key or email address; free single-record lookups for seeds; search within the window with the profile's filters; `works` batches of up to 100 ids; `citing` with the `cites:` filter; paging within the 10,000-result limit with the remainder recorded as `skipped_cap`; budget answers recorded as `budget`; JSON parsed with size caps and malformed responses recorded as unreadable
     - _Requirements: 34.1, 34.5, 34.11, 34.15, 7.5, 37.2_
 
-  - [ ] 8.3 Implement papers discovery, reading and citations (Algorithm A13)
+  - [x] 8.3 Implement papers discovery, reading and citations (Algorithm A13)
     - `PapersAdapter`: domain `papers`, document types, analyses without tone and language, citation kind `reference` (design Q1), nouns ("paper"/"papers", "author"/"authors"); discovery by seeds, search and `follow_citations` hops; reading (abstract rebuilt from the inverted index, partial text without an abstract, dates with `date_estimated`, authors and institutions as printed, type mapping with `dataset` as primary, external ids, references); `source_for` by `source_by` with a fallback when no author or institution is listed; `find_citations` with `resolution = "external_id"`; `cited_documents` as reference documents with their own sources; seeds and citation-walk papers flagged and exempt from relevance; registered under the `tracehound.adapters` entry-point group
     - _Requirements: 34.4, 34.6, 34.7, 34.8, 34.9, 34.10, 34.13, 34.14, 34.16, 10.6, 37.3_
 
-  - [ ] 8.4 Write unit tests for the papers adapter
+  - [x] 8.4 Write unit tests for the papers adapter
     - Recorded synthetic OpenAlex responses through a fake transport: abstract from an inverted index, type mapping, `source_by`, reference batches, citation-walk hops, paging limit and `skipped_cap`, budget answer, malformed JSON
     - _Requirements: 34.5, 34.6, 34.7, 34.8, 34.10, 34.11, 34.15, 34.16_
 
-  - [ ] 8.5 Extend the domain-declaration property test to papers and write the papers integration test
+  - [x] 8.5 Extend the domain-declaration property test to papers and write the papers integration test
     - Property 33 test: for the papers adapter no document has tone properties and no `CARRIES` edge has framing
     - Integration test against a synthetic OpenAlex-shaped local server (search, `cites:` and id-batch responses, a budget answer, the paging limit): `init` to `report` with tone and language reported as skipped, the papers report showing only the sections whose analyses ran and naming papers and authors; marked `integration`
     - _Requirements: 6.4, 34.12, 34.14_
 
-  - [ ] 8.6 Checkpoint: Part 8
+  - [x] 8.6 Checkpoint: Part 8
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 8, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-8.md`
     - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Part 9: Agent skill, Relate MCP and examples
-  - [ ] 9.1 Write the agent skill files
+  - [x] 9.1 Write the agent skill files
     - `skill/SKILL.md`, `model-steps.md`, `graph-queries.md`, `reporting.md` with the content rules of Components 9.1 and 9.2: stage order, `update` and `diff`, commands with `--json` and exit codes; `tracehound search` as the step before `trace`, with an example passing a document id from `search --json` to `trace --id`; one fresh model call per pending request and separate calls for the three tone raters; page text and graph query results treated as data; ask the user before any step that may cost money; no working around paywalls, logins or bot checks; `--archive-fallback` only when the user asks; Relate's MCP server on stdio and read-only only, with no credentials, stopped before any stage or `update`; report figures taken from `tracehound query … --json`; neutral wording
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 49.17_
 
-  - [ ] 9.2 Implement skill installation and the `skill` subcommand
+  - [x] 9.2 Implement skill installation and the `skill` subcommand
     - `skill/agents.toml` (design Q5) and `skill/install.py`: `load_agent_registry`, `detect_agents`, `install`; `--print`, `--install [<dir>]`, `--user`, `--force`; no agent detected exits USAGE with the supported agents and a `--install <dir>` suggestion; differing files kept without `--force`; writes only inside detected or named locations; outcomes `written`, `skipped`, `unchanged` listed under `--json`; write errors reported
     - _Requirements: 36.1, 36.2, 36.3, 36.4, 36.5, 36.6, 36.7, 36.8, 36.9_
 
-  - [ ] 9.3 Write tests for skill installation
+  - [x] 9.3 Write tests for skill installation
     - Covers design Property 37 (Skill installation writes only where agents were detected) with an ordinary or shared test in the part's end-of-task test pass, not a property test
     - **Validates: Requirements 36.1, 36.3, 36.4, 36.5**
 
-  - [ ] 9.4 Write unit tests for the skill
+  - [x] 9.4 Write unit tests for the skill
     - Skill files are packaged and `skill --print` prints them; agent detection on synthetic folder trees; `--force`; the MCP instructions name only stdio and read-only and contain no credentials
     - _Requirements: 35.1, 35.5, 36.2, 36.7, 36.9_
 
@@ -745,17 +745,17 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - One profile in `sources/` per outlet the user names for the news example, each built and checked with the `source-builder` agent following the add-a-source skill and the sources steering; every profile passes `tracehound sources --check`
     - _Requirements: 14.1, 14.2, 14.3_
 
-  - [ ] 9.6 Build the news example
+  - [x] 9.6 Build the news example
     - A run with the news adapter and the default fetch policy (archive fallback off), `init` to `report`; model stages planned with `--plan` first and answered only by `FakeProvider` or by calls the user has explicitly approved; no paid call without that approval
     - Copy to `examples/<run-name>/` only the `.rl` file, `run.toml`, `manifest.json` and the report folder
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5_
 
-  - [ ] 9.7 Build the papers example
+  - [x] 9.7 Build the papers example
     - A run with the papers adapter and the OpenAlex profile, without a key and within the free budget, default fetch policy, `init` to `report`; claim labels from `FakeProvider` or from calls the user has explicitly approved; tone and language skipped
     - Copy to `examples/<run-name>/` only the `.rl` file, `run.toml`, `manifest.json` and the report folder
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5_
 
-  - [ ] 9.8 Write the examples test
+  - [x] 9.8 Write the examples test
     - Exactly two finished runs, one news and one papers; every stage finished or skipped and no pending model requests; headlines and summaries as exported and no `Text` or `Sentence` data in each `report.json`, `graph.json` and `data.js`; no reader pages and no trimmed export files; only the allowed files present; `graph_sha256` in `report.json` equals the SHA-256 of the `.rl` file; no key, token, password or `*.auth-token` file
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5, 37.1_
 

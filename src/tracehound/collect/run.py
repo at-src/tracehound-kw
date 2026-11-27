@@ -759,7 +759,9 @@ def _totals(completeness: Mapping[str, Completeness]) -> dict[str, Any]:
     return totals | {"unreadable": dict(sorted(reasons.items()))}
 
 
-_TRANSIENT = re.compile(r"timeout|timed out|network|\b5\d\d\b", re.IGNORECASE)
+# Unreadable reasons worth another try in a later generation: transient failures, and HTTP errors (a 5xx, or a
+# page that may have become readable). Access controls (robots, login, paywall, bot check) are never retried.
+_TRANSIENT = re.compile(r"^(timeout|network|budget|http_error)\b")
 
 
 def known_from_graph(store: Any) -> KnownDocuments:

@@ -23,7 +23,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 from urllib.parse import urljoin, urlsplit
 
 from tracehound.config import DEFAULT_PROJECT_URL, CollectSettings
@@ -151,7 +151,8 @@ class _CountingRedirectHandler(urllib.request.HTTPRedirectHandler):
         if self.redirects > self.max_redirects:
             raise TooManyRedirects(f"more than {self.max_redirects} redirects")
         new = super().redirect_request(req, fp, code, msg, headers, target)
-        if new is not None and urlsplit(target).hostname != urlsplit(req.full_url).hostname:
+        old, moved = urlsplit(req.full_url), urlsplit(target)
+        if new is not None and (old.scheme, old.hostname, old.port) != (moved.scheme, moved.hostname, moved.port):
             # A credential sent to an API host never follows a redirect to another host.
             for name in list(new.headers):
                 if name.lower() == "authorization":
@@ -450,7 +451,7 @@ class Fetcher:
     # -- cache --------------------------------------------------------------
 
     def _cache_key(self, url: str, kind: Kind) -> str:
-        text = f"{self.generation}:{url}" if kind == "listing" else url
+        text = f"{self.generation}:{url}" if kind in ("listing", "api") else url
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
     def _read_cache(self, key: str) -> FetchResult | None:
@@ -460,6 +461,8 @@ class Fetcher:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
+        if _transient(meta) and int(meta.get("generation") or 0) < self.generation and not self.offline:
+            return None     # a transient failure from an earlier generation is tried again
         try:
             body = body_path.read_bytes() if body_path.exists() else None
             return FetchResult(url=meta["url"], final_url=meta.get("final_url"), status=meta.get("status"),
@@ -473,12 +476,22 @@ class Fetcher:
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         meta = {k: v for k, v in asdict(result).items() if k != "body"}
         meta["from_cache"] = False
+        meta["generation"] = self.generation
         body_path = self.cache_dir / f"{key}.body"
         if result.body is not None:
             _atomic_write(body_path, result.body)
         elif body_path.exists():
             body_path.unlink()
         _atomic_write(self.cache_dir / f"{key}.meta.json", json.dumps(meta, sort_keys=True).encode("utf-8"))
+
+
+def _transient(meta: Any) -> bool:
+    """True for a cached timeout, network error, budget answer or 5xx."""
+    if not isinstance(meta, dict):
+        return False
+    status = meta.get("status")
+    return meta.get("outcome") in ("timeout", "network", "budget") or (
+        meta.get("outcome") == "http_error" and isinstance(status, int) and 500 <= status <= 599)
 
 
 def _robots_unreachable(result: FetchResult) -> bool:

@@ -133,3 +133,48 @@ def test_update_with_new_documents_equals_a_full_run(tmp_path, monkeypatch, caps
     assert set(first) <= set(_ids(grown))
     assert _ids(grown) == _ids(full)
     assert _figures(grown) == _figures(full)
+
+def test_known_from_graph_retries_only_transient_failures():
+    """Requirements 8.6, 32.2: timeouts, network errors, budget answers and HTTP errors are retried; access
+    controls are not."""
+    from tracehound.collect.run import known_from_graph  # noqa: PLC0415
+
+    class Store:
+        def read(self, name):  # noqa: ANN001, ANN201, ARG002
+            return [{"id": f"d{i}", "canonical_url": f"https://x.test/{i}", "copy_urls": [], "status": "unreadable",
+                     "reason": reason} for i, reason in enumerate(["timeout", "http_error", "robots", "paywall",
+                                                                  "budget", "login"])]
+
+    known = known_from_graph(Store())
+    assert known.retry_ids == {"d0", "d1", "d4"} and len(known.ids) == 6
+
+
+def test_transient_cache_entries_are_fetched_again_in_a_later_generation(tmp_path):
+    """Requirement 32.2: a cached timeout from generation 1 is requested again in generation 2."""
+    from tracehound.collect import fetch  # noqa: PLC0415
+    from tracehound.config import CollectSettings  # noqa: PLC0415
+
+    calls = []
+
+    class Transport:
+        def get(self, url, **kw):  # noqa: ANN001, ANN003, ANN201
+            calls.append(url)
+            if url.endswith("robots.txt"):
+                return fetch.TransportResponse(404, {}, b"", url, False, 0)
+            if len(calls) <= 2:
+                raise fetch.TransportTimeout("slow")
+            return fetch.TransportResponse(200, {"content-type": "text/html"}, b"ok", url, False, 0)
+
+    class Clock:
+        def now(self):  # noqa: ANN201
+            return 0.0
+
+        def sleep(self, s):  # noqa: ANN001, ANN201, ARG002
+            pass
+
+    settings = CollectSettings(max_retries=0)
+    first = fetch.Fetcher(settings, tmp_path, 1, transport=Transport(), clock=Clock())
+    assert first.fetch("https://x.test/a", kind="page").outcome == "timeout"
+    assert first.fetch("https://x.test/a", kind="page").outcome == "timeout"      # same generation: cached
+    second = fetch.Fetcher(settings, tmp_path, 2, transport=Transport(), clock=Clock())
+    assert second.fetch("https://x.test/a", kind="page").outcome == "ok"

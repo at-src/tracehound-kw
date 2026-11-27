@@ -104,6 +104,10 @@ def _cited(record: Mapping[str, Any]) -> list[int]:
     return out
 
 
+def _count(value: Any) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
 def settings_of(raw: Mapping[str, Any]) -> dict[str, Any]:
     return DEFAULTS | {k: v for k, v in raw.items() if k in SETTINGS_KEYS}
 
@@ -147,11 +151,18 @@ class CourtListenerClient:
         url = f"{self.base}/search/?{urllib.parse.urlencode({'type': 'o', **params})}"
         rows: list[dict[str, Any]] = []
         total = 0
-        while url and len(rows) < want:
+        visited: set[str] = set()
+        while url and len(rows) < want and url not in visited:
+            visited.add(url)
             data = self._get(url)
-            total = int(data.get("count") or 0) if isinstance(data.get("count"), int) else len(data["results"])
-            rows += [r for r in data["results"] if isinstance(r, dict) and isinstance(r.get("cluster_id"), int)]
-            url = data.get("next") if isinstance(data.get("next"), str) else None
+            total = data["count"] if isinstance(data.get("count"), int) else len(data["results"])
+            page = [r for r in data["results"] if isinstance(r, dict) and isinstance(r.get("cluster_id"), int)]
+            if not page:
+                break
+            rows += page
+            nxt = data.get("next")
+            # The token goes only to the API's own search endpoint over HTTPS.
+            url = nxt if isinstance(nxt, str) and nxt.startswith(self.base + "/search/") else None
         return rows[:want], max(0, total - len(rows[:want]))
 
     def by_opinion_ids(self, ids: Sequence[int]) -> list[dict[str, Any]]:
@@ -299,7 +310,7 @@ class CourtsAdapter:
                     if not ids:
                         continue
                     reports["references"].listings_tried += (len(ids) + IDS_PER_CALL - 1) // IDS_PER_CALL
-                    cited = sorted(client.by_opinion_ids(ids), key=lambda r: (-int(r.get("citeCount") or 0),
+                    cited = sorted(client.by_opinion_ids(ids), key=lambda r: (-_count(r.get("citeCount")),
                                                                              int(r["cluster_id"])))
                     result.skipped_cap += max(0, len(cited) - s["max_references"])
                     nxt += [r for r in cited[: s["max_references"]] if add(r, "citation", "references")]
@@ -339,7 +350,10 @@ class CourtsAdapter:
             return Unreadable(candidate, "unreadable")
         if not isinstance(record, dict) or not isinstance(record.get("cluster_id"), int):
             return Unreadable(candidate, "unreadable")
-        return self.document(record, candidate, profile)
+        try:
+            return self.document(record, candidate, profile)
+        except (TypeError, ValueError, AttributeError, KeyError):
+            return Unreadable(candidate, "unreadable")
 
     def document(self, record: Mapping[str, Any], candidate: Candidate, profile: SourceProfile) -> ExtractedDocument:
         cluster = int(record["cluster_id"])
@@ -350,7 +364,8 @@ class CourtsAdapter:
         parts += [_clean(o.get("snippet")) for o in record.get("opinions") or [] if isinstance(o, dict)]
         text = "\n\n".join(p for p in parts if p)
         sentences = split_sentences(text) if text else []
-        citation = ", ".join(str(c) for c in record.get("citation") or [] if c)
+        cites = record.get("citation")
+        citation = ", ".join(str(c) for c in cites if c) if isinstance(cites, list) else ""
         day = _day(record.get("dateFiled"))
         court_id = str(record.get("court_id") or "unknown")
         source = {"key": "court_" + re.sub(r"[^a-z0-9]", "", court_id.lower()),

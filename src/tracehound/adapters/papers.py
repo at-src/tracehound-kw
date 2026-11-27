@@ -82,6 +82,7 @@ _SEED = re.compile(r"^(doi:10\.\d{4,9}/\S+|openalex:W\d+|arxiv:\d{4}\.\d{4,5}(v\
 _FILTER_IDS = {"venues": re.compile(r"^S\d+$"), "institutions": re.compile(r"^I\d+$")}
 _WORK_TYPES = frozenset({"article", "conference-paper", "preprint", "review", "dataset", "book-chapter", "book", "dissertation",
                          "report", "other"})
+_WORK_ID = re.compile(r"^W\d{1,12}$")
 _CREDENTIAL = re.compile(r"key|token|secret|password|mailto|email", re.IGNORECASE)
 
 
@@ -142,6 +143,10 @@ def related(record: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
     """False only when both works have a primary-topic field and the fields differ."""
     a, b = field_of(record), field_of(other)
     return a is None or b is None or a == b
+
+
+def _count(value: Any) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
 def settings_of(raw: Mapping[str, Any]) -> dict[str, Any]:
@@ -361,7 +366,7 @@ class PapersAdapter:
 
         def add(record: Mapping[str, Any], found_by: str, method: str) -> bool:
             work = short_id(record.get("id"))
-            if not work or work in seen:
+            if not _WORK_ID.match(work) or work in seen:
                 return False
             seen.add(work)
             report = reports[method]
@@ -418,7 +423,7 @@ class PapersAdapter:
                     # The most cited references first; with same_field, only references in the citing work's field
                     # (reference lists matched by OpenAlex can hold works from unrelated fields).
                     found = [r for r in client.works(ids) if not s["same_field"] or related(record, r)]
-                    found.sort(key=lambda r: (-int(r.get("cited_by_count") or 0), short_id(r.get("id"))))
+                    found.sort(key=lambda r: (-_count(r.get("cited_by_count")), short_id(r.get("id"))))
                     result.skipped_cap += max(0, len(ids) - s["max_references"])
                     nxt += [r for r in found[: s["max_references"]] if add(r, "citation", "references")]
                 frontier = nxt
@@ -453,7 +458,10 @@ class PapersAdapter:
             return Unreadable(candidate, "unreadable")
         if not isinstance(record, dict):
             return Unreadable(candidate, "unreadable")
-        return self.document(record, candidate, profile)
+        try:
+            return self.document(record, candidate, profile)
+        except (TypeError, ValueError, AttributeError, KeyError):
+            return Unreadable(candidate, "unreadable")
 
     def document(self, record: Mapping[str, Any], candidate: Candidate, profile: SourceProfile) -> ExtractedDocument:
         work = short_id(record.get("id"))
