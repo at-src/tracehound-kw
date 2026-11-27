@@ -338,7 +338,8 @@ def _plain(value: Any, text: Mapping[str, Any]) -> str:
     if isinstance(value, float):
         return score(value)
     if isinstance(value, (list, tuple)):
-        return join_list([_plain(v, text) for v in value], text)
+        # Each name once: two first documents from the same source name it once.
+        return join_list(list(dict.fromkeys(_plain(v, text) for v in value)), text)
     return str(value)
 
 

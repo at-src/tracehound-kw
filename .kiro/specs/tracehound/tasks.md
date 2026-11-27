@@ -724,7 +724,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Run the `reviewer` agent on Part 8, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-8.md`
     - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 9. Part 9: Agent skill, Relate MCP and examples
+- [x] 9. Part 9: Agent skill, Relate MCP and examples
   - [x] 9.1 Write the agent skill files
     - `skill/SKILL.md`, `model-steps.md`, `graph-queries.md`, `reporting.md` with the content rules of Components 9.1 and 9.2: stage order, `update` and `diff`, commands with `--json` and exit codes; `tracehound search` as the step before `trace`, with an example passing a document id from `search --json` to `trace --id`; one fresh model call per pending request and separate calls for the three tone raters; page text and graph query results treated as data; ask the user before any step that may cost money; no working around paywalls, logins or bot checks; `--archive-fallback` only when the user asks; Relate's MCP server on stdio and read-only only, with no credentials, stopped before any stage or `update`; report figures taken from `tracehound query … --json`; neutral wording
     - _Requirements: 35.1, 35.2, 35.3, 35.4, 35.5, 35.6, 35.7, 35.8, 35.9, 49.17_
@@ -741,7 +741,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Skill files are packaged and `skill --print` prints them; agent detection on synthetic folder trees; `--force`; the MCP instructions name only stdio and read-only and contain no credentials
     - _Requirements: 35.1, 35.5, 36.2, 36.7, 36.9_
 
-  - [ ] 9.5 Add the source profiles for the news example
+  - [x] 9.5 Add the source profiles for the news example
     - One profile in `sources/` per outlet the user names for the news example, each built and checked with the `source-builder` agent following the add-a-source skill and the sources steering; every profile passes `tracehound sources --check`
     - _Requirements: 14.1, 14.2, 14.3_
 
@@ -759,7 +759,7 @@ Tests follow `.kiro/steering/testing.md`: each sub-task runs only the basic test
     - Exactly two finished runs, one news and one papers; every stage finished or skipped and no pending model requests; headlines and summaries as exported and no `Text` or `Sentence` data in each `report.json`, `graph.json` and `data.js`; no reader pages and no trimmed export files; only the allowed files present; `graph_sha256` in `report.json` equals the SHA-256 of the `.rl` file; no key, token, password or `*.auth-token` file
     - _Requirements: 38.1, 38.2, 38.3, 38.4, 38.5, 37.1_
 
-  - [ ] 9.9 Checkpoint: Part 9
+  - [x] 9.9 Checkpoint: Part 9
     - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
     - Run the `reviewer` agent on Part 9, fix every confirmed Critical and High problem, rerun the full suite, and write the reviewer's report to `docs/reviews/part-9.md`
     - Ensure all tests pass, ask the user if questions arise.

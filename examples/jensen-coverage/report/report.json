@@ -2,7 +2,7 @@
   "findings": [
     {
       "details": [
-        "Politico (US), New York Post, Daily Mail (MailOnline), The Times and The Sunday Times, New York Post, Forbes, Barron's, The Information, CNBC.com, Reuters, The New York Times, The Guardian, The Telegraph and Bloomberg carried \"Jensen seen as target of a Chinese spy plot\" first, on 2026-10-29.",
+        "Politico (US), New York Post, Daily Mail (MailOnline), The Times and The Sunday Times, Forbes, Barron's, The Information, CNBC.com, Reuters, The New York Times, The Guardian, The Telegraph and Bloomberg carried \"Jensen seen as target of a Chinese spy plot\" first, on 2026-10-29.",
         "The claim appears in 824 of 1641 stories (50%) from 40 of 40 outlets (100%), on partial data, with 0 of 1641 stories (0%) read in full."
       ],
       "figures": {
@@ -102,7 +102,7 @@
     },
     {
       "details": [
-        "The New York Times has the highest PageRank total of 76 outlets, 0.11, on partial data, with 0 of 1641 stories (0%) read in full.",
+        "The New York Times has the highest PageRank total, 0.11, among 76 ranked outlets, on partial data, with 0 of 1641 stories (0%) read in full.",
         "Across the sensitivity variants, the lowest rank agreement for outlets (Spearman correlation) was 0.99 (from 76 outlets), on partial data, with 0 of 1641 stories (0%) read in full."
       ],
       "figures": {
@@ -137,7 +137,7 @@
     {
       "details": [
         "0 of 1641 stories (0%) were read in full, on partial data, with 0 of 1641 stories (0%) read in full.",
-        "0 of 41 outlets (0%) blocked reading, on partial data, with 0 of 1641 stories (0%) read in full."
+        "Reading was blocked for 0 of 41 outlets (0%), on partial data, with 0 of 1641 stories (0%) read in full."
       ],
       "figures": {
         "blocked": {
@@ -166,7 +166,7 @@
       "key": "completeness",
       "partial_data": true,
       "section": "limits.completeness_totals",
-      "title": "How much of the coverage was read"
+      "title": "How much of what was found was read"
     }
   ],
   "graph_view": {

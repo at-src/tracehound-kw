@@ -2,7 +2,7 @@
   "findings": [
     {
       "details": [
-        "English Wikipedia has the highest PageRank total of 81 wikis, 0.06.",
+        "English Wikipedia has the highest PageRank total, 0.06, among 81 ranked wikis.",
         "Across the sensitivity variants, the lowest rank agreement for wikis (Spearman correlation) was 0.82 (from 81 wikis)."
       ],
       "figures": {
@@ -37,7 +37,7 @@
     {
       "details": [
         "5 of 5 articles (100%) were read in full.",
-        "0 of 1 wiki (0%) blocked reading."
+        "Reading was blocked for 0 of 1 wiki (0%)."
       ],
       "figures": {
         "blocked": {
@@ -66,7 +66,7 @@
       "key": "completeness",
       "partial_data": false,
       "section": "limits.completeness_totals",
-      "title": "How much of the coverage was read"
+      "title": "How much of what was found was read"
     }
   ],
   "graph_view": {

@@ -64,7 +64,7 @@
     },
     {
       "details": [
-        "Sepp Hochreiter has the highest PageRank total of 26 authors, 0.19.",
+        "Sepp Hochreiter has the highest PageRank total, 0.19, among 26 ranked authors.",
         "Across the sensitivity variants, the lowest rank agreement for authors (Spearman correlation) was 0.99 (from 26 authors)."
       ],
       "figures": {
@@ -99,7 +99,7 @@
     {
       "details": [
         "25 of 27 papers (93%) were read in full.",
-        "0 of 27 authors (0%) blocked reading."
+        "Reading was blocked for 0 of 27 authors (0%)."
       ],
       "figures": {
         "blocked": {
@@ -128,7 +128,7 @@
       "key": "completeness",
       "partial_data": false,
       "section": "limits.completeness_totals",
-      "title": "How much of the coverage was read"
+      "title": "How much of what was found was read"
     }
   ],
   "graph_view": {

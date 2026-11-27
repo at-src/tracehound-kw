@@ -143,4 +143,4 @@ def test_pagerank_finding_states_its_base():
                         "rows": [{"name": "Alpha", "total": 0.5, "ranked": 3}], "parts": {}}}
     [finding] = fnd.choose_findings(data, RUN, [shipped], SETTINGS, TEXT)
     assert finding["title"] == "The leading outlet by PageRank"
-    assert finding["details"][0] == "Alpha has the highest PageRank total of 3 outlets, 0.50."
+    assert finding["details"][0] == "Alpha has the highest PageRank total, 0.50, among 3 ranked outlets."

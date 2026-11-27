@@ -39,12 +39,12 @@
             "findings"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T08:35:07.347840Z",
+          "finished_at": "2026-11-27T08:43:03.116520Z",
           "skipped_analyses": {
             "event": "event applies to every domain; this run uses wiki, whose adapter does not allow event",
             "region": "region applies to every domain; this run uses wiki, whose adapter does not allow region"
           },
-          "started_at": "2026-11-27T08:35:06.428747Z",
+          "started_at": "2026-11-27T08:43:02.188419Z",
           "status": "ok"
         },
         "init": {
@@ -75,8 +75,8 @@
         "report": {
           "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-27T08:38:17.612064Z",
-          "started_at": "2026-11-27T08:38:17.488394Z",
+          "finished_at": "2026-11-27T08:43:04.204505Z",
+          "started_at": "2026-11-27T08:43:04.064138Z",
           "status": "ok"
         },
         "resolve": {

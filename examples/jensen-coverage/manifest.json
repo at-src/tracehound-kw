@@ -40,8 +40,8 @@
             "findings"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T07:59:12.749421Z",
-          "started_at": "2026-11-27T07:59:08.496029Z",
+          "finished_at": "2026-11-27T08:43:11.366538Z",
+          "started_at": "2026-11-27T08:43:05.243468Z",
           "status": "ok"
         },
         "init": {
@@ -71,8 +71,8 @@
         "report": {
           "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-27T08:38:22.874176Z",
-          "started_at": "2026-11-27T08:38:18.575008Z",
+          "finished_at": "2026-11-27T08:43:16.697269Z",
+          "started_at": "2026-11-27T08:43:12.370886Z",
           "status": "ok"
         },
         "resolve": {

@@ -79,7 +79,7 @@ def test_sentences_filled_neutral_with_bases(report):
             assert any(m.start() <= match.start() < m.end() for m in SHARE.finditer(sentence)), sentence
     labels = view["labels"]
     assert labels["showing"] == "Showing {shown} of {total} stories"
-    assert view["title"] == 'Coverage of "the pier vote"'
+    assert view["title"] == 'Report on "the pier vote"'
 
 
 def test_data_js_escapes_hostile_strings(report):
