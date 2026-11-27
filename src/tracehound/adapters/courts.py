@@ -211,12 +211,9 @@ class CourtsAdapter:
         api = raw.get("api", {})
         if not isinstance(api, Mapping):
             return [*problems, "api: must be a table"]
-        problems += [f"api.{k}: not an api field" for k in sorted(set(api) - {"base_url", "access_rule", "terms_url",
-                                                                              "limits"})]
+        problems += [f"api.{k}: not an api field" for k in sorted(set(api) - {"base_url", "access_rule", "terms_url"})]
         if "access_rule" in api and api["access_rule"] != "api_terms":
             problems.append("api.access_rule: the only value is api_terms")
-        if "limits" in api:
-            problems += check_api_limits(api["limits"], "api.limits")
         problems += [f"api.{k}: credential-like keys are not allowed in a profile" for k in api if _CREDENTIAL.search(k)]
         base = api.get("base_url", "https://www.courtlistener.com/api/rest/v4")
         if not isinstance(base, str) or not base.startswith("https://"):

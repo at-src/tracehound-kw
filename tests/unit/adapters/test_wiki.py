@@ -32,6 +32,10 @@ PAGES = {"/wiki/Transformer_(deep_learning)": page("Transformer (deep learning)"
                                                     ["https://arxiv.org/abs/1409.0473"])}
 
 
+INFO = (b'<table><tr><th scope="row">Date of page creation</th><td><a href="/w/index.php?oldid=1">'
+        b'16:32, 25 August 2019</a></td></tr></table>')
+
+
 class FakeWiki:
     def get(self, url, *, headers, max_bytes, max_redirects, timeout):  # noqa: ANN001, ANN201, ARG002
         from urllib.parse import urlsplit  # noqa: PLC0415
@@ -40,6 +44,10 @@ class FakeWiki:
         if path == "/robots.txt":
             return fetch.TransportResponse(200, {"content-type": "text/plain"}, b"User-agent: *\nDisallow: /w/\n",
                                            url, False, 0)
+        if "action=info" in url:
+            if "Attention" in path:
+                return fetch.TransportResponse(404, {}, b"", url, False, 0)
+            return fetch.TransportResponse(200, {"content-type": "text/html"}, INFO, url, False, 0)
         body = PAGES.get(path)
         if body is None:
             return fetch.TransportResponse(404, {}, b"", url, False, 0)
@@ -57,7 +65,7 @@ def test_wiki_run_links_articles_and_reference_hosts(tmp_path, monkeypatch, caps
     monkeypatch.chdir(tmp_path)
     runs = tmp_path / "runs"
     for argv in (("init", "w", "--from-config", str(tmp_path / "base.toml"), "--adapter", "wiki", "--topic", "t",
-                  "--subject", "Transformer", "--start", "2026-01-01", "--end", "2026-12-31",
+                  "--subject", "Transformer", "--start", "2019-01-01", "--end", "2026-12-31",
                   "--sources", "wikipedia_en"), ("run", "w")):
         code = main(["--json", "--runs-dir", str(runs), *argv])
         envelope = json.loads(capsys.readouterr().out)
@@ -70,7 +78,8 @@ def test_wiki_run_links_articles_and_reference_hosts(tmp_path, monkeypatch, caps
         store.close()
     docs = [n for n in nodes if n["label"] == "Document" and n.get("counted")]
     assert sorted(d["headline"] for d in docs) == ["Attention (machine learning)", "Transformer (deep learning)"]
-    assert all(d["date"] == "2026-11-03" for d in docs)
+    dates = {d["headline"]: d.get("date") for d in docs}
+    assert dates == {"Transformer (deep learning)": "2019-08-25", "Attention (machine learning)": None}
     cites = [r for r in rels if r["type"] == "CITES"]
     assert sum(r["resolution"] == "url" for r in cites) == 2          # the two articles link each other
     assert {r["to"] for r in cites if r["resolution"] == "host"} == {"site_arxiv_org", "site_example_org"}

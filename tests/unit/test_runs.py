@@ -113,7 +113,7 @@ def test_skipped_stage_records_reason_and_leaves_graph_unchanged(run_dir):
 
     outcome = run_stage("tone", run_dir, PAPERS, _ok_body(calls), clock=_clock)
 
-    reason = "tone applies to news and posts; this run uses papers"
+    reason = "tone applies to files, news and posts; this run uses papers"
     assert calls == []
     assert outcome.exit_code == ExitCode.OK
     assert outcome.result["skipped"] is True and outcome.result["reason"] == reason

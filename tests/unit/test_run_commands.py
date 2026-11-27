@@ -350,7 +350,7 @@ def test_skipped_stage_end_to_end_with_the_fake_adapter(workspace, capsys, fake_
     run_dir = workspace / "demo"
     collect_calls, tone_calls = [], []
     commands = _with_stages(_stage_command("collect", collect_calls), _stage_command("tone", tone_calls))
-    reason = "tone applies to news and posts; this run uses fake"
+    reason = "tone applies to files, news and posts; this run uses fake"
 
     code, _ = _stage_cli(capsys, workspace, commands, "collect", "demo")
     assert code == ExitCode.OK and len(collect_calls) == 1 and collect_calls[0].adapter is fake_adapter
@@ -387,7 +387,7 @@ def test_skipped_stage_plain_text_names_the_reason(workspace, capsys):
 
     out = capsys.readouterr().out
     assert code == ExitCode.OK
-    assert out == "language: skipped: language applies to news and posts; this run uses fake\n"
+    assert out == "language: skipped: language applies to files, news and posts; this run uses fake\n"
 
 
 # --- status and query: plain text and a held graph -----------------------------

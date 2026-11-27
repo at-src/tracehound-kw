@@ -34,6 +34,7 @@ news = "tracehound.adapters.news:NewsAdapter"
 papers = "tracehound.adapters.papers:PapersAdapter"
 courts = "tracehound.adapters.courts:CourtsAdapter"
 wiki = "tracehound.adapters.wiki:WikiAdapter"
+files = "tracehound.adapters.files:FilesAdapter"
 
 [project.urls]
 Homepage = "https://github.com/at-src/tracehound"

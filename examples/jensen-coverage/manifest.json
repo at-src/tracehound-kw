@@ -1,32 +1,36 @@
 {
-  "adapter": "news",
+  "adapter": "files",
   "generation": 1,
   "generations": {
     "1": {
-      "created_at": "2026-11-26T23:55:26.356156Z",
+      "created_at": "2026-11-27T07:58:20.749492Z",
       "fetch_policy": {
         "archive_fallback": false
       },
       "stages": {
         "cite": {
+          "analyses": [
+            "citations"
+          ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "loaded from an earlier collection of the same coverage",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:29.002350Z",
+          "started_at": "2026-11-27T07:58:28.517743Z",
           "status": "ok"
         },
         "claims": {
+          "analyses": [
+            "claims"
+          ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "loaded from an earlier collection of the same coverage",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:29.661109Z",
+          "started_at": "2026-11-27T07:58:29.115717Z",
           "status": "ok"
         },
         "collect": {
+          "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "loaded from an earlier collection of the same coverage",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:28.388818Z",
+          "started_at": "2026-11-27T07:58:21.506261Z",
           "status": "ok"
         },
         "export": {
@@ -36,51 +40,57 @@
             "findings"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:56:06.241921Z",
-          "started_at": "2026-11-26T23:56:02.022482Z",
+          "finished_at": "2026-11-27T07:59:12.749421Z",
+          "started_at": "2026-11-27T07:59:08.496029Z",
           "status": "ok"
         },
         "init": {
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.444169Z",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:20.823174Z",
+          "started_at": "2026-11-27T07:58:20.749492Z",
           "status": "ok"
         },
         "language": {
+          "analyses": [
+            "language"
+          ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "the loaded collection holds no sentence-level text",
-          "started_at": "2026-11-26T23:55:26.356156Z",
-          "status": "skipped"
+          "finished_at": "2026-11-27T07:58:31.305473Z",
+          "started_at": "2026-11-27T07:58:30.742765Z",
+          "status": "ok"
         },
         "rank": {
           "analyses": [
             "rank"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:55.292541Z",
-          "started_at": "2026-11-26T23:55:29.229776Z",
+          "finished_at": "2026-11-27T07:59:01.242758Z",
+          "started_at": "2026-11-27T07:58:31.585590Z",
           "status": "ok"
         },
         "report": {
           "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:57:09.751325Z",
-          "started_at": "2026-11-26T23:57:07.308130Z",
+          "finished_at": "2026-11-27T07:59:15.340030Z",
+          "started_at": "2026-11-27T07:59:12.770835Z",
           "status": "ok"
         },
         "resolve": {
+          "analyses": [
+            "resolution"
+          ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "loaded from an earlier collection of the same coverage",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:30.023234Z",
+          "started_at": "2026-11-27T07:58:29.793193Z",
           "status": "ok"
         },
         "tone": {
+          "analyses": [
+            "tone"
+          ],
           "exit_code": 0,
-          "finished_at": "2026-11-26T23:55:26.356156Z",
-          "reason": "loaded from an earlier collection of the same coverage",
-          "started_at": "2026-11-26T23:55:26.356156Z",
+          "finished_at": "2026-11-27T07:58:30.478695Z",
+          "started_at": "2026-11-27T07:58:30.113131Z",
           "status": "ok"
         }
       }

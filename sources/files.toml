@@ -1,0 +1,11 @@
+key = "files"
+name = "Local files"
+adapter = "files"
+kind = "dataset"
+region = "global"
+domains = []
+aliases = []
+
+[access]
+status = "open"
+note = "Documents, sources and citations read from the folder named in the run's [adapter] folder. Nothing is fetched."

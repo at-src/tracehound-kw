@@ -308,8 +308,6 @@ class PapersAdapter:
         most = api.get("max_results_per_query", RESULT_LIMIT)
         if not isinstance(most, int) or isinstance(most, bool) or not 1 <= most <= RESULT_LIMIT:
             problems.append(f"api.max_results_per_query: must be a whole number from 1 to {RESULT_LIMIT}")
-        if "limits" in api:
-            problems += check_api_limits(api["limits"], "api.limits")
         filters = raw.get("filters", {})
         if not isinstance(filters, Mapping):
             return [*problems, "filters: must be a table"]

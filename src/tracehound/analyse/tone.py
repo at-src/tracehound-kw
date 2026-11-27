@@ -350,6 +350,23 @@ def tone_stage(ctx: StageContext, provider: ModelProvider, *, subject: str, tone
     return StageOutcome(result=result, exit_code=ExitCode.PARTIAL if failed else ExitCode.OK, warnings=warnings)
 
 
+def imported_tone_stage(ctx: StageContext, rows: list[dict[str, Any]]) -> StageOutcome:
+    """Three rater scores given with the data, loaded as they are (spec more-adapters, Requirement 5.4)."""
+    from tracehound.runs import StageOutcome  # noqa: PLC0415
+
+    ctx.store.write("set_tone", rows)
+    agree = agreement([result_from_row(r) for r in ctx.store.read("tone_rows")])
+    props = {"tone_exact_agreement": _nan_to_none(agree.exact),
+             "tone_within_one_agreement": _nan_to_none(agree.within_one),
+             "tone_rated_by_three": agree.rated_by_three, "tone_failed_batches": 0}
+    ctx.store.run("upsert_run", {"id": ctx.run_id, "props": props})
+    return StageOutcome(result={"documents": len(rows), "rated": len(rows), "requests": 0, "batches": 0,
+                                "failed_batches": 0, "imported": True,
+                                "rated_by_three": agree.rated_by_three,
+                                "exact_agreement": props["tone_exact_agreement"],
+                                "within_one_agreement": props["tone_within_one_agreement"]})
+
+
 def tone_plan(run_dir: Path, adapter: Any, *, subject: str, tone_batch_size: int,
               only_unrated: bool) -> CommandResult:
     """``tone --plan``: the requests the stage would send, with no call and nothing written (Requirement 20.3).
@@ -411,6 +428,10 @@ def _tone_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     provider = make_provider(config.model, run_dir)
 
     def body(sctx: Any) -> Any:
+        hook = getattr(sctx.adapter, "imported_tone", None)
+        imported = hook(config.adapter_settings) if callable(hook) else None
+        if imported is not None:
+            return imported_tone_stage(sctx, imported)
         return tone_stage(sctx, provider, only_unrated=args.only_unrated, approved=args.approve_model_calls,
                           **settings)
 

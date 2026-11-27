@@ -33,7 +33,8 @@ class AnalysisSpec:
                                        # the names of the saved queries that feed them)
 
 
-_NEWS_POSTS = frozenset({"news", "posts"})
+# Tone and language read headlines, summaries and sentences, which news, posts and files data carry.
+_NEWS_POSTS = frozenset({"news", "posts", "files"})
 
 ANALYSES: tuple[AnalysisSpec, ...] = (
     AnalysisSpec("citations",  "cite",     None,        False, ("reach", "source_ranking", "citation_graph")),

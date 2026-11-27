@@ -1,11 +1,13 @@
 ---
 name: tracehound
-description: Trace a claim through dated documents that cite each other (news stories, papers, court rulings, Wikipedia articles). Use when the user asks where a claim came from, who reported it first, how far it spread, or which sources coverage leans on.
+description: Trace a claim through any set of dated documents that cite each other, such as news stories, papers, court rulings, Wikipedia articles or the user's own files. Use when the user asks where a claim came from, who carried it first, how far it spread, or which sources the documents lean on.
 ---
 
 # tracehound
 
-tracehound collects dated documents on one subject, finds how they cite each other, groups the claims they carry and writes a graph and a static report. Every figure comes from a saved query over the run's graph, a single Relate `.rl` file in `runs/<run>/`.
+tracehound works on one pattern: sources publish dated documents, documents cite documents, and documents carry claims. Any data with that shape can be traced. It collects the documents, finds how they cite each other, groups the claims they carry and writes a graph and a static report. Every figure comes from a saved query over the run's graph, a single Relate `.rl` file in `runs/<run>/`.
+
+Adapters connect it to kinds of data: `news` (outlets' own sitemaps and feeds), `papers` (OpenAlex), `courts` (CourtListener, US), `wiki` (Wikipedia) and `files` (any data in the standard file format below). These are examples of the same pattern, not the limit of it.
 
 ## Rules
 
@@ -31,7 +33,7 @@ tracehound collects dated documents on one subject, finds how they cite each oth
 ## Start a run
 
 ```
-tracehound adapters --json                     # news, papers, courts, wiki
+tracehound adapters --json                     # news, papers, courts, wiki, files
 tracehound sources --check --json              # profiles in ./sources
 tracehound init <run> --adapter news --topic "<topic in the user's words>" --subject "<name>" \
   --alias "<other name>" --start YYYY-MM-DD --end YYYY-MM-DD --sources key1,key2 --json
@@ -40,13 +42,44 @@ tracehound run <run> --json
 
 `run` goes through the stages in order and resumes where it stopped: `collect`, `cite`, `claims`, `resolve`, `tone`, `language`, `rank`, `export`, `report`. Each stage is also its own command with the same name. For papers, courts and wiki runs, put the seeds in `run.toml` under `[adapter]` (for example `seeds = ["arxiv:1706.03762"]` for papers, `seeds = ["cluster:9986254"]` for courts) and pass the file with `init --from-config`. The courts adapter reads the user's CourtListener token from the `COURTLISTENER_API_TOKEN` environment variable; never write the token into a file.
 
+## Bring your own data: the standard file format
+
+When the user's data is not covered by an adapter, write it as two JSON Lines files in one folder and use the `files` adapter. No code is needed.
+
+`documents.jsonl`, one document per line:
+
+```json
+{"url": "https://example.org/a", "title": "...", "date": "2026-10-29", "source": "outlet_a",
+ "summary": "...", "text": "...", "type": "story",
+ "cites": [{"url": "https://example.org/b", "kind": "link"},
+           {"id": "memo-7", "kind": "reference"},
+           {"source": "outlet_b", "kind": "credit", "evidence": "according to Outlet B"}],
+ "claims": [{"key": "claim_1", "label": "..."}], "tone": [-1, 0, -1]}
+```
+
+- Required: `url` or `id`, `title`, `date` (YYYY-MM-DD), `source` (a key of lowercase letters, digits and `_`).
+- `cites` kinds: `link`, `credit`, `first_credit`, `reference`. A cite names one target: a document `url`, a document `id`, or a `source` key.
+- `claims` and `tone` are optional. When given, the claims and tone stages load them instead of asking a model. Leave them out to have the model steps find claims and score tone.
+
+`sources.jsonl` (optional), one source per line: `{"key": "outlet_a", "name": "Outlet A", "region": "US", "kind": "newspaper"}`.
+
+Run configuration:
+
+```toml
+[adapter]
+folder = "/absolute/path/to/the/folder"
+nouns = {document = ["story", "stories"], source = ["outlet", "outlets"]}   # optional, for the report's wording
+```
+
+Then `tracehound init <run> --from-config run.toml --adapter files --sources files ...` and `tracehound run <run>`. Lines that cannot be used are counted as unreadable with the reason.
+
 ## API sources: limits and waiting
 
 Sources read through an API (OpenAlex, CourtListener and others) have their own rate limits, and a user's limits depend on their plan. tracehound does not decide them.
 
-1. Before the first run on an API source, read the service's published API documentation (the profile's `terms_url`, if set) and find its rate limits.
+1. Before the first run on an API source, read the service's current API documentation (the profile's `terms_url`, if set) and find its rate limits. Profiles hold no limit numbers, because they change and differ by plan.
 2. Tell the user what you found and what tracehound will do. For example: "CourtListener's free plan allows 5 requests a minute, 50 an hour and 125 a day. I'll space requests 12 seconds apart and stop after 45. That takes up to 9 minutes." Estimate the time as `max_per_run` × the spacing.
-3. Use what the user says. If they have another plan or want a different pace, set `min_interval_seconds`, `max_per_hour` and `max_per_run` in the run's `[adapter]` table. Never raise the limits on your own.
+3. Set the limits the user confirms as `min_interval_seconds`, `max_per_hour` and `max_per_run` in the run's `[adapter]` table. If the user has another plan or wants a different pace, use what they say. Never raise the limits on your own. Without these settings tracehound spaces requests by the profile's polite default.
 4. When a server asks tracehound to wait longer than `collect.max_wait_seconds` (default 300), or keeps refusing after `collect.max_retries` tries, collect stops that source and exits 4 (PARTIAL). The reason, with the wait the server asked for, is in the discovery notes (`runs/<run>/collect/discovery.json`) and in the completeness record as `budget`. Tell the user the reason and the wait, and ask whether to continue later with `tracehound update <run>` or stop here. Never wait for hours without asking.
 5. The user decides how many tries and how long a wait to accept: `collect.max_retries` and `collect.max_wait_seconds` in `run.toml`.
 

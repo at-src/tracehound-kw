@@ -44,6 +44,19 @@ Three adapters on the existing adapter interface, each with its source profile a
     - End-to-end run on synthetic article pages
     - _Requirements: 3.1_
 
+- [x] 6. Standard file format, Wikipedia dates and rate limits from the user
+  - [x] 6.1 Implement the files adapter, its profile, the imported claims and tone hooks, and the nouns hook
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
+  - [x] 6.2 Write the files adapter tests
+    - **Property 6: Files import keeps every valid line**
+    - **Validates: Requirements 5.1, 5.2, 5.3, 5.4, 5.5**
+  - [x] 6.3 Date Wikipedia articles by page creation
+    - _Requirements: 6.1, 6.2_
+  - [x] 6.4 Remove rate-limit numbers from profiles and update the agent skill for general use
+    - _Requirements: 7.1, 7.2, 7.3_
+  - [x] 6.5 Rebuild the news example through the files adapter
+    - _Requirements: 5.1, 5.4_
+
 - [x] 5. Checkpoint
   - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
 
@@ -61,7 +74,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 1, "tasks": ["1.2", "2.2", "3.2"] },
     { "id": 2, "tasks": ["1.3", "4.1"] },
     { "id": 3, "tasks": ["4.2"] },
-    { "id": 4, "tasks": ["4.3"] }
+    { "id": 4, "tasks": ["4.3", "6.1", "6.3", "6.4"] },
+    { "id": 5, "tasks": ["6.2", "6.5"] }
   ]
 }
 ```

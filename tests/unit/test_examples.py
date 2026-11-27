@@ -14,8 +14,11 @@ ALLOWED_TOP = {"run.toml", "manifest.json", "report"}
 
 
 def test_a_news_and_a_papers_example_exist():
+    """Requirement 38.1: news coverage (by any adapter, reported in stories and outlets) and a papers run."""
     adapters = {json.loads((r / "manifest.json").read_text(encoding="utf-8")).get("adapter") for r in RUNS}
-    assert {"news", "papers"} <= adapters
+    nouns = [json.loads((r / "report" / "report.json").read_text(encoding="utf-8"))["run"]["nouns"] for r in RUNS]
+    assert "papers" in adapters
+    assert any(n["document"][0] == "story" and n["source"][0] == "outlet" for n in nouns)
 
 
 @pytest.mark.parametrize("run", RUNS, ids=[r.name for r in RUNS])

@@ -62,15 +62,15 @@ def test_robots_applies_unless_the_profile_declares_api_terms(tmp_path):
     assert declared.fetch("https://api.test/page", kind="page", api_terms=True).outcome == "robots"
 
 
-def test_run_settings_override_the_profile_limits():
+def test_limits_come_from_the_run_settings():
+    """Spec more-adapters, Requirement 7: profiles state no numbers; the run's [adapter] table sets them."""
     profile = SourceProfile(key="c", name="C", adapter="courts", kind="index", region=None, domains=(), aliases=(),
-                            access=AccessNotes(status="open"),
-                            adapter_section={"api": {"access_rule": "api_terms",
-                                                     "limits": {"min_interval_seconds": 1, "max_per_hour": 50,
-                                                                "max_per_run": 45}}})
-    stated = api_limits(profile, {})
-    assert stated.min_interval_seconds == 1.0 and stated.max_per_run == 45 and stated.api_terms
-    assert api_limits(profile, {"max_per_run": 500}).min_interval_seconds == 72.0     # 500 would pass 50 an hour
-    mine = api_limits(profile, {"max_per_hour": 5000, "max_per_run": 400})
-    assert mine.min_interval_seconds == 1.0 and mine.max_per_run == 400
+                            access=AccessNotes(status="open"), adapter_section={"api": {"access_rule": "api_terms"}})
+    default = api_limits(profile, {})
+    assert default.min_interval_seconds == profile.access.min_interval_seconds and default.max_per_run is None
+    assert default.api_terms
+    stated = api_limits(profile, {"min_interval_seconds": 1, "max_per_hour": 50, "max_per_run": 45})
+    assert stated.min_interval_seconds == 1.0 and stated.max_per_run == 45
+    spread = api_limits(profile, {"min_interval_seconds": 1, "max_per_hour": 50, "max_per_run": 500})
+    assert spread.min_interval_seconds == 72.0          # 500 requests would pass 50 an hour, so they are spread out
     assert len(check_api_limits({"max_per_run": 0, "min_interval_seconds": -1}, "adapter")) == 2

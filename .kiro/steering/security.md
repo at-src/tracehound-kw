@@ -21,7 +21,7 @@ inclusion: always
 
 - Send an honest user agent that names tracehound and links to the project. Never change or spoof it.
 - Follow `robots.txt`. One exception: when a service's `robots.txt` closes its web pages but its own documentation asks programs to use its API with a token, a source profile may declare `[api] access_rule = "api_terms"`. Requests to that API carrying the user's own token then follow the API's terms and rate limits instead. Web page requests always follow `robots.txt`.
-- Rate limits are the service's and the user's plan's, never hardcoded: profiles state the published limits, the user's run settings override them, and a server's request to wait longer than `collect.max_wait_seconds` stops the source and is reported, so the user decides whether to continue.
+- Rate limits are the service's and the user's plan's, never hardcoded: profiles state no numbers, only the API's terms page; the agent reads it and the user confirms the limits in the run settings, and a server's request to wait longer than `collect.max_wait_seconds` stops the source and is reported, so the user decides whether to continue.
 - Rate-limit per host and back off on 429 and 503 responses.
 - Never bypass paywalls, logins, CAPTCHAs or bot checks. A page that cannot be read is recorded as missing with the reason, and the report shows it.
 

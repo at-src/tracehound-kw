@@ -8,8 +8,8 @@ which follows Wikipedia's robots.txt (the ``/w/`` and ``/api/`` paths are not
 used). Seeds are article titles (``seeds = ["Transformer (deep learning)"]``).
 
 Each article is read once: the title, the lead and body paragraphs as text
-(reference markers removed), and its date as the "last edited" date in the
-page footer. Every external link in the reference list becomes a ``link``
+(reference markers removed), and its date as the page-creation date from the
+article's ``?action=info`` view (undated when it cannot be read). Every external link in the reference list becomes a ``link``
 citation, which the citation core resolves to the cited site's Source by host,
 or to a collected document when the URL is one. Links to other seed articles
 become links between the collected articles.
@@ -17,6 +17,7 @@ become links between the collected articles.
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import re
 import urllib.parse
@@ -41,7 +42,7 @@ DOCUMENT_TYPES = (DocumentType("article", True, "an encyclopedia article"),
 SETTINGS_KEYS = frozenset({"seeds", "language"})
 _LANG = re.compile(r"^[a-z]{2,3}(-[a-z]+)?$")
 _MARKER = re.compile(r"\[\d+\]|\[[a-z]\]|\[citation needed\]")
-_EDITED = re.compile(r"last edited on (\d{1,2} \w+ \d{4})")
+_CREATED = re.compile(r"Date of page creation\s*</th>\s*<td[^>]*>\s*(?:<a[^>]*>)?\s*\d{1,2}:\d{2},\s*(\d{1,2} \w+ \d{4})")
 
 
 def article_url(language: str, title: str) -> str:
@@ -103,9 +104,15 @@ class WikiAdapter:
             return Unreadable(candidate, fetched.outcome if fetched.outcome != "ok" else "unreadable",
                               None if fetched.outcome == "robots" else fetched)
         try:
-            return parse_article(fetched.body, candidate, profile)
+            doc = parse_article(fetched.body, candidate, profile)
         except Exception:  # noqa: BLE001 - a page that cannot be parsed is recorded as unreadable
             return Unreadable(candidate, "unreadable", fetched)
+        # The article's date is its page-creation date, from the page-information view that robots.txt allows
+        # (spec more-adapters, Requirement 6). Without it the article stays undated.
+        info = fetcher.fetch(candidate.url + "?action=info", kind="page",
+                             host_interval=profile.access.min_interval_seconds)
+        day = creation_date(info.body) if info.outcome == "ok" and info.body else None
+        return dataclasses.replace(doc, date=day.isoformat() if day else None)
 
     def source_for(self, doc: ExtractedDocument, profile: SourceProfile) -> dict[str, Any]:  # noqa: ARG002
         return {"key": profile.key, "name": profile.name, "region": profile.region, "kind": profile.kind,
@@ -120,6 +127,17 @@ class WikiAdapter:
 
     def cited_documents(self, citations: Sequence[Any], fetcher: Fetcher) -> list[CitedDocument]:  # noqa: ARG002
         return []
+
+
+def creation_date(body: bytes) -> datetime.date | None:
+    """The "Date of page creation" from an article's page-information view, or ``None``."""
+    match = _CREATED.search(body.decode("utf-8", errors="replace"))
+    if match is None:
+        return None
+    try:
+        return datetime.datetime.strptime(match.group(1), "%d %B %Y").date()
+    except ValueError:
+        return None
 
 
 def parse_article(body: bytes, candidate: Candidate, profile: SourceProfile) -> ExtractedDocument:
@@ -139,9 +157,6 @@ def parse_article(body: bytes, candidate: Candidate, profile: SourceProfile) -> 
                 paragraphs.append(text)
     text = "\n\n".join(paragraphs)
     sentences = split_sentences(text) if text else []
-    footer = " ".join(tree.xpath("string(//li[@id='footer-info-lastmod'])").split())
-    match = _EDITED.search(footer)
-    day = datetime.datetime.strptime(match.group(1), "%d %B %Y").date() if match else None
     base = candidate.url
     links: list[Link] = []
     seen: set[str] = set()
@@ -161,7 +176,7 @@ def parse_article(body: bytes, candidate: Candidate, profile: SourceProfile) -> 
         id=doc_id(candidate.canonical_url), source=profile.key, profile=profile.key, url=candidate.url,
         canonical_url=candidate.canonical_url, external_ids=(), headline=title, headline_rebuilt=False,
         summary=sentences[0] if sentences else "", authors=(), venue=None, published_at=None,
-        date=day.isoformat() if day else None, date_estimated=False, type="article", found_by=candidate.found_by,
+        date=None, date_estimated=False, type="article", found_by=candidate.found_by,
         access=candidate.access, text=text, sentences=(title, *sentences), links=tuple(links), references=(),
         text_status="full" if len(text) >= 600 else "partial")
 

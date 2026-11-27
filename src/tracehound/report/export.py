@@ -723,7 +723,9 @@ def _export_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     graph_file = graph_path(run_dir)
 
     def body(sctx: Any) -> Any:
-        exported = export_run(sctx.store, out_dir, settings=config.report, nouns=adapter.nouns, rules=rules,
+        exported = export_run(sctx.store, out_dir, settings=config.report,
+                              nouns=(adapter.nouns_for(config.adapter_settings) if hasattr(adapter, "nouns_for")
+                                     else adapter.nouns), rules=rules,
                               text=text, graph_file=graph_file, excerpts=excerpts,
                               stage_analyses=[a.name for a in sctx.analyses], adapter=adapter)
         report = exported.report

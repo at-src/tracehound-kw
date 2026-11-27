@@ -191,7 +191,7 @@ def test_language_is_skipped_outside_news_and_posts(tmp_path, monkeypatch, capsy
     before = graph(run_dir)
     code, env = cli("language", "demo")
     assert code == ExitCode.OK and env["result"]["skipped"] is True
-    assert "language applies to news and posts" in env["result"]["reason"]
+    assert "language applies to files, news and posts" in env["result"]["reason"]
     after_nodes, after_rels = graph(run_dir)
     assert after_rels == before[1]
     assert read_manifest(run_dir)["generations"]["1"]["stages"]["language"]["status"] == "skipped"

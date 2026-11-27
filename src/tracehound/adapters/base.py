@@ -149,8 +149,8 @@ ANALYSIS_REGISTRY_MODULE = "tracehound.analyse.registry"
 
 @dataclass(frozen=True)
 class ApiLimits:
-    """How fast an adapter may call a source's API. The profile states the service's published limits; the
-    run's ``[adapter]`` table overrides them with the user's own plan. Nothing here is hardcoded per service."""
+    """How fast an adapter may call a source's API. The limits come from the run's ``[adapter]`` table, set by
+    the user or by their agent after the user confirms; profiles state no numbers."""
 
     min_interval_seconds: float
     max_per_run: int | None
@@ -160,14 +160,13 @@ class ApiLimits:
 
 
 def api_limits(profile: Any, adapter_settings: Mapping[str, Any]) -> ApiLimits:
-    """The limits for one run: ``[api.limits]`` in the profile, then the same keys in the run's ``[adapter]``.
+    """The limits for one run, from the run's ``[adapter]`` table.
 
     ``max_per_hour`` becomes a spacing of 3600 / max_per_hour seconds, when ``max_per_run`` is unset or larger than it and that is slower than
     ``min_interval_seconds``. Without any setting the profile's ``[access] min_interval_seconds`` applies.
     """
     api = profile.adapter_section.get("api", {}) or {}
-    stated = dict(api.get("limits", {}) or {})
-    stated.update({k: v for k, v in adapter_settings.items() if k in ApiLimits.LIMIT_KEYS})
+    stated = {k: v for k, v in adapter_settings.items() if k in ApiLimits.LIMIT_KEYS}
     interval = float(stated.get("min_interval_seconds", profile.access.min_interval_seconds))
     per_hour = stated.get("max_per_hour")
     per_run = stated.get("max_per_run")

@@ -1,7 +1,7 @@
 # tracehound run configuration
 [run]
 name = "jensen-coverage"
-adapter = "news"
+adapter = "files"
 topic = "News coverage of Jensen Huang and the Nvidia spying story"
 project_url = "https://github.com/at-src/tracehound"
 
@@ -15,11 +15,11 @@ end = 2026-11-14
 timezone = "UTC"
 
 [sources]
-include = ["apnews", "atlantic", "axios", "barrons", "bbc", "bloomberg", "cnbc", "cnn", "dailymail", "dw", "economist", "euronews", "forbes", "fortune", "foxbusiness", "foxnews", "ft", "guardian", "independent", "irishtimes", "latimes", "nbcnews", "newsweek", "newyorker", "nymag", "nypost", "nyt", "politico", "politicoeu", "reuters", "spectator", "telegraph", "theinformation", "thetimes", "time", "usatoday", "vanityfair", "wapo", "wired", "wsj"]
-dir = "C:\\hc\\tracehound\\scratch\\jensen-sources"
+include = ["files"]
+dir = "C:\\hc\\tracehound\\sources"
 
 [collect]
-max_pages_per_source = 500
+max_pages_per_source = 5000
 max_listing_pages_per_source = 200
 max_response_bytes = 5000000
 max_listing_bytes = 20000000
@@ -34,6 +34,7 @@ archive_fallback = false
 max_search_pages_per_source = 20
 max_archive_requests_per_source = 200
 archive_min_interval_seconds = 5.0
+max_wait_seconds = 300.0
 
 [relevance]
 min_mentions = 1
@@ -62,3 +63,7 @@ provider = "agent"
 tone_batch_size = 50
 claim_groups_per_call = 20
 samples_per_group = 5
+
+[adapter]
+folder = "C:/hc/tracehound/scratch/jensen-files"
+nouns = {document = ["story", "stories"], source = ["outlet", "outlets"]}

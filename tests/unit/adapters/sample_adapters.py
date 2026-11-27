@@ -8,7 +8,7 @@ from __future__ import annotations
 from tracehound.adapters.base import DocumentType, Nouns
 
 # Analysis names and domains standing in for the analysis registry in these tests.
-ANALYSES = {"citations": None, "claims": None, "tone": frozenset({"news", "posts"}), "rank": None}
+ANALYSES = {"citations": None, "claims": None, "tone": frozenset({"news", "posts", "files"}), "rank": None}
 
 
 class SampleAdapter:

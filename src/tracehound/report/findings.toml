@@ -52,6 +52,7 @@ key = "framing"
 priority = 40
 section = "coverage.claim_framing_totals"
 select = "first"
+conditions = [{ field = "framed", op = ">=", value = 1 }]
 title = "framing.title"
 details = ["framing.detail"]
 fields = { claim = "label" }

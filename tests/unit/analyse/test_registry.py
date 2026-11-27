@@ -15,8 +15,8 @@ DESIGN_TABLE = [
     ("citations", "cite", None, False, ("reach", "source_ranking", "citation_graph")),
     ("claims", "claims", None, True, ("first_reporter", "origin")),
     ("resolution", "resolve", None, False, ()),
-    ("tone", "tone", frozenset({"news", "posts"}), True, ("tone_by_source",)),
-    ("language", "language", frozenset({"news", "posts"}), False,
+    ("tone", "tone", frozenset({"news", "posts", "files"}), True, ("tone_by_source",)),
+    ("language", "language", frozenset({"news", "posts", "files"}), False,
      ("claim_framing", "loaded_words", "unnamed_sources")),
     ("rank", "rank", None, False, ("source_ranking",)),
     ("timeline", "export", None, False, ("timeline_daily", "source_table", "documents")),
@@ -45,7 +45,7 @@ def test_tone_and_language_apply_to_news_and_posts_only():
     """Tone and language declare exactly news and posts, so papers runs skip them (Requirement 6.4)."""
     for name in ("tone", "language"):
         spec = next(a for a in ANALYSES if a.name == name)
-        assert spec.domains == frozenset({"news", "posts"})
+        assert spec.domains == frozenset({"news", "posts", "files"})
         assert not applies(spec, StubAdapter("papers", frozenset({name})))
         assert applies(spec, StubAdapter("news", frozenset({name})))
 
@@ -75,7 +75,7 @@ def test_skip_reason_names_analysis_domains_and_run_domain():
     tone = next(a for a in ANALYSES if a.name == "tone")
     rank = next(a for a in ANALYSES if a.name == "rank")
     assert skip_reason(tone, StubAdapter("papers", frozenset({"tone"}))) == \
-        "tone applies to news and posts; this run uses papers"
+        "tone applies to files, news and posts; this run uses papers"
     assert skip_reason(rank, StubAdapter("fake", frozenset())) == \
         "rank applies to every domain; this run uses fake, whose adapter does not allow rank"
     assert skip_reason(rank, StubAdapter("fake", frozenset({"rank"}))) is None

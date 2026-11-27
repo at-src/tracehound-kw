@@ -836,6 +836,18 @@ def _claims_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     chosen = make_provider(config.model, run_dir)
 
     def body(sctx: Any) -> Any:
+        hook = getattr(sctx.adapter, "imported_claims", None)
+        imported = hook(config.adapter_settings) if callable(hook) else None
+        if imported is not None:
+            # Claims given with the data are loaded as they are; no model is asked (spec more-adapters, Req 5.4).
+            claim_rows, carry_rows = imported
+            claim_rows = [r | {"generation": sctx.generation} for r in claim_rows]
+            with sctx.store.transaction():
+                sctx.store.write("upsert_claims", claim_rows)
+                sctx.store.write("upsert_carries", carry_rows)
+            sctx.store.run("set_claim_stats")
+            return StageOutcome(result={"claims": len(claim_rows), "carries": len(carry_rows), "requests": 0,
+                                        "imported": True})
         result, code = find_claims(config, sctx.store, run_dir, sctx.generation, sctx.run_id, chosen,
                                    approved=args.approve_model_calls)
         if code == ExitCode.AWAITING_MODEL:
@@ -852,6 +864,9 @@ def _claims_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         lines = [f"claims: {len(pending)} requests await answers; write each response.txt and run claims again"]
         lines += [f"  {p['request_id']}: {p['prompt']}" for p in pending]
         outcome.text = "\n".join(lines)
+    elif outcome.text is None and outcome.result.get("imported"):
+        r = outcome.result
+        outcome.text = f"claims: {r['claims']} claims carried {r['carries']} times, loaded with the data; no model requests"
     elif outcome.text is None and "claims" in outcome.result:
         r = outcome.result
         outcome.text = (f"claims: {r['claims']} claims carried {r['carries']} times, from {r['sentences']} subject "
