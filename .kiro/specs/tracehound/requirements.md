@@ -942,3 +942,15 @@ These requirements are derived from the design document for the same feature and
 15. WHERE `tracehound export <run> --excerpts <n>` is given, THE Exporter SHALL write `report.excerpts.json` and `graph.excerpts.json` beside `report.json` and `graph.json`, holding the same rows with every summary and `CARRIES` quote trimmed to n words under Requirement 13.7 and no Reader_Page path, and SHALL write `report.json` and `graph.json` byte-identical to an export without the option.
 16. IF `--excerpts` is given a value that is not a whole number of at least 1, THEN THE CLI SHALL exit with USAGE, name the option, and write no export file.
 17. THE Skill SHALL describe `tracehound search` as the step before `tracehound trace`, with an example that passes a Document id returned by `search --json` to `trace --id`.
+
+### Requirement 50: Interactive report page
+
+**User Story:** As a reader, I want the report to open on the claims and their spread, laid out like an editorial graphic, so that I can follow a claim before reading the full findings.
+
+#### Acceptance Criteria
+
+1. THE Report_Site SHALL open on `index.html`, which shows a claim list, a timeline with one row per source and one column per day (per year when the documents span more than a year) with the citations of the selected claim drawn between documents, and a panel for the selected document with its PageRank, path to the origin, the claims it carries, what it cites and what cites it.
+2. WHEN a run has no claims, THE Report_Site SHALL list its most reached documents in the claim list instead, each followed through the documents that reach it within 6 hops.
+3. THE Report_Site SHALL hide each section of `index.html` whose data the run does not have, and number the sections shown in order.
+4. THE Report_Site SHALL keep the sections of Requirement 28.4, in that order, on `summary.html`, linked from `index.html`.
+5. THE Report_Site SHALL write the data of `index.html` to `site-data.js`, built only from `report.json` and `graph.json`, so the page opens from disk with no network access, and its scripts SHALL insert data text through `textContent` only.

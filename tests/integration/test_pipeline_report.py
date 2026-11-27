@@ -36,7 +36,8 @@ from tracehound.runs import MODEL_DIR, PIPELINE, RESPONSE_NAME, graph_path, read
 
 pytestmark = pytest.mark.integration
 
-SITE_FILES = {"index.html", "data.js", "app.js", "graph.js", "documents.js", "style.css", "report.json",
+SITE_FILES = {"index.html", "summary.html", "styles.css", "site.js", "explore.js", "language.js", "search.js",
+              "site-data.js", "data.js", "app.js", "graph.js", "documents.js", "style.css", "report.json",
               "graph.json", "explorer.html", "explorer.js", "worker.js", "explorer-queries.json"}
 ENGINE = ("vendor/relate/relate.js", "vendor/relate/relate_bg.wasm", "vendor/relate/trap.js",
           "vendor/relate/LICENSE", "vendor/relate/THIRDPARTY-NOTICES.md")

@@ -928,9 +928,20 @@ def _write(path: Path, text: str) -> None:
     tmp.replace(path)
 
 
+SITE_DATA_FILE = "site-data.js"
+
+
+def view_limits(view: Mapping[str, Any]) -> list[str]:
+    """The sentences of the report's limits section, for the site's limits list."""
+    for section in view.get("sections") or []:
+        if section.get("key") == "limits":
+            return [s for b in section.get("blocks") or [] for s in b.get("sentences") or []]
+    return []
+
+
 def build_site(report: Mapping[str, Any], texts: Mapping[str, str], out_dir: Path, *,
                text: Mapping[str, Any] | None = None, min_n: int | None = None,
-               template: Path | None = None) -> BuiltSite:
+               template: Path | None = None, graph: Mapping[str, Any] | None = None) -> BuiltSite:
     """Copy the site template to ``out_dir`` and write ``data.js`` and the reader pages.
 
     ``texts`` maps document ids to their full text. A reader page is written
@@ -970,6 +981,12 @@ def build_site(report: Mapping[str, Any], texts: Mapping[str, str], out_dir: Pat
 
     _write(out_dir / DATA_FILE, data_js(report, view))
     files.append(DATA_FILE)
+    from tracehound.report.site_data import site_payload  # noqa: PLC0415
+
+    payload = site_payload(report, graph or {"nodes": [], "relationships": []})
+    payload["data"]["meta"]["limits"] = view_limits(view)
+    _write(out_dir / SITE_DATA_FILE, f"window.TRACEHOUND_SITE = {js_json(finite(payload))};\n")
+    files.append(SITE_DATA_FILE)
     files.append(explorer.copy_saved_queries(out_dir).name)
     return BuiltSite(out_dir=out_dir, files=tuple(sorted(files)), readers=tuple(readers))
 
@@ -1018,7 +1035,9 @@ def _report_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             raise UsageError(f"{export.DEFAULT_OUT}/{export.REPORT_FILE} of run {run_dir.name!r} was exported from "
                              "another state of the graph; run export first", code="usage.stage_order",
                              field="export")
-        built = build_site(report, reader_texts(sctx.store), out_dir, min_n=int(config.report.min_n))
+        graph_file = source_dir / export.GRAPH_FILE
+        graph = json.loads(graph_file.read_text(encoding="utf-8")) if graph_file.is_file() else None
+        built = build_site(report, reader_texts(sctx.store), out_dir, min_n=int(config.report.min_n), graph=graph)
         copied = []
         if out_dir.resolve() != source_dir.resolve():
             for name in (export.REPORT_FILE, export.GRAPH_FILE):

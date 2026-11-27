@@ -145,10 +145,12 @@ def test_reader_texts_query(store):
     assert build.reader_texts(store) == {"a1": "A", "a2": "B"}
 
 
-@pytest.mark.parametrize("name", ["app.js", "documents.js", "index.html"])
+@pytest.mark.parametrize("name", ["app.js", "documents.js", "index.html", "summary.html", "site.js", "explore.js",
+                                  "language.js", "search.js"])
 def test_site_scripts_insert_text_only_and_stay_offline(name):
     """The page scripts never write HTML strings, evaluate code or reach the network (Requirements 28.11, 49.12)."""
-    source = (SITE / name).read_text(encoding="utf-8")
+    # The SVG namespace is a name, not an address that is requested.
+    source = (SITE / name).read_text(encoding="utf-8").replace("http://www.w3.org/2000/svg", "")
     for pattern in (r"innerHTML", r"outerHTML", r"insertAdjacentHTML", r"document\.write", r"\beval\(",
                     r"new Function", r"\bfetch\(", r"XMLHttpRequest", r"WebSocket", r"https?://", r"//[a-z0-9.-]+\.\w"):
         assert not re.search(pattern, source), (name, pattern)
