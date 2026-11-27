@@ -832,3 +832,11 @@ table.data td .n-sub { display: block; font-size: 11px; color: var(--ink-3); }
 /* Folded run of empty columns in the claim timeline */
 .ax-fold { fill: none; stroke: var(--ink-3); stroke-width: 1; }
 .ax-fold-l { font-size: 9px; fill: var(--ink-3); }
+
+/* Rows around the selected story: its own source, the rest of the claim greyed, and the dividers */
+.row-band.row-self { fill: var(--rule-2); }
+.row-band.row-rest { opacity: .45; }
+.row-lab .lab-self { fill: var(--ink); font-weight: 600; }
+.row-lab .lab-rest { fill: var(--ink-3); }
+.row-split { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.c-dot.sel { stroke: var(--ink); stroke-width: 3.5; }

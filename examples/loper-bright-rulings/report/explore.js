@@ -252,6 +252,7 @@
     if (panelId === "panel-claim") {
       state.sel = item.type === "story" ? item.id : item.type === "source" ? item.id : null;
       state.selCluster = item.type === "cluster" ? item.o + "|" + item.d : null;
+      if (state.view !== "tree" && tl.svgWrap && state.sel !== tl.drawnFor) { tl.drawnFor = state.sel; tlSvg(); }
       highlightClaim(true);
     }
     if (panelId === "panel-net" && item.type === "source") { state.netSel = item.id; netHighlight(state.netPinned ? item.id : null); }
@@ -511,7 +512,8 @@
     segment($("claim-view"), [["timeline", "Timeline"], ["tree", "Spread tree"]], state.view, function (v) { state.view = v; drawClaim(); });
     var q = new URLSearchParams(location.search).get("claim");
     var key = keyFromHash(location.hash) || (CL[q] ? q : (arr(G.claims)[0] || {}).key);
-    setClaim(key, null, !!keyFromHash(location.hash), true);
+    var qs = /[?&]story=(\d+)/.exec(location.search || "");
+    if (!(qs && ST[+qs[1]] && openStory(+qs[1]))) setClaim(key, null, !!keyFromHash(location.hash), true);
     window.addEventListener("hashchange", function () { var k = keyFromHash(location.hash); if (k && k !== state.claim) setClaim(k, null, true, true); });
   }
   function setClaim(key, storyId, scroll, fromHash, fromBrowser) {
@@ -813,6 +815,10 @@
     var start = tl.start, from = state.tlFrom, to = state.tlTo;
     var rows = arr(c.adoption).map(function (a) { return a.o; });
     rows = [c.seed.o].concat(rows.filter(function (o) { return o !== c.seed.o; }));
+    // With a story selected, rows follow it: the sources it relies on above (the origin at the top), its own
+    // source in the middle, the sources that took it up below, and the claim's other sources last, greyed.
+    var focus = tlFocusRows(rows);
+    rows = focus.rows;
     var hasP0 = c.root === "person0";
     var rowList = (hasP0 ? ["person0"] : []).concat(rows);
     var narrow = (box.clientWidth || 800) < 560;
@@ -885,11 +891,15 @@
     labG.appendChild(sv("rect", { x: 0, y: 0, width: labelW, height: H, class: "lab-bg" }));
     rowList.forEach(function (o, r) {
       var y = top + r * rowH;
-      var band = sv("rect", { x: 0, y: y, width: W, height: rowH, class: "row-band" + (r % 2 ? "" : " alt") });
+      var band = sv("rect", { x: 0, y: y, width: W, height: rowH, class: "row-band" + (r % 2 ? "" : " alt")
+        + (focus.role[o] === "self" ? " row-self" : focus.role[o] === "rest" ? " row-rest" : "") });
       band.addEventListener("mouseenter", function () { band.classList.add("on"); });
       band.addEventListener("mouseleave", function () { band.classList.remove("on"); });
       bandG.appendChild(band); tl.bands[o] = band;
-      labG.appendChild(sv("text", { x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: o === "person0" ? "lab-p0" : null }, o === "person0" ? "Person 0" : shortName(o)));
+      labG.appendChild(sv("text", { x: labelW - 8, y: y + rowH / 2 + 4, "text-anchor": "end",
+        class: o === "person0" ? "lab-p0" : focus.role[o] === "self" ? "lab-self" : focus.role[o] === "rest" ? "lab-rest" : null },
+        o === "person0" ? "Person 0" : shortName(o)));
+      if (focus.split[r]) gg.appendChild(sv("line", { x1: 0, x2: W, y1: y, y2: y, class: "row-split" }));
     });
     svg.appendChild(bandG); svg.appendChild(gg); svg.appendChild(labG);
     tl.pos = {}; tl.clusters = cl; tl.dots = {};
@@ -949,6 +959,35 @@
     var cur = currentCluster() || tl.order[0];
     if (cur && cur.g) cur.g.setAttribute("tabindex", "0");
     tlHighlight(true);
+  }
+  function tlFocusRows(rows) {
+    var none = { rows: rows, role: {}, split: {} }, id = state.sel;
+    if (typeof id !== "number" || !ST[id] || !CS[state.claim] || !CS[state.claim].some(function (s) { return s.id === id; })) return none;
+    var inClaim = {}; CS[state.claim].forEach(function (s) { inClaim[s.id] = 1; });
+    var up = [], seenUp = {}, path = pathTo(id) || [id];
+    // upstream: the chain to the origin, nearest last, so the origin sits on top
+    path.slice(1).reverse().forEach(function (x) { var o = typeof x === "number" && ST[x] ? ST[x].o : x; if (!seenUp[o]) { seenUp[o] = 1; up.push(o); } });
+    var self = ST[id].o;
+    // downstream: everything that reaches the story along citations, by distance
+    var down = [], seenDown = {}, frontier = [id], seenId = {}; seenId[id] = 1;
+    for (var lvl = 0; lvl < 6 && frontier.length; lvl++) {
+      var next = [];
+      frontier.forEach(function (x) { arr(IN[x]).forEach(function (e) {
+        if (typeof e.f !== "number" || seenId[e.f] || !inClaim[e.f]) return;
+        seenId[e.f] = 1; next.push(e.f); var o = ST[e.f].o;
+        if (o !== self && !seenUp[o] && !seenDown[o]) { seenDown[o] = 1; down.push(o); }
+      }); });
+      frontier = next;
+    }
+    up = up.filter(function (o) { return o !== self; });
+    var used = {}; up.concat([self], down).forEach(function (o) { used[o] = 1; });
+    var rest = rows.filter(function (o) { return !used[o]; });
+    var out = up.concat([self], down, rest), role = {}, split = {};
+    up.forEach(function (o) { role[o] = "up"; }); role[self] = "self"; down.forEach(function (o) { role[o] = "down"; });
+    rest.forEach(function (o) { role[o] = "rest"; });
+    if (up.length) split[up.length] = 1;
+    if (rest.length) split[up.length + 1 + down.length] = 1;
+    return { rows: out, role: role, split: split };
   }
   function currentCluster() {
     if (state.selCluster && tl.dots[state.selCluster]) return tl.dots[state.selCluster];
