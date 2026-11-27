@@ -1,0 +1,3472 @@
+{
+  "nodes": [
+    {
+      "key": "d-027c900c6880d8f9",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Chung, Junyoung",
+          "Çağlar Gülçehre",
+          "Kyunghyun Cho",
+          "Yoshua Bengio"
+        ],
+        "canonical_url": "https://openalex.org/W1924770834",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2014-12-11",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W1924770834",
+          "doi:10.48550/arxiv.1412.3555"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling",
+        "headline_rebuilt": false,
+        "id": "d-027c900c6880d8f9",
+        "pagerank": 0.020762414745894214,
+        "pagerank_d50": 0.025857322708028332,
+        "pagerank_d95": 0.019445781255472947,
+        "pagerank_unweighted": 0.020762414745894214,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "In this paper we compare different types of recurrent units in recurrent neural networks (RNNs).",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W1924770834",
+        "venue": "arXiv",
+        "word_count": 88
+      }
+    },
+    {
+      "key": "d-11287f109efd8a3a",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Noam Shazeer",
+          "Azalia Mirhoseini",
+          "Krzysztof Maziarz",
+          "Andy Davis",
+          "Quoc Viet Le",
+          "Geoffrey E. Hinton",
+          "Jeff Dean"
+        ],
+        "canonical_url": "https://openalex.org/W2581624817",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2017-01-23",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2581624817",
+          "doi:10.48550/arxiv.1701.06538"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+        "headline_rebuilt": false,
+        "id": "d-11287f109efd8a3a",
+        "pagerank": 0.022223064655291412,
+        "pagerank_d50": 0.027233962099979206,
+        "pagerank_d95": 0.020844875693277146,
+        "pagerank_unweighted": 0.022223064655291412,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "The capacity of a neural network to absorb information is limited by its number of parameters.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2581624817",
+        "venue": "arXiv",
+        "word_count": 194
+      }
+    },
+    {
+      "key": "d-143cb27f259116c3",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Dzmitry Bahdanau",
+          "Kyunghyun Cho",
+          "Yoshua Bengio"
+        ],
+        "canonical_url": "https://openalex.org/W2133564696",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2014-09-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2133564696",
+          "doi:10.48550/arxiv.1409.0473"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Neural Machine Translation by Jointly Learning to Align and Translate",
+        "headline_rebuilt": false,
+        "id": "d-143cb27f259116c3",
+        "pagerank": 0.07511197698908537,
+        "pagerank_d50": 0.057316974402812575,
+        "pagerank_d95": 0.08049266052252156,
+        "pagerank_unweighted": 0.07511197698908537,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Neural machine translation is a recently proposed approach to machine translation.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2133564696",
+        "venue": "arXiv",
+        "word_count": 173
+      }
+    },
+    {
+      "key": "d-1cfb90e6c6926fa2",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Kyunghyun Cho",
+          "Bart van Merriënboer",
+          "Çağlar Gülçehre",
+          "Dzmitry Bahdanau",
+          "Fethi Bougares",
+          "Holger Schwenk",
+          "Yoshua Bengio"
+        ],
+        "canonical_url": "https://openalex.org/W2950635152",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2014-06-03",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2950635152",
+          "doi:10.48550/arxiv.1406.1078"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation",
+        "headline_rebuilt": false,
+        "id": "d-1cfb90e6c6926fa2",
+        "pagerank": 0.050386969604703756,
+        "pagerank_d50": 0.03983831156006074,
+        "pagerank_d95": 0.05446300690266976,
+        "pagerank_unweighted": 0.050386969604703756,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "In this paper, we propose a novel neural network model called RNN Encoder-Decoder that consists of two recurrent neural networks (RNN).",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2950635152",
+        "venue": "arXiv",
+        "word_count": 120
+      }
+    },
+    {
+      "key": "d-422e3eb6faf52faa",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Xiaolong Wang",
+          "Ross Girshick",
+          "Abhinav Gupta",
+          "Kaiming He"
+        ],
+        "canonical_url": "https://openalex.org/W2963091558",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2018-06-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2963091558",
+          "doi:10.1109/cvpr.2018.00813"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Non-local Neural Networks",
+        "headline_rebuilt": false,
+        "id": "d-422e3eb6faf52faa",
+        "pagerank": 0.024113963868311255,
+        "pagerank_d50": 0.030771714410284458,
+        "pagerank_d95": 0.022027465323767648,
+        "pagerank_unweighted": 0.024113963868311255,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Both convolutional and recurrent operations are building blocks that process one local neighborhood at a time.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2963091558",
+        "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+        "word_count": 127
+      }
+    },
+    {
+      "key": "d-47bbd8de35d40ab2",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Jacob Devlin",
+          "Ming-Wei Chang",
+          "Kenton Lee",
+          "Kristina Toutanova"
+        ],
+        "canonical_url": "https://openalex.org/W2963341956",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2019-01-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2963341956",
+          "doi:10.18653/v1/n19-1423"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+        "headline_rebuilt": false,
+        "id": "d-47bbd8de35d40ab2",
+        "pagerank": 0.033809897076675935,
+        "pagerank_d50": 0.039359322046002544,
+        "pagerank_d95": 0.03147468395642187,
+        "pagerank_unweighted": 0.033809897076675935,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2963341956",
+        "venue": "Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (NAACL-HLT)",
+        "word_count": 150
+      }
+    },
+    {
+      "key": "d-5035325640a9ecc6",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Robin Rombach",
+          "Andreas Blattmann",
+          "Dominik Lorenz",
+          "Patrick Esser",
+          "Björn Ommer"
+        ],
+        "canonical_url": "https://openalex.org/W4312933868",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2022-06-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W4312933868",
+          "doi:10.1109/cvpr52688.2022.01042"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "High-Resolution Image Synthesis with Latent Diffusion Models",
+        "headline_rebuilt": false,
+        "id": "d-5035325640a9ecc6",
+        "pagerank": 0.017642359691062457,
+        "pagerank_d50": 0.025697268651394007,
+        "pagerank_d95": 0.015512766398961384,
+        "pagerank_unweighted": 0.017642359691062457,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "By decomposing the image formation process into a sequential application of denoising autoencoders, diffusion models (DMs) achieve state-of-the-art synthesis results on image data and beyond.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W4312933868",
+        "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+        "word_count": 205
+      }
+    },
+    {
+      "key": "d-5206db9d1082e7e5",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Hugo Touvron",
+          "Martin, Louis",
+          "Stone, Kevin",
+          "Albert, Peter",
+          "Amjad Almahairi",
+          "Yasmine Babaei",
+          "Nikolay Bashlykov",
+          "Soumya Batra",
+          "Prajjwal Bhargava",
+          "Shruti Bhosale",
+          "Dan Bikel",
+          "Lukas Blecher",
+          "Cristian Canton Ferrer",
+          "Moya Chen",
+          "Guillem Cucurull",
+          "David Esiobu",
+          "Jude Fernandes",
+          "Jeremy Fu",
+          "Wenyin Fu",
+          "Fuller, Brian",
+          "Cynthia Gao",
+          "Vedanuj Goswami",
+          "Naman Goyal",
+          "Hartshorn, Anthony",
+          "Saghar Hosseini",
+          "Hou, Rui",
+          "Hakan Inan",
+          "Marcin Kardas",
+          "Viktor Kerkez",
+          "Madian Khabsa",
+          "Isabel M. Kloumann",
+          "Артем Викторович Коренев",
+          "Punit Singh Koura",
+          "Marie-Anne Lachaux",
+          "Thibaut Lavril",
+          "Jenya Lee",
+          "Diana Liskovich",
+          "Yinghai Lu",
+          "Yuning Mao",
+          "Xavier Martinet",
+          "Todor Mihaylov",
+          "Mishra, Pushkar",
+          "Igor Molybog",
+          "Yixin Nie",
+          "Poulton, Andrew",
+          "Jeremy Reizenstein",
+          "Rashi Rungta",
+          "Kalyan Saladi",
+          "Alan Schelten",
+          "Ruan Silva",
+          "Smith, Eric Michael",
+          "Ranjan Subramanian",
+          "Xiaoqing Ellen Tan",
+          "Binh Tang",
+          "Ross Taylor",
+          "Adina Williams",
+          "Jian Xiang Kuan",
+          "Puxin Xu",
+          "Zheng Tao Yan",
+          "Iliyan Zarov",
+          "Yuchen Zhang",
+          "Angela Fan",
+          "Melanie Kambadur",
+          "Sharan Narang",
+          "Aurelien Rodriguez",
+          "Robert Stojnic",
+          "Sergey Edunov",
+          "Thomas Scialom"
+        ],
+        "canonical_url": "https://openalex.org/W4384918448",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2023-07-18",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W4384918448",
+          "doi:10.48550/arxiv.2307.09288"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+        "headline_rebuilt": false,
+        "id": "d-5206db9d1082e7e5",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "In this work, we develop and release Llama 2, a collection of pretrained and fine-tuned large language models (LLMs) ranging in scale from 7 billion to 70 billion parameters.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W4384918448",
+        "venue": "arXiv",
+        "word_count": 105
+      }
+    },
+    {
+      "key": "d-535b2eca4c5753e3",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Nitish Srivastava",
+          "Geoffrey E. Hinton",
+          "Alex Krizhevsky",
+          "Ilya Sutskever",
+          "Ruslan Salakhutdinov"
+        ],
+        "canonical_url": "https://openalex.org/W2095705004",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2014-01-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2095705004"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Dropout: a simple way to prevent neural networks from overfitting",
+        "headline_rebuilt": false,
+        "id": "d-535b2eca4c5753e3",
+        "pagerank": 0.02291687336229459,
+        "pagerank_d50": 0.02780756184665676,
+        "pagerank_d95": 0.02153276379189965,
+        "pagerank_unweighted": 0.02291687336229459,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Deep neural nets with a large number of parameters are very powerful machine learning systems.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2095705004",
+        "venue": "Journal of Machine Learning Research",
+        "word_count": 170
+      }
+    },
+    {
+      "key": "d-57ee50f410caba93",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Ilya Sutskever",
+          "Oriol Vinyals",
+          "Quoc Viet Le"
+        ],
+        "canonical_url": "https://openalex.org/W2130942839",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2014-12-08",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2130942839",
+          "doi:10.48550/arxiv.1409.3215"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Sequence to Sequence Learning with Neural Networks",
+        "headline_rebuilt": false,
+        "id": "d-57ee50f410caba93",
+        "pagerank": 0.09695328084649524,
+        "pagerank_d50": 0.07218449826476439,
+        "pagerank_d95": 0.10399024139510195,
+        "pagerank_unweighted": 0.09695328084649524,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Deep Neural Networks (DNNs) are powerful models that have achieved excellent performance on difficult learning tasks.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2130942839",
+        "venue": "neural information processing systems",
+        "word_count": 262
+      }
+    },
+    {
+      "key": "d-73884ff1471d68df",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Mathilde Caron",
+          "Hugo Touvron",
+          "Ishan Misra",
+          "Hervé Jeǵou",
+          "Julien Mairal",
+          "Piotr Bojanowski",
+          "Armand Joulin"
+        ],
+        "canonical_url": "https://openalex.org/W3159481202",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2021-10-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3159481202",
+          "doi:10.1109/iccv48922.2021.00951"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Emerging Properties in Self-Supervised Vision Transformers",
+        "headline_rebuilt": false,
+        "id": "d-73884ff1471d68df",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 1,
+        "summary": "In this paper, we question if self-supervised learning provides new properties to Vision Transformer (ViT) [16] that stand out compared to convolutional networks (convnets).",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W3159481202",
+        "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+        "word_count": 147
+      }
+    },
+    {
+      "key": "d-74ea96da2a6fc310",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Kaiming He",
+          "Xiangyu Zhang",
+          "Shaoqing Ren",
+          "Jian Sun"
+        ],
+        "canonical_url": "https://openalex.org/W2194775991",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2016-06-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2194775991",
+          "doi:10.1109/cvpr.2016.90"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Deep Residual Learning for Image Recognition",
+        "headline_rebuilt": false,
+        "id": "d-74ea96da2a6fc310",
+        "pagerank": 0.05272707092342933,
+        "pagerank_d50": 0.05159693251311524,
+        "pagerank_d95": 0.05165369442886564,
+        "pagerank_unweighted": 0.05272707092342933,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Deeper neural networks are more difficult to train.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2194775991",
+        "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+        "word_count": 201
+      }
+    },
+    {
+      "key": "d-89ffe477caa7bc72",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Sepp Hochreiter",
+          "Jürgen Schmidhuber"
+        ],
+        "canonical_url": "https://openalex.org/W2064675550",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1997-11-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2064675550",
+          "doi:10.1162/neco.1997.9.8.1735"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Long Short-Term Memory",
+        "headline_rebuilt": false,
+        "id": "d-89ffe477caa7bc72",
+        "pagerank": 0.19236140558353673,
+        "pagerank_d50": 0.11648533871996246,
+        "pagerank_d95": 0.2167428419749306,
+        "pagerank_unweighted": 0.19236140558353673,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Learning to store information over extended time intervals by recurrent backpropagation takes a very long time, mostly because of insufficient, decaying error backflow.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2064675550",
+        "venue": "Neural Computation",
+        "word_count": 173
+      }
+    },
+    {
+      "key": "d-8cf4da0ab6e13fa9",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "D.P. Kingma",
+          "L.J. Ba"
+        ],
+        "canonical_url": "https://openalex.org/W2964121744",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2015-05-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2964121744",
+          "doi:10.48550/arxiv.1412.6980"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Adam: A Method for Stochastic Optimization",
+        "headline_rebuilt": false,
+        "id": "d-8cf4da0ab6e13fa9",
+        "pagerank": 0.044929860078083486,
+        "pagerank_d50": 0.045123534145522726,
+        "pagerank_d95": 0.04394533448519116,
+        "pagerank_unweighted": 0.044929860078083486,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "We introduce Adam, an algorithm for first-order gradient-based optimization of stochastic objective functions.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2964121744",
+        "venue": "UvA-DARE (University of Amsterdam)",
+        "word_count": 161
+      }
+    },
+    {
+      "key": "d-8eb3bb07b7cc1ee9",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Ashish Vaswani",
+          "Noam Shazeer",
+          "Niki Parmar",
+          "Jakob Uszkoreit",
+          "Llion Jones",
+          "Aidan N. Gomez",
+          "Łukasz Kaiser",
+          "Illia Polosukhin"
+        ],
+        "canonical_url": "https://openalex.org/W2626778328",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2017-06-12",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2626778328",
+          "doi:10.48550/arxiv.1706.03762"
+        ],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Attention Is All You Need",
+        "headline_rebuilt": false,
+        "id": "d-8eb3bb07b7cc1ee9",
+        "pagerank": 0.09903700912272412,
+        "pagerank_d50": 0.091946218439312,
+        "pagerank_d95": 0.09680757924651104,
+        "pagerank_unweighted": 0.09903700912272412,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 2,
+        "summary": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks in an encoder-decoder configuration.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W2626778328",
+        "venue": "neural information processing systems",
+        "word_count": 166
+      }
+    },
+    {
+      "key": "d-9d54aa5b054e453f",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Jimmy Lei Ba",
+          "Jamie Kiros",
+          "Geoffrey E. Hinton"
+        ],
+        "canonical_url": "https://openalex.org/W3037932933",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2016-07-21",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3037932933",
+          "doi:10.48550/arxiv.1607.06450"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Layer Normalization",
+        "headline_rebuilt": false,
+        "id": "d-9d54aa5b054e453f",
+        "pagerank": 0.02243172892806244,
+        "pagerank_d50": 0.0274306248702579,
+        "pagerank_d95": 0.021044746327249175,
+        "pagerank_unweighted": 0.02243172892806244,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Training state-of-the-art, deep neural networks is computationally expensive.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W3037932933",
+        "venue": "arXiv",
+        "word_count": 229
+      }
+    },
+    {
+      "key": "d-9dcfa16acc2f75de",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Nicolas Carion",
+          "Francisco Massa",
+          "Gabriel Synnaeve",
+          "Nicolas Usunier",
+          "Alexander Kirillov",
+          "Sergey Zagoruyko"
+        ],
+        "canonical_url": "https://openalex.org/W3030520226",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2020-11-03",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3030520226",
+          "doi:10.1007/978-3-030-58452-8_13"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "End-to-End Object Detection with Transformers",
+        "headline_rebuilt": false,
+        "id": "d-9dcfa16acc2f75de",
+        "pagerank": 0.019183461270351518,
+        "pagerank_d50": 0.02654401113475452,
+        "pagerank_d95": 0.017166806934571757,
+        "pagerank_unweighted": 0.019183461270351518,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "",
+        "text_status": "partial",
+        "type": "paper",
+        "url": "https://openalex.org/W3030520226",
+        "venue": "Lecture notes in computer science",
+        "word_count": 0
+      }
+    },
+    {
+      "key": "d-a1978ddb9bfd72c7",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Yonghui Wu",
+          "Mike Schuster",
+          "Zhifeng Chen",
+          "Quoc Viet Le",
+          "Mohammad Norouzi",
+          "Wolfgang Macherey",
+          "Maxim Krikun",
+          "Yuan Jie Cao",
+          "Qin Gao",
+          "Klaus Macherey",
+          "Jeff Klingner",
+          "Shah, Apurva",
+          "Melvin Johnson",
+          "Xiaobing Liu",
+          "Łukasz Kaiser",
+          "Stephan Gouws",
+          "Yoshikiyo Kato",
+          "Taku Kudo",
+          "Hideto Kazawa",
+          "Keith Stevens",
+          "George Thomas Kurian",
+          "Nishant P. Patil",
+          "Wei Wang",
+          "Cliff Young",
+          "Jason Smith",
+          "Jason Riesa",
+          "Alex Rudnick",
+          "Oriol Vinyals",
+          "Greg S. Corrado",
+          "Macduff Hughes",
+          "Dean, Jeffrey"
+        ],
+        "canonical_url": "https://openalex.org/W2525778437",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2016-09-26",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2525778437",
+          "doi:10.48550/arxiv.1609.08144"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Google's Neural Machine Translation System: Bridging the Gap between Human and Machine Translation",
+        "headline_rebuilt": false,
+        "id": "d-a1978ddb9bfd72c7",
+        "pagerank": 0.023910682238503417,
+        "pagerank_d50": 0.028126819549491085,
+        "pagerank_d95": 0.02274621990669966,
+        "pagerank_unweighted": 0.023910682238503417,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Neural Machine Translation (NMT) is an end-to-end learning approach for automated translation, with the potential to overcome many of the weaknesses of conventional phrase-based translation systems.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2525778437",
+        "venue": "arXiv",
+        "word_count": 275
+      }
+    },
+    {
+      "key": "d-a75177e283dab4c6",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Petar Veličković",
+          "Casanova, A",
+          "Píetro Lió",
+          "Guillem Cucurull",
+          "Adriana Romero",
+          "Yoshua Bengio"
+        ],
+        "canonical_url": "https://openalex.org/W2766453196",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2017-10-30",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2766453196",
+          "doi:10.17863/cam.48429"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Graph Attention Networks",
+        "headline_rebuilt": false,
+        "id": "d-a75177e283dab4c6",
+        "pagerank": 0.015207943175400458,
+        "pagerank_d50": 0.02340286966480922,
+        "pagerank_d95": 0.01318094233595439,
+        "pagerank_unweighted": 0.015207943175400458,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "We present graph attention networks (GATs), novel neural network architectures that operate on graph-structured data, leveraging masked self-attentional layers to address the shortcomings of prior methods based on graph convolutions or their approximations.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W2766453196",
+        "venue": "arXiv",
+        "word_count": 144
+      }
+    },
+    {
+      "key": "d-aaaab401fd103339",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Gemini Robotics Team",
+          "Rohan Anil",
+          "Sebastian Borgeaud",
+          "Jean-Baptiste Alayrac",
+          "Jiahui Yu",
+          "Radu Soricut",
+          "Johan Schalkwyk",
+          "Andrew M. Dai",
+          "Anja Hauth",
+          "Katie Millican",
+          "David Silver",
+          "Melvin Johnson",
+          "Ioannis Antonoglou",
+          "Julian Schrittwieser",
+          "Amelia Glaese",
+          "Jilin Chen",
+          "Emily Pitler",
+          "Timothy Lillicrap",
+          "Angeliki Lazaridou",
+          "Orhan Fırat",
+          "James Molloy",
+          "Michael Isard",
+          "Paul R. Barham",
+          "Hennigan, Tom",
+          "Benjamin Lee",
+          "Fabio Viola",
+          "Malcolm Reynolds",
+          "Yuanzhong Xu",
+          "Doherty, Ryan",
+          "Eli Collins",
+          "Clemens Meyer",
+          "Eliza Rutherford",
+          "Moreira, Erica",
+          "Kareem Ayoub",
+          "Megha Goel",
+          "Jack Krawczyk",
+          "Cosmo Du",
+          "Ed H.",
+          "Heng-Tze Cheng",
+          "Eric Cao Ni",
+          "Shah, Purvi",
+          "Kane, Patrick",
+          "Chan, Betty",
+          "Manaal Faruqui",
+          "Aliaksei Severyn",
+          "Hanzhao Lin",
+          "YaGuang Li",
+          "Yong Cheng",
+          "Abe Ittycheriah",
+          "Mahdis Mahdieh",
+          "Chen, Mia",
+          "Pei Sun",
+          "Dustin Tran",
+          "Sumit Bagri",
+          "Balaji Lakshminarayanan",
+          "Jeremiah Liu",
+          "András Orbán",
+          "Fabian Güra",
+          "Hao Zhou",
+          "Song, Xinying",
+          "Aurelien Boffy",
+          "Ganapathy, Harish",
+          "Steven Zheng",
+          "HyunJeong Choe",
+          "Ágoston Weisz",
+          "Tao Zhu",
+          "Yifeng Lu",
+          "Siddharth Gopal",
+          "Jarrod Kahn",
+          "Maciej Kula",
+          "Jeff Pitman",
+          "Rushin Shah",
+          "Emanuel Taropa",
+          "Majd Al Merey",
+          "Martin Bäuml",
+          "Zhifeng Chen",
+          "Laurent El Shafey",
+          "Yujing Zhang",
+          "Olcan Sercinoglu",
+          "George Tucker",
+          "Enrique Piqueras",
+          "Maxim Krikun",
+          "Barr, Iain",
+          "Nikolay Savinov",
+          "Ivo Danihelka",
+          "Becca Roelofs",
+          "Anaïs White",
+          "Anders Andreassen",
+          "Tamara von Glehn",
+          "Lakshman Yagati",
+          "Mehran Kazemi",
+          "Lucas Gonzalez",
+          "Misha Khalman",
+          "Jakub Sygnowski",
+          "Alexandre Fréchette",
+          "Charlotte G. Smith",
+          "Laura Culp",
+          "Lev Proleev",
+          "Yi Luan",
+          "Xi Chen"
+        ],
+        "canonical_url": "https://openalex.org/W4390041933",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2023-12-19",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W4390041933",
+          "doi:10.48550/arxiv.2312.11805"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Gemini: A Family of Highly Capable Multimodal Models",
+        "headline_rebuilt": false,
+        "id": "d-aaaab401fd103339",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "This report introduces a new family of multimodal models, Gemini, that exhibit remarkable capabilities across image, audio, video, and text understanding.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W4390041933",
+        "venue": "arXiv",
+        "word_count": 153
+      }
+    },
+    {
+      "key": "d-ad8d0ae29d25570d",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Ze Liu",
+          "Yutong Lin",
+          "Yue Cao",
+          "Han Hu",
+          "Yixuan Wei",
+          "Zheng Zhang",
+          "Stephen Ching-Feng Lin",
+          "Baining Guo"
+        ],
+        "canonical_url": "https://openalex.org/W3138516171",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2021-10-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3138516171",
+          "doi:10.1109/iccv48922.2021.00986"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+        "headline_rebuilt": false,
+        "id": "d-ad8d0ae29d25570d",
+        "pagerank": 0.015416607448171485,
+        "pagerank_d50": 0.023599532435087917,
+        "pagerank_d95": 0.013380812969926418,
+        "pagerank_unweighted": 0.015416607448171485,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 12,
+        "summary": "This paper presents a new vision Transformer, called Swin Transformer, that capably serves as a general-purpose backbone for computer vision.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W3138516171",
+        "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+        "word_count": 222
+      }
+    },
+    {
+      "key": "d-c05688e596966e48",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Ramesh, Aditya",
+          "Prafulla Dhariwal",
+          "Alex Nichol",
+          "Casey Chu",
+          "Mark I-Cheng Chen"
+        ],
+        "canonical_url": "https://openalex.org/W4224035735",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2022-04-13",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W4224035735",
+          "doi:10.48550/arxiv.2204.06125"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Hierarchical Text-Conditional Image Generation with CLIP Latents",
+        "headline_rebuilt": false,
+        "id": "d-c05688e596966e48",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Contrastive models like CLIP have been shown to learn robust representations of images that capture both semantics and style.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W4224035735",
+        "venue": "arXiv",
+        "word_count": 148
+      }
+    },
+    {
+      "key": "d-c5ed8f1cfffbe118",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Alexey Dosovitskiy",
+          "Lucas Beyer",
+          "Alexander Kolesnikov",
+          "Dirk Weissenborn",
+          "Xiaohua Zhai",
+          "Thomas Unterthiner",
+          "Mostafa Dehghani",
+          "Matthias Minderer",
+          "Georg Heigold",
+          "Sylvain Gelly",
+          "Jakob Uszkoreit",
+          "Neil Houlsby"
+        ],
+        "canonical_url": "https://openalex.org/W3119786062",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2021-05-03",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3119786062"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+        "headline_rebuilt": false,
+        "id": "d-c5ed8f1cfffbe118",
+        "pagerank": 0.0229563431710098,
+        "pagerank_d50": 0.030613837908397244,
+        "pagerank_d95": 0.020629454628685814,
+        "pagerank_unweighted": 0.0229563431710098,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 3,
+        "summary": "While the Transformer architecture has become the de-facto standard for natural language processing tasks, its applications to computer vision remain limited.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W3119786062",
+        "venue": "International Conference on Learning Representations",
+        "word_count": 117
+      }
+    },
+    {
+      "key": "d-cc8a832849ecb303",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Alejandro Barredo Arrieta",
+          "Natalia Díaz-Rodríguez",
+          "Javier Del Ser",
+          "Adrien Bennetot",
+          "Siham Tabik",
+          "Alberto Barbado",
+          "Salvador García",
+          "Sergio Gil-López",
+          "Daniel Molina",
+          "Richard Benjamins",
+          "Raja Chatila",
+          "Francisco Herrera"
+        ],
+        "canonical_url": "https://openalex.org/W2981731882",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2019-12-26",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W2981731882",
+          "doi:10.1016/j.inffus.2019.12.012"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI",
+        "headline_rebuilt": false,
+        "id": "d-cc8a832849ecb303",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "",
+        "text_status": "partial",
+        "type": "paper",
+        "url": "https://openalex.org/W2981731882",
+        "venue": "Information Fusion",
+        "word_count": 0
+      }
+    },
+    {
+      "key": "d-ce6a345d86d5885d",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Zhuang Liu",
+          "Hanzi Mao",
+          "Chao-Yuan Wu",
+          "Christoph Feichtenhofer",
+          "Trevor Darrell",
+          "Saining Xie"
+        ],
+        "canonical_url": "https://openalex.org/W4312443924",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2022-06-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W4312443924",
+          "doi:10.1109/cvpr52688.2022.01167"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "A ConvNet for the 2020s",
+        "headline_rebuilt": false,
+        "id": "d-ce6a345d86d5885d",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 1,
+        "summary": "The “Roaring 20s” of visual recognition began with the introduction of Vision Transformers (ViTs), which quickly superseded ConvNets as the state-of-the-art image classification model.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W4312443924",
+        "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+        "word_count": 206
+      }
+    },
+    {
+      "key": "d-d3843ec7179b1047",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Rico Sennrich",
+          "Barry Haddow",
+          "Alexandra Birch"
+        ],
+        "canonical_url": "https://openalex.org/W1816313093",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2016-01-01",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W1816313093",
+          "doi:10.18653/v1/p16-1162"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Neural Machine Translation of Rare Words with Subword Units",
+        "headline_rebuilt": false,
+        "id": "d-d3843ec7179b1047",
+        "pagerank": 0.03168603435889027,
+        "pagerank_d50": 0.034879732719298194,
+        "pagerank_d95": 0.030444386234269188,
+        "pagerank_unweighted": 0.03168603435889027,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Neural machine translation (NMT) models typically operate with a fixed vocabulary, but translation is an open-vocabulary problem.Previous work addresses the translation of out-of-vocabulary words by backing off to a dictionary.In this paper, we introduce a simpler and more effective approach, making the NMT model capable of open-vocabulary translation by encoding rare and unknown words as sequences of subword units.This is based on the intuition that various word classes are translatable via smaller units than words, for instance names (via character copying or transliteration), compounds (via compositional translation), and cognates and loanwords (via phonological and morphological transformations).We discuss the suitability of different word segmentation techniques, including simple character ngram models and a segmentation based on the byte pair encoding compression algorithm, and empirically show that subword models improve over a back-off dictionary baseline for the WMT 15 translation tasks English→German and English→Russian by up to 1.1 and 1.3 BLEU, respectively.",
+        "text_status": "full",
+        "type": "paper",
+        "url": "https://openalex.org/W1816313093",
+        "venue": "Proceedings of the conference - Association for Computational Linguistics. Meeting",
+        "word_count": 149
+      }
+    },
+    {
+      "key": "d-f547440db1a3db5f",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Rishi Bommasani",
+          "Drew A. Hudson",
+          "Ehsan Adeli",
+          "Russ Biagio Altman",
+          "Simran Arora",
+          "Sydney von Arx",
+          "Michael S. Bernstein",
+          "Jeannette Bohg",
+          "Antoine Bosselut",
+          "Emma Brunskill",
+          "Erik Brynjolfsson",
+          "Shyamal Buch",
+          "Dallas Card",
+          "Rodrigo Castellon",
+          "Niladri S. Chatterji",
+          "Annie Chen",
+          "Kathleen Creel",
+          "Jared Quincy Davis",
+          "Dorottya Demszky",
+          "Chris Donahue",
+          "Moussa Doumbouya",
+          "Esin Durmus",
+          "Stefano Ermon",
+          "John Etchemendy",
+          "Kawin Ethayarajh",
+          "Li Fei-Fei",
+          "Chelsea Finn",
+          "Gale, Trevor",
+          "Lauren Gillespie",
+          "Karan Goel",
+          "Noah D. Goodman",
+          "Shelby Grossman",
+          "Neel Guha",
+          "Tatsunori Hashimoto",
+          "Peter Henderson",
+          "John Hewitt",
+          "Daniel E. Ho",
+          "Jenny Hong",
+          "Kyle Hsu",
+          "Jing Yu Huang",
+          "Thomas Icard",
+          "Saahil Jain",
+          "Dan Jurafsky",
+          "Pratyusha Kalluri",
+          "Siddharth Karamcheti",
+          "Geoff Keeling",
+          "Fereshte Khani",
+          "Omar Khattab",
+          "Pang Wei Koh",
+          "Mark Krass",
+          "Ranjay Krishna",
+          "Rohith Kuditipudi",
+          "Ananya Kumar",
+          "Faisal Ladhak",
+          "Mina Lee",
+          "Tong Lee",
+          "Jure Leskovec",
+          "Isabelle Levent",
+          "Xiang Lisa Li",
+          "Xuechen Li",
+          "Tengyu Ma",
+          "Ali Malik",
+          "Christopher D. Manning",
+          "Suvir Mirchandani",
+          "Eric Mitchell",
+          "Zanele Munyikwa",
+          "Suraj Nair",
+          "Avanika Narayan",
+          "Deepak Narayanan",
+          "Newman, Ben",
+          "Allen Nie",
+          "Juan Carlos Niebles",
+          "Hamed Nilforoshan",
+          "Julian Nyarko",
+          "Mehmet Giray Ogut",
+          "Laurel Orr",
+          "Isabel Papadimitriou",
+          "Joon-Sung Park",
+          "Chris Piech",
+          "Eva Portelance",
+          "Christopher Potts",
+          "Aditi Raghunathan",
+          "Rob Reich",
+          "Hongyu Ren",
+          "Frieda Rong",
+          "Yusuf Roohani",
+          "Camilo Ruiz",
+          "Jack Ryan",
+          "Christopher Ré",
+          "Dorsa Sadigh",
+          "Shiori Sagawa",
+          "Keshav Santhanam",
+          "Andy Shih",
+          "Krishnan Srinivasan",
+          "Alex Tamkin",
+          "Rohan Taori",
+          "Armin W. Thomas",
+          "Florian Tramèr",
+          "Rose Wang",
+          "William Yang Wang"
+        ],
+        "canonical_url": "https://openalex.org/W3195577433",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2021-08-16",
+        "date_estimated": false,
+        "external_ids": [
+          "openalex:W3195577433",
+          "doi:10.48550/arxiv.2108.07258"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "On the Opportunities and Risks of Foundation Models",
+        "headline_rebuilt": false,
+        "id": "d-f547440db1a3db5f",
+        "pagerank": 0.013747293266003257,
+        "pagerank_d50": 0.022026230272858348,
+        "pagerank_d95": 0.011781847898150193,
+        "pagerank_unweighted": 0.013747293266003257,
+        "profile": "openalex",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "AI is undergoing a paradigm shift with the rise of models (e.g., BERT, DALL-E, GPT-3) that are trained on broad data at scale and are adaptable to a wide range of downstream tasks.",
+        "text_status": "full",
+        "type": "preprint",
+        "url": "https://openalex.org/W3195577433",
+        "venue": "arXiv",
+        "word_count": 212
+      }
+    },
+    {
+      "key": "transformer-papers-g0001",
+      "label": "Run",
+      "properties": {
+        "adapter": "papers",
+        "aliases": [
+          "self-attention"
+        ],
+        "analyses_ran": [
+          "citations",
+          "claims",
+          "resolution",
+          "rank"
+        ],
+        "analyses_skipped": "{\"language\": \"language applies to news and posts; this run uses papers\", \"tone\": \"tone applies to news and posts; this run uses papers\"}",
+        "archive_fallback": false,
+        "claims_failed_batches": 0,
+        "claims_unnamed_groups": 15,
+        "config_sha256": "51b94972f3d7ec2c79fe7a5bb38d3f91a30d2ea77c6ed72aefe1d779323a7e62",
+        "created_at": "2026-11-26T23:52:51.305511Z",
+        "credits_resolved": 0,
+        "credits_unresolved": 0,
+        "documents_archived": 0,
+        "domain": "papers",
+        "generation": 1,
+        "id": "transformer-papers-g0001",
+        "model_failed_batches": 0,
+        "model_failed_batches_total": 0,
+        "model_input_tokens": 0,
+        "model_input_tokens_total": 0,
+        "model_output_tokens": 0,
+        "model_output_tokens_total": 0,
+        "model_provider": "agent",
+        "model_requests": 0,
+        "model_requests_total": 0,
+        "model_tokens_estimated": false,
+        "name": "transformer-papers",
+        "new_documents": 27,
+        "pagerank_agreement": "[{\"level\": \"sources\", \"n\": 26, \"spearman\": 0.9931153184165232, \"variant\": \"d50\"}, {\"level\": \"documents\", \"n\": 27, \"spearman\": 0.9981366459627329, \"variant\": \"d50\"}, {\"level\": \"sources\", \"n\": 26, \"spearman\": 0.9938037865748709, \"variant\": \"d95\"}, {\"level\": \"documents\", \"n\": 27, \"spearman\": 0.9944099378881988, \"variant\": \"d95\"}, {\"level\": \"sources\", \"n\": 26, \"spearman\": 1.0, \"variant\": \"unweighted\"}, {\"level\": \"documents\", \"n\": 27, \"spearman\": 1.0, \"variant\": \"unweighted\"}]",
+        "pagerank_converged": true,
+        "pagerank_final_delta": 6.482104089600149e-11,
+        "pagerank_iterations": 26,
+        "pagerank_variants": "{\"d50\": {\"converged\": true, \"damping\": 0.5, \"final_delta\": 9.627145261537073e-11, \"iterations\": 16, \"weighted\": true}, \"d95\": {\"converged\": true, \"damping\": 0.95, \"final_delta\": 5.166187790062171e-11, \"iterations\": 30, \"weighted\": true}, \"main\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 6.482104089600149e-11, \"iterations\": 26, \"weighted\": true}, \"unweighted\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 6.482104089600149e-11, \"iterations\": 26, \"weighted\": false}}",
+        "relate_version": "1.3.0",
+        "seed_listed": 0,
+        "seed_read": 0,
+        "seed_unreadable": 0,
+        "seed_urls": [],
+        "subject": "Transformer",
+        "timezone": "UTC",
+        "tone_failed_batches": 0,
+        "tone_rated_by_three": 0,
+        "topic": "How the Transformer paper drew on earlier work and was taken up",
+        "tracehound_version": "0.1.0",
+        "window_end": "2026-11-25",
+        "window_start": "1990-01-01"
+      }
+    },
+    {
+      "key": "openalex",
+      "label": "Source",
+      "properties": {
+        "access_note": "Usage without a key has a small daily budget; calls stop when it is used up and the rest is recorded as missing.",
+        "access_status": "open",
+        "archive_fallback": false,
+        "archive_missed": 0,
+        "attempted": 27,
+        "copies": 0,
+        "discovery": "[{\"candidates_added\": 1, \"entries_seen\": 1, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": []}, {\"candidates_added\": 12, \"entries_seen\": 12, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"references\", \"notes\": []}, {\"candidates_added\": 14, \"entries_seen\": 14, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"citing\", \"notes\": []}]",
+        "estimated_dates": 0,
+        "extracted": 27,
+        "found_by_counts": "{\"citation\": 26, \"seed\": 1}",
+        "in_corpus": true,
+        "key": "openalex",
+        "kind": "index",
+        "listed": 123646,
+        "name": "OpenAlex",
+        "not_relevant": 0,
+        "read_archived": 0,
+        "read_full": 25,
+        "read_partial": 2,
+        "region": "global",
+        "skipped_cap": 123619,
+        "skipped_known": 0,
+        "skipped_prefilter": 0,
+        "skipped_window": 0,
+        "skipped_window_after_extraction": 0,
+        "undated": 0,
+        "unreadable": 0,
+        "unreadable_reasons": "{}"
+      }
+    },
+    {
+      "key": "openalex_a5005771535",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5005771535",
+        "kind": "author",
+        "name": "Rico Sennrich"
+      }
+    },
+    {
+      "key": "openalex_a5006446297",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5006446297",
+        "kind": "author",
+        "name": "Ilya Sutskever"
+      }
+    },
+    {
+      "key": "openalex_a5008869927",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5008869927",
+        "kind": "author",
+        "name": "Petar Veličković"
+      }
+    },
+    {
+      "key": "openalex_a5010253402",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5010253402",
+        "kind": "author",
+        "name": "Yonghui Wu"
+      }
+    },
+    {
+      "key": "openalex_a5010465328",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5010465328",
+        "kind": "author",
+        "name": "Dzmitry Bahdanau"
+      }
+    },
+    {
+      "key": "openalex_a5012276327",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5012276327",
+        "kind": "author",
+        "name": "Jimmy Lei Ba"
+      }
+    },
+    {
+      "key": "openalex_a5021878400",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5021878400",
+        "kind": "author",
+        "name": "Noam Shazeer"
+      }
+    },
+    {
+      "key": "openalex_a5022021439",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5022021439",
+        "kind": "author",
+        "name": "Robin Rombach"
+      }
+    },
+    {
+      "key": "openalex_a5029981206",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5029981206",
+        "kind": "author",
+        "name": "Nicolas Carion"
+      }
+    },
+    {
+      "key": "openalex_a5032644449",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5032644449",
+        "kind": "author",
+        "name": "Hugo Touvron"
+      }
+    },
+    {
+      "key": "openalex_a5041145688",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5041145688",
+        "kind": "author",
+        "name": "Çağlar Gülçehre"
+      }
+    },
+    {
+      "key": "openalex_a5050115521",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5050115521",
+        "kind": "author",
+        "name": "Alejandro Barredo Arrieta"
+      }
+    },
+    {
+      "key": "openalex_a5053148274",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5053148274",
+        "kind": "author",
+        "name": "Sepp Hochreiter"
+      }
+    },
+    {
+      "key": "openalex_a5057457287",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5057457287",
+        "kind": "author",
+        "name": "Jacob Devlin"
+      }
+    },
+    {
+      "key": "openalex_a5069576651",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5069576651",
+        "kind": "author",
+        "name": "Rishi Bommasani"
+      }
+    },
+    {
+      "key": "openalex_a5076418776",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5076418776",
+        "kind": "author",
+        "name": "Prafulla Dhariwal"
+      }
+    },
+    {
+      "key": "openalex_a5090113830",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5090113830",
+        "kind": "author",
+        "name": "Alexey Dosovitskiy"
+      }
+    },
+    {
+      "key": "openalex_a5091175785",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5091175785",
+        "kind": "author",
+        "name": "Kyunghyun Cho"
+      }
+    },
+    {
+      "key": "openalex_a5100349451",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5100349451",
+        "kind": "author",
+        "name": "Ze Liu"
+      }
+    },
+    {
+      "key": "openalex_a5100424261",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5100424261",
+        "kind": "author",
+        "name": "Xiaolong Wang"
+      }
+    },
+    {
+      "key": "openalex_a5100452089",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5100452089",
+        "kind": "author",
+        "name": "Zhuang Liu"
+      }
+    },
+    {
+      "key": "openalex_a5100700361",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5100700361",
+        "kind": "author",
+        "name": "Kaiming He"
+      }
+    },
+    {
+      "key": "openalex_a5103024730",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5103024730",
+        "kind": "author",
+        "name": "Ashish Vaswani"
+      }
+    },
+    {
+      "key": "openalex_a5103070090",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5103070090",
+        "kind": "author",
+        "name": "Nitish Srivastava"
+      }
+    },
+    {
+      "key": "openalex_a5113077259",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5113077259",
+        "kind": "author",
+        "name": "Gemini Robotics Team"
+      }
+    },
+    {
+      "key": "openalex_a5159789263",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "openalex_a5159789263",
+        "kind": "author",
+        "name": "D.P. Kingma"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from_key": "d-027c900c6880d8f9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-027c900c6880d8f9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-027c900c6880d8f9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11287f109efd8a3a",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2525778437",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-a1978ddb9bfd72c7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-143cb27f259116c3",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": true,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-143cb27f259116c3",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-1cfb90e6c6926fa2",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-422e3eb6faf52faa",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-422e3eb6faf52faa",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-422e3eb6faf52faa",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-47bbd8de35d40ab2",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5035325640a9ecc6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5035325640a9ecc6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5206db9d1082e7e5",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5206db9d1082e7e5",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W1816313093",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d3843ec7179b1047",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-57ee50f410caba93",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-57ee50f410caba93",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2950635152",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-1cfb90e6c6926fa2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-57ee50f410caba93",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-73884ff1471d68df",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-73884ff1471d68df",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-73884ff1471d68df",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-73884ff1471d68df",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-74ea96da2a6fc310",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W1924770834",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-027c900c6880d8f9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2581624817",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-11287f109efd8a3a",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2950635152",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-1cfb90e6c6926fa2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2095705004",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-535b2eca4c5753e3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3037932933",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9d54aa5b054e453f",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2525778437",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-a1978ddb9bfd72c7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8eb3bb07b7cc1ee9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W1816313093",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d3843ec7179b1047",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9d54aa5b054e453f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9d54aa5b054e453f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9dcfa16acc2f75de",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963091558",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-422e3eb6faf52faa",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9dcfa16acc2f75de",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9dcfa16acc2f75de",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9dcfa16acc2f75de",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-9dcfa16acc2f75de",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a1978ddb9bfd72c7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a1978ddb9bfd72c7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a1978ddb9bfd72c7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a1978ddb9bfd72c7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W1816313093",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d3843ec7179b1047",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2950635152",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-1cfb90e6c6926fa2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2095705004",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-535b2eca4c5753e3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a75177e283dab4c6",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-aaaab401fd103339",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-aaaab401fd103339",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-aaaab401fd103339",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3119786062",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c5ed8f1cfffbe118",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963091558",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-422e3eb6faf52faa",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3030520226",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9dcfa16acc2f75de",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ad8d0ae29d25570d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3119786062",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c5ed8f1cfffbe118",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c05688e596966e48",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W4312933868",
+        "kind": "reference",
+        "later": true,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-5035325640a9ecc6",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c05688e596966e48",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c05688e596966e48",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963091558",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-422e3eb6faf52faa",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2964121744",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c5ed8f1cfffbe118",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3030520226",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9dcfa16acc2f75de",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-cc8a832849ecb303",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963091558",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-422e3eb6faf52faa",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3037932933",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9d54aa5b054e453f",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3138516171",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ad8d0ae29d25570d",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ce6a345d86d5885d",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3119786062",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c5ed8f1cfffbe118",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d3843ec7179b1047",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d3843ec7179b1047",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2130942839",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2581624817",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-11287f109efd8a3a",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2133564696",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2963341956",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2194775991",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2064675550",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2626778328",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W2766453196",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-a75177e283dab4c6",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f547440db1a3db5f",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "openalex:W3119786062",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c5ed8f1cfffbe118",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "openalex_a5005771535",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-d3843ec7179b1047",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5006446297",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-57ee50f410caba93",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5008869927",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-a75177e283dab4c6",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5010253402",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-a1978ddb9bfd72c7",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5010465328",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-143cb27f259116c3",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5012276327",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-9d54aa5b054e453f",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5021878400",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-11287f109efd8a3a",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5022021439",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-5035325640a9ecc6",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5029981206",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-9dcfa16acc2f75de",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5032644449",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-5206db9d1082e7e5",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5032644449",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-73884ff1471d68df",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5041145688",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-027c900c6880d8f9",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5050115521",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-cc8a832849ecb303",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5053148274",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-89ffe477caa7bc72",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5057457287",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-47bbd8de35d40ab2",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5069576651",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-f547440db1a3db5f",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5076418776",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-c05688e596966e48",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5090113830",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-c5ed8f1cfffbe118",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5091175785",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-1cfb90e6c6926fa2",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5100349451",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-ad8d0ae29d25570d",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5100424261",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-422e3eb6faf52faa",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5100452089",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-ce6a345d86d5885d",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5100700361",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-74ea96da2a6fc310",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5103024730",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-8eb3bb07b7cc1ee9",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5103070090",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-535b2eca4c5753e3",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5113077259",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-aaaab401fd103339",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "openalex_a5159789263",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-8cf4da0ab6e13fa9",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    }
+  ],
+  "run": "transformer-papers-g0001",
+  "schema_version": 3
+}

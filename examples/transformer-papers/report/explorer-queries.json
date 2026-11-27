@@ -1,0 +1,232 @@
+{
+  "batch_size": 500,
+  "excluded_labels": [
+    "Text",
+    "Sentence"
+  ],
+  "nodes": {
+    "name": "explorer_load_nodes",
+    "text": "// does: creates one node per graph.json node row, with label r.label and properties r.properties, in an empty in-memory store; used by the browser explorer and its tests, run once per empty store (the explorer resets the store before loading)\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nCREATE (n:$(r.label))\nSET n = r.properties\n"
+  },
+  "relationships": [
+    {
+      "from": "Document",
+      "name": "explorer_load_rels_document_claim",
+      "text": "// does: creates one relationship per graph.json relationship row from the Document with id r.from_key to the Claim with key r.to_key, of type r.type with properties r.properties, in an empty in-memory store; rows whose end nodes are missing are skipped; used by the browser explorer and its tests, run once per empty store\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nMATCH (a:Document {id: r.from_key})\nMATCH (b:Claim {key: r.to_key})\nCREATE (a)-[x:$(r.type)]->(b)\nSET x = r.properties\n",
+      "to": "Claim"
+    },
+    {
+      "from": "Document",
+      "name": "explorer_load_rels_document_document",
+      "text": "// does: creates one relationship per graph.json relationship row from the Document with id r.from_key to the Document with id r.to_key, of type r.type with properties r.properties, in an empty in-memory store; rows whose end nodes are missing are skipped; used by the browser explorer and its tests, run once per empty store\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nMATCH (a:Document {id: r.from_key})\nMATCH (b:Document {id: r.to_key})\nCREATE (a)-[x:$(r.type)]->(b)\nSET x = r.properties\n",
+      "to": "Document"
+    },
+    {
+      "from": "Document",
+      "name": "explorer_load_rels_document_source",
+      "text": "// does: creates one relationship per graph.json relationship row from the Document with id r.from_key to the Source with key r.to_key, of type r.type with properties r.properties, in an empty in-memory store; rows whose end nodes are missing are skipped; used by the browser explorer and its tests, run once per empty store\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nMATCH (a:Document {id: r.from_key})\nMATCH (b:Source {key: r.to_key})\nCREATE (a)-[x:$(r.type)]->(b)\nSET x = r.properties\n",
+      "to": "Source"
+    },
+    {
+      "from": "Document",
+      "name": "explorer_load_rels_document_statement",
+      "text": "// does: creates one relationship per graph.json relationship row from the Document with id r.from_key to the Statement with key r.to_key, of type r.type with properties r.properties, in an empty in-memory store; rows whose end nodes are missing are skipped; used by the browser explorer and its tests, run once per empty store\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nMATCH (a:Document {id: r.from_key})\nMATCH (b:Statement {key: r.to_key})\nCREATE (a)-[x:$(r.type)]->(b)\nSET x = r.properties\n",
+      "to": "Statement"
+    },
+    {
+      "from": "Source",
+      "name": "explorer_load_rels_source_document",
+      "text": "// does: creates one relationship per graph.json relationship row from the Source with key r.from_key to the Document with id r.to_key, of type r.type with properties r.properties, in an empty in-memory store; rows whose end nodes are missing are skipped; used by the browser explorer and its tests, run once per empty store\n// params: $rows\n// mode: write\nUNWIND $rows AS r\nMATCH (a:Source {key: r.from_key})\nMATCH (b:Document {id: r.to_key})\nCREATE (a)-[x:$(r.type)]->(b)\nSET x = r.properties\n",
+      "to": "Document"
+    }
+  ],
+  "saved": [
+    {
+      "header": "one row summarising what the run covers: documents (counted Documents), dated (those with a date), first_date and last_date (earliest and latest dates of counted Documents, null when none is dated), sources (Sources that published counted Documents), cited_sources (Sources outside the corpus that counted Documents cite), references (Documents that are not counted) and claims (Claims carried by counted Documents)",
+      "name": "run_summary",
+      "params": [],
+      "text": "// returns: one row summarising what the run covers: documents (counted Documents), dated (those with a date), first_date and last_date (earliest and latest dates of counted Documents, null when none is dated), sources (Sources that published counted Documents), cited_sources (Sources outside the corpus that counted Documents cite), references (Documents that are not counted) and claims (Claims carried by counted Documents)\n// params: none\n// mode: read\nOPTIONAL MATCH (d:Document {counted: true})\nWITH count(d) AS documents, count(d.date) AS dated, min(d.date) AS first_date, max(d.date) AS last_date\nCALL () {\n  OPTIONAL MATCH (s:Source)-[:PUBLISHED]->(:Document {counted: true})\n  RETURN count(DISTINCT s) AS sources\n}\nCALL () {\n  OPTIONAL MATCH (:Document {counted: true})-[:CITES]->(x:Source)\n  WHERE NOT coalesce(x.in_corpus, false)\n  RETURN count(DISTINCT x) AS cited_sources\n}\nCALL () {\n  OPTIONAL MATCH (r:Document)\n  WHERE NOT coalesce(r.counted, false)\n  RETURN count(r) AS references\n}\nCALL () {\n  OPTIONAL MATCH (c:Claim)<-[:CARRIES]-(:Document {counted: true})\n  RETURN count(DISTINCT c) AS claims\n}\nRETURN documents, dated, first_date, last_date, sources, cited_sources, references, claims\n"
+    },
+    {
+      "header": "one row per Document for the document list: id, headline, summary, source (key of the publishing source, the smallest when several), source_name, region, date, date_estimated, type, status, counted, text_status, found_by, access, tone, tone_raters, copies, copy_sources, direct (distinct other counted documents with a CITES relationship to it), total (distinct other counted documents that reach it along CITES within 6 hops) and url; no full text; ordered by id, at most $limit rows",
+      "name": "documents_list",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Document for the document list: id, headline, summary, source (key of the publishing source, the smallest when several), source_name, region, date, date_estimated, type, status, counted, text_status, found_by, access, tone, tone_raters, copies, copy_sources, direct (distinct other counted documents with a CITES relationship to it), total (distinct other counted documents that reach it along CITES within 6 hops) and url; no full text; ordered by id, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (d:Document)\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)\nWITH d, min(s.key) AS source\nOPTIONAL MATCH (p:Source {key: source})\nOPTIONAL MATCH (d)<-[:CITES]-(c:Document {counted: true})\nWHERE c <> d\nWITH d, source, p, count(DISTINCT c) AS direct\nOPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})\nWHERE y <> d\nWITH d, source, p, direct, count(DISTINCT y) AS total\nRETURN d.id AS id, d.headline AS headline, d.summary AS summary, source, p.name AS source_name,\n       p.region AS region, d.date AS date, coalesce(d.date_estimated, false) AS date_estimated,\n       d.type AS type, d.status AS status, coalesce(d.counted, false) AS counted,\n       d.text_status AS text_status, d.found_by AS found_by, d.access AS access,\n       d.tone AS tone, d.tone_raters AS tone_raters, coalesce(d.copies, 0) AS copies,\n       coalesce(d.copy_sources, []) AS copy_sources, direct, total, d.url AS url\nORDER BY id\nLIMIT $limit\n"
+    },
+    {
+      "header": "at most one row for Document $id: id, headline, url, source (key of the publishing source, the smallest when several) and date",
+      "name": "document_summary",
+      "params": [
+        "id"
+      ],
+      "text": "// returns: at most one row for Document $id: id, headline, url, source (key of the publishing source, the smallest when several) and date\n// params: $id\n// mode: read\nMATCH (d:Document {id: $id})\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)\nWITH d, min(s.key) AS source\nRETURN d.id AS id, d.headline AS headline, d.url AS url, source, d.date AS date\n"
+    },
+    {
+      "header": "one row per node upstream of Document $id (reachable along CITES within 6 hops): node (document id or source key), label (Document or Source), type, status, depth (shortest hops), date, source (publishing source key, or the node's own key for a Source), via_later (some path to it uses a later citation) and end_point (it cites nothing), ordered by depth, date and node, at most $limit rows",
+      "name": "upstream",
+      "params": [
+        "id",
+        "limit"
+      ],
+      "text": "// returns: one row per node upstream of Document $id (reachable along CITES within 6 hops): node (document id or source key), label (Document or Source), type, status, depth (shortest hops), date, source (publishing source key, or the node's own key for a Source), via_later (some path to it uses a later citation) and end_point (it cites nothing), ordered by depth, date and node, at most $limit rows\n// params: $id, $limit\n// mode: read\nMATCH p = (d:Document {id: $id})-[:CITES]->{1,6}(u)\nWHERE u <> d\nWITH u, min(length(p)) AS depth,\n     max(CASE WHEN any(r IN relationships(p) WHERE coalesce(r.later, false)) THEN 1 ELSE 0 END) AS later_hit\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(u)\nWITH u, depth, later_hit, min(s.key) AS publisher\nWITH u, depth, later_hit, publisher, coalesce(u.id, u.key) AS node\nRETURN node, CASE WHEN u:Document THEN 'Document' ELSE 'Source' END AS label, u.type AS type,\n       u.status AS status, depth, u.date AS date, coalesce(publisher, u.key) AS source,\n       later_hit = 1 AS via_later, NOT EXISTS { (u)-[:CITES]->() } AS end_point\nORDER BY depth, date, node\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per counted Document downstream of Document $id (it reaches $id along CITES within 6 hops): id, source, depth (shortest hops), date, headline, url and copies, ordered by depth, date and id, at most $limit rows",
+      "name": "downstream",
+      "params": [
+        "id",
+        "limit"
+      ],
+      "text": "// returns: one row per counted Document downstream of Document $id (it reaches $id along CITES within 6 hops): id, source, depth (shortest hops), date, headline, url and copies, ordered by depth, date and id, at most $limit rows\n// params: $id, $limit\n// mode: read\nMATCH p = (d:Document {id: $id})<-[:CITES]-{1,6}(x:Document {counted: true})\nWHERE x <> d\nWITH x, min(length(p)) AS depth\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(x)\nWITH x, depth, min(s.key) AS source\nRETURN x.id AS id, source, depth, x.date AS date, x.headline AS headline, x.url AS url, x.copies AS copies\nORDER BY depth, date, id\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per counted Document: id, source (the smallest key of the sources publishing it), source_name (that source's name, its key when it has no name), headline, date, copies, direct (distinct other counted documents with a CITES relationship to it), total (distinct other counted documents that reach it along CITES within 6 hops) and others (the other counted documents, the base of direct and total), ordered by total and direct descending, then id, at most $limit rows",
+      "name": "reach",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per counted Document: id, source (the smallest key of the sources publishing it), source_name (that source's name, its key when it has no name), headline, date, copies, direct (distinct other counted documents with a CITES relationship to it), total (distinct other counted documents that reach it along CITES within 6 hops) and others (the other counted documents, the base of direct and total), ordered by total and direct descending, then id, at most $limit rows\n// params: $limit\n// mode: read\nCALL () {\n  OPTIONAL MATCH (n:Document {counted: true})\n  RETURN count(n) - 1 AS others\n}\nMATCH (d:Document {counted: true})\nOPTIONAL MATCH (d)<-[:CITES]-(c:Document {counted: true})\nWHERE c <> d\nWITH others, d, count(DISTINCT c) AS direct\nOPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})\nWHERE y <> d\nWITH others, d, direct, count(DISTINCT y) AS total\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)\nWITH others, d, direct, total, s\nORDER BY s.key\nWITH others, d, direct, total, head(collect(s)) AS src\nRETURN d.id AS id, src.key AS source, coalesce(src.name, src.key) AS source_name, d.headline AS headline, d.date AS date, d.copies AS copies, direct, total, others\nORDER BY total DESC, direct DESC, id\nLIMIT $limit\n"
+    },
+    {
+      "header": "at most one row for Document $id: id, direct (distinct other counted documents with a CITES relationship to it) and total (distinct other counted documents that reach it along CITES within 6 hops)",
+      "name": "reach_of",
+      "params": [
+        "id"
+      ],
+      "text": "// returns: at most one row for Document $id: id, direct (distinct other counted documents with a CITES relationship to it) and total (distinct other counted documents that reach it along CITES within 6 hops)\n// params: $id\n// mode: read\nMATCH (d:Document {id: $id})\nOPTIONAL MATCH (d)<-[:CITES]-(c:Document {counted: true})\nWHERE c <> d\nWITH d, count(DISTINCT c) AS direct\nOPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})\nWHERE y <> d\nWITH d, direct, count(DISTINCT y) AS total\nRETURN d.id AS id, direct, total\n"
+    },
+    {
+      "header": "at most one row, a shortest CITES path of 1 to 6 hops from Document $from to the Document or Source whose id or key is $to: nodes (document ids or source keys, in path order), kinds (the CITES kind of each hop) and hops; no row means no such path",
+      "name": "shortest_path",
+      "params": [
+        "from",
+        "to"
+      ],
+      "text": "// returns: at most one row, a shortest CITES path of 1 to 6 hops from Document $from to the Document or Source whose id or key is $to: nodes (document ids or source keys, in path order), kinds (the CITES kind of each hop) and hops; no row means no such path\n// params: $from, $to\n// mode: read\nMATCH p = SHORTEST 1 (a:Document {id: $from})-[:CITES]->{1,6}(b WHERE b.id = $to OR b.key = $to)\nWITH p, length(p) AS hops\nRETURN hops, [n IN nodes(p) | coalesce(n.id, n.key)] AS nodes, [r IN relationships(p) | r.kind] AS kinds\nORDER BY hops\nLIMIT 1\n"
+    },
+    {
+      "header": "one row per outgoing CITES relationship of Document $id: to_label (Document or Source), to_id (document id or source key), kind, resolution, evidence, count, sentence_indexes and later, ordered by to_label, to_id and kind, at most $limit rows",
+      "name": "cites_from",
+      "params": [
+        "id",
+        "limit"
+      ],
+      "text": "// returns: one row per outgoing CITES relationship of Document $id: to_label (Document or Source), to_id (document id or source key), kind, resolution, evidence, count, sentence_indexes and later, ordered by to_label, to_id and kind, at most $limit rows\n// params: $id, $limit\n// mode: read\nMATCH (d:Document {id: $id})-[c:CITES]->(t)\nWITH c, t, CASE WHEN t:Document THEN 'Document' ELSE 'Source' END AS to_label\nRETURN to_label, CASE WHEN to_label = 'Document' THEN t.id ELSE t.key END AS to_id, c.kind AS kind,\n       c.resolution AS resolution, c.evidence AS evidence, c.count AS count,\n       c.sentence_indexes AS sentence_indexes, c.later AS later\nORDER BY to_label, to_id, kind\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per document-level CITES relationship (Document to Document) for the document view: from (citing document id), to (cited document id), kind, resolution, count and later (false when not recorded); ordered by from, to, kind, at most $limit rows",
+      "name": "citation_edges",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per document-level CITES relationship (Document to Document) for the document view: from (citing document id), to (cited document id), kind, resolution, count and later (false when not recorded); ordered by from, to, kind, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (a:Document)-[c:CITES]->(b:Document)\nRETURN a.id AS from, b.id AS to, c.kind AS kind, c.resolution AS resolution, coalesce(c.count, 1) AS count,\n       coalesce(c.later, false) AS later\nORDER BY from, to, kind\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Claim carried by a dated counted Document: key, label, first_date (earliest carrier date), first (the carriers dated first_date with the earliest timestamp among them, coalesce(published_at, date + 'T23:59:59Z'), several when they tie), same_day (the other carriers dated first_date, by timestamp then id) and carriers (the base: dated counted carriers); each item holds id, source, ts, how, copies, estimated, headline and url; ordered by first_date and key, at most $limit rows",
+      "name": "first_reporter",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Claim carried by a dated counted Document: key, label, first_date (earliest carrier date), first (the carriers dated first_date with the earliest timestamp among them, coalesce(published_at, date + 'T23:59:59Z'), several when they tie), same_day (the other carriers dated first_date, by timestamp then id) and carriers (the base: dated counted carriers); each item holds id, source, ts, how, copies, estimated, headline and url; ordered by first_date and key, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (c:Claim)<-[k:CARRIES]-(d:Document {counted: true})\nWHERE d.date IS NOT NULL\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)\nWITH c, k, d, s, coalesce(d.published_at, d.date + 'T23:59:59Z') AS ts\nORDER BY ts, d.id\nWITH c, min(d.date) AS first_date,\n     collect({id: d.id, source: s.key, ts: ts, how: k.how, copies: coalesce(d.copies, 0),\n              estimated: coalesce(d.date_estimated, false), headline: d.headline, url: d.url,\n              date: d.date}) AS items\nWITH c, first_date, items,\n     reduce(m = null, x IN items |\n            CASE WHEN x.date = first_date AND (m IS NULL OR x.ts < m) THEN x.ts ELSE m END) AS first_ts\nRETURN c.key AS key, c.label AS label, first_date,\n       [x IN items WHERE x.date = first_date AND x.ts = first_ts |\n        {id: x.id, source: x.source, ts: x.ts, how: x.how, copies: x.copies, estimated: x.estimated,\n         headline: x.headline, url: x.url}] AS first,\n       [x IN items WHERE x.date = first_date AND x.ts <> first_ts |\n        {id: x.id, source: x.source, ts: x.ts, how: x.how, copies: x.copies, estimated: x.estimated,\n         headline: x.headline, url: x.url}] AS same_day,\n       size(items) AS carriers\nORDER BY first_date, key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Claim carried by a dated counted Document: key, label, first_date (earliest carrier date), first_documents (ids of the counted carriers dated first_date) and end_points (ids or keys of the upstream end points those carriers reach along CITES within 6 hops), ordered by first_date and key, at most $limit rows",
+      "name": "origin",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Claim carried by a dated counted Document: key, label, first_date (earliest carrier date), first_documents (ids of the counted carriers dated first_date) and end_points (ids or keys of the upstream end points those carriers reach along CITES within 6 hops), ordered by first_date and key, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (c:Claim)<-[:CARRIES]-(d:Document {counted: true})\nWHERE d.date IS NOT NULL\nWITH c, min(d.date) AS first_date\nMATCH (c)<-[:CARRIES]-(d:Document {counted: true})\nWHERE d.date = first_date\nOPTIONAL MATCH (d)-[:CITES]->{1,6}(e)\nWHERE NOT EXISTS { (e)-[:CITES]->() }\nWITH c, first_date, d, coalesce(e.id, e.key) AS end_point\nORDER BY d.id, end_point\nWITH c, first_date, collect(DISTINCT d.id) AS first_documents, collect(DISTINCT end_point) AS end_points\nRETURN c.key AS key, c.label AS label, first_date, first_documents, end_points\nORDER BY first_date, key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Claim carried by a counted Document: key, label, documents (distinct counted documents carrying it), sources (distinct sources publishing them), documents_total (all counted documents, the base of documents), sources_total (all sources publishing counted documents, the base of sources), first_date (earliest carrier date, null when no carrier is dated), first_ids, first_sources and first_source_names (the dated carriers with the earliest timestamp, coalesce(published_at, date + 'T23:59:59Z'), several when they tie, by id); ordered by documents descending, then key, at most $limit rows",
+      "name": "claim_spread",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Claim carried by a counted Document: key, label, documents (distinct counted documents carrying it), sources (distinct sources publishing them), documents_total (all counted documents, the base of documents), sources_total (all sources publishing counted documents, the base of sources), first_date (earliest carrier date, null when no carrier is dated), first_ids, first_sources and first_source_names (the dated carriers with the earliest timestamp, coalesce(published_at, date + 'T23:59:59Z'), several when they tie, by id); ordered by documents descending, then key, at most $limit rows\n// params: $limit\n// mode: read\nCALL () {\n  OPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})\n  RETURN count(DISTINCT d) AS documents_total, count(DISTINCT s) AS sources_total\n}\nMATCH (c:Claim)<-[:CARRIES]-(d:Document {counted: true})\nOPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)\nWITH documents_total, sources_total, c, d, min(s.key) AS source, min(s.name) AS source_name\nWITH documents_total, sources_total, c, d, source, source_name,\n     CASE WHEN d.date IS NULL THEN null ELSE coalesce(d.published_at, d.date + 'T23:59:59Z') END AS ts\nORDER BY d.id\nWITH documents_total, sources_total, c,\n     count(DISTINCT d) AS documents, count(DISTINCT source) AS sources, min(d.date) AS first_date,\n     collect({id: d.id, source: source, name: source_name, date: d.date, ts: ts}) AS items\nWITH documents_total, sources_total, c, documents, sources, first_date, items,\n     reduce(m = null, x IN items |\n            CASE WHEN x.date = first_date AND (m IS NULL OR x.ts < m) THEN x.ts ELSE m END) AS first_ts\nWITH documents_total, sources_total, c, documents, sources, first_date,\n     [x IN items WHERE x.date = first_date AND x.ts = first_ts] AS first\nRETURN c.key AS key, c.label AS label, documents, sources, documents_total, sources_total, first_date,\n       [x IN first | x.id] AS first_ids, [x IN first | x.source] AS first_sources,\n       [x IN first | coalesce(x.name, x.source)] AS first_source_names\nORDER BY documents DESC, key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Claim carried by a counted Document: key, label, first_date, documents (distinct counted documents carrying it) and sources (distinct sources publishing them), ordered by key, at most $limit rows",
+      "name": "claim_reach",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Claim carried by a counted Document: key, label, first_date, documents (distinct counted documents carrying it) and sources (distinct sources publishing them), ordered by key, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (c:Claim)<-[:CARRIES]-(d:Document {counted: true})<-[:PUBLISHED]-(s:Source)\nWITH c, count(DISTINCT d) AS documents, count(DISTINCT s) AS sources\nRETURN c.key AS key, c.label AS label, c.first_date AS first_date, documents, sources\nORDER BY key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per CARRIES relationship: doc_id, claim (key), label, sentence_indexes, quotes and how, ordered by doc_id and claim",
+      "name": "claim_carriers",
+      "params": [],
+      "text": "// returns: one row per CARRIES relationship: doc_id, claim (key), label, sentence_indexes, quotes and how, ordered by doc_id and claim\n// params: none\n// mode: read\nMATCH (d:Document)-[k:CARRIES]->(c:Claim)\nRETURN d.id AS doc_id, c.key AS claim, c.label AS label, k.sentence_indexes AS sentence_indexes,\n       k.quotes AS quotes, k.how AS how\nORDER BY doc_id, claim\n"
+    },
+    {
+      "header": "one row per Source with a PageRank score or counted documents: key, name, region, in_corpus, own_pagerank, documents_pagerank (summed over the counted Documents it published), total, documents, total_d50, total_d95, total_unweighted and ranked (the number of such Sources, the base of the ranking); ordered by total descending, then key; at most $limit rows",
+      "name": "source_ranking",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Source with a PageRank score or counted documents: key, name, region, in_corpus, own_pagerank, documents_pagerank (summed over the counted Documents it published), total, documents, total_d50, total_d95, total_unweighted and ranked (the number of such Sources, the base of the ranking); ordered by total descending, then key; at most $limit rows\n// params: $limit\n// mode: read\nCALL () {\n  MATCH (r:Source)\n  OPTIONAL MATCH (r)-[:PUBLISHED]->(x:Document {counted: true})\n  WITH r, count(x) AS published\n  WHERE r.pagerank IS NOT NULL OR published > 0\n  RETURN count(r) AS ranked\n}\nMATCH (s:Source)\nOPTIONAL MATCH (s)-[:PUBLISHED]->(d:Document {counted: true})\nWITH ranked, s, count(d) AS documents,\n     sum(coalesce(d.pagerank, 0.0)) AS docs_main,\n     sum(coalesce(d.pagerank_d50, 0.0)) AS docs_d50,\n     sum(coalesce(d.pagerank_d95, 0.0)) AS docs_d95,\n     sum(coalesce(d.pagerank_unweighted, 0.0)) AS docs_unweighted\nWHERE s.pagerank IS NOT NULL OR documents > 0\nRETURN s.key AS key, s.name AS name, s.region AS region, s.in_corpus AS in_corpus,\n       coalesce(s.pagerank, 0.0) AS own_pagerank,\n       docs_main AS documents_pagerank,\n       coalesce(s.pagerank, 0.0) + docs_main AS total,\n       documents,\n       coalesce(s.pagerank_d50, 0.0) + docs_d50 AS total_d50,\n       coalesce(s.pagerank_d95, 0.0) + docs_d95 AS total_d95,\n       coalesce(s.pagerank_unweighted, 0.0) + docs_unweighted AS total_unweighted,\n       ranked\nORDER BY total DESC, key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Source cited by a counted Document, directly or through one of its documents, whether in the corpus or not: key, name, in_corpus, citing (distinct counted documents of other sources that cite it or one of its documents) and counted (all counted documents, the base of citing); rows with citing 0 left out; ordered by citing descending, then key, at most $limit rows",
+      "name": "source_citation_share",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Source cited by a counted Document, directly or through one of its documents, whether in the corpus or not: key, name, in_corpus, citing (distinct counted documents of other sources that cite it or one of its documents) and counted (all counted documents, the base of citing); rows with citing 0 left out; ordered by citing descending, then key, at most $limit rows\n// params: $limit\n// mode: read\nCALL () {\n  OPTIONAL MATCH (d:Document {counted: true})\n  RETURN count(d) AS counted\n}\nMATCH (s:Source)\nCALL (s) {\n  OPTIONAL MATCH (a:Document {counted: true})-[:CITES]->(s)\n  WHERE NOT EXISTS { (s)-[:PUBLISHED]->(a) }\n  RETURN collect(DISTINCT a.id) AS direct_ids\n}\nCALL (s) {\n  OPTIONAL MATCH (a:Document {counted: true})-[:CITES]->(:Document)<-[:PUBLISHED]-(s)\n  WHERE NOT EXISTS { (s)-[:PUBLISHED]->(a) }\n  RETURN collect(DISTINCT a.id) AS via_ids\n}\nWITH s, counted, direct_ids + [x IN via_ids WHERE NOT x IN direct_ids] AS ids\nWITH s, counted, size(ids) AS citing\nWHERE citing > 0\nRETURN s.key AS key, s.name AS name, coalesce(s.in_corpus, false) AS in_corpus, citing, counted\nORDER BY citing DESC, key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per Source that published counted Documents: key, name, region, kind, documents (the base), rated (documents with a tone, the base of median_tone), median_tone, carrying_edges (CARRIES edges of its documents, the base of the framing counts), asserted, hedged, denied, label, documents_with_loaded, documents_with_unnamed, citations_made (CITES edges from its counted documents), citations_received (CITES edges from counted documents to the source or its documents), pagerank (own score plus its counted documents' scores, null when none is ranked) and the completeness counts read_full, read_partial, unreadable and listed; ordered by key, at most $limit rows",
+      "name": "source_table",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per Source that published counted Documents: key, name, region, kind, documents (the base), rated (documents with a tone, the base of median_tone), median_tone, carrying_edges (CARRIES edges of its documents, the base of the framing counts), asserted, hedged, denied, label, documents_with_loaded, documents_with_unnamed, citations_made (CITES edges from its counted documents), citations_received (CITES edges from counted documents to the source or its documents), pagerank (own score plus its counted documents' scores, null when none is ranked) and the completeness counts read_full, read_partial, unreadable and listed; ordered by key, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})\nWITH s,\n     count(d) AS documents,\n     count(d.tone) AS rated,\n     percentileDisc(d.tone, 0.5) AS median_tone,\n     sum(CASE WHEN coalesce(d.loaded_words_total, 0) > 0 THEN 1 ELSE 0 END) AS documents_with_loaded,\n     sum(CASE WHEN coalesce(d.unnamed_sources, 0) > 0 THEN 1 ELSE 0 END) AS documents_with_unnamed,\n     count(d.pagerank) AS ranked_documents,\n     sum(coalesce(d.pagerank, 0.0)) AS documents_pagerank\nCALL (s) {\n  OPTIONAL MATCH (s)-[:PUBLISHED]->(:Document {counted: true})-[k:CARRIES]->(:Claim)\n  RETURN count(k) AS carrying_edges,\n         sum(CASE WHEN k.how = 'asserted' THEN 1 ELSE 0 END) AS asserted,\n         sum(CASE WHEN k.how = 'hedged' THEN 1 ELSE 0 END) AS hedged,\n         sum(CASE WHEN k.how = 'denied' THEN 1 ELSE 0 END) AS denied,\n         sum(CASE WHEN k.how = 'label' THEN 1 ELSE 0 END) AS label\n}\nCALL (s) {\n  OPTIONAL MATCH (s)-[:PUBLISHED]->(:Document {counted: true})-[c:CITES]->()\n  RETURN count(c) AS citations_made\n}\nCALL (s) {\n  OPTIONAL MATCH (:Document {counted: true})-[c:CITES]->(s)\n  RETURN count(c) AS received_by_source\n}\nCALL (s) {\n  OPTIONAL MATCH (:Document {counted: true})-[c:CITES]->(:Document)<-[:PUBLISHED]-(s)\n  RETURN count(c) AS received_by_documents\n}\nRETURN s.key AS key, s.name AS name, s.region AS region, s.kind AS kind,\n       documents, rated, median_tone,\n       carrying_edges, asserted, hedged, denied, label,\n       documents_with_loaded, documents_with_unnamed,\n       citations_made, received_by_source + received_by_documents AS citations_received,\n       CASE WHEN s.pagerank IS NULL AND ranked_documents = 0 THEN null\n            ELSE coalesce(s.pagerank, 0.0) + documents_pagerank END AS pagerank,\n       coalesce(s.read_full, 0) AS read_full, coalesce(s.read_partial, 0) AS read_partial,\n       coalesce(s.unreadable, 0) AS unreadable, coalesce(s.listed, 0) AS listed\nORDER BY key\nLIMIT $limit\n"
+    },
+    {
+      "header": "one row per date and Source of dated counted Documents: date, source, documents (the base) and estimated (those with an estimated date); ordered by date, then source, at most $limit rows",
+      "name": "timeline_daily",
+      "params": [
+        "limit"
+      ],
+      "text": "// returns: one row per date and Source of dated counted Documents: date, source, documents (the base) and estimated (those with an estimated date); ordered by date, then source, at most $limit rows\n// params: $limit\n// mode: read\nMATCH (s:Source)-[:PUBLISHED]->(d:Document {counted: true})\nWHERE d.date IS NOT NULL\nRETURN d.date AS date, s.key AS source,\n       count(d) AS documents,\n       sum(CASE WHEN coalesce(d.date_estimated, false) THEN 1 ELSE 0 END) AS estimated\nORDER BY date, source\nLIMIT $limit\n"
+    }
+  ],
+  "schema": [
+    {
+      "name": "01_source_key",
+      "text": "// does: creates the uniqueness constraint on Source.key\n// params: none\n// mode: write\nCREATE CONSTRAINT source_key IF NOT EXISTS FOR (s:Source) REQUIRE s.key IS UNIQUE\n"
+    },
+    {
+      "name": "02_document_id",
+      "text": "// does: creates the uniqueness constraint on Document.id\n// params: none\n// mode: write\nCREATE CONSTRAINT document_id IF NOT EXISTS FOR (d:Document) REQUIRE d.id IS UNIQUE\n"
+    },
+    {
+      "name": "03_claim_key",
+      "text": "// does: creates the uniqueness constraint on Claim.key\n// params: none\n// mode: write\nCREATE CONSTRAINT claim_key IF NOT EXISTS FOR (c:Claim) REQUIRE c.key IS UNIQUE\n"
+    },
+    {
+      "name": "04_run_id",
+      "text": "// does: creates the uniqueness constraint on Run.id\n// params: none\n// mode: write\nCREATE CONSTRAINT run_id IF NOT EXISTS FOR (r:Run) REQUIRE r.id IS UNIQUE\n"
+    },
+    {
+      "name": "05_document_url",
+      "text": "// does: creates the lookup index on Document.canonical_url\n// params: none\n// mode: write\nCREATE INDEX document_url IF NOT EXISTS FOR (d:Document) ON (d.canonical_url)\n"
+    },
+    {
+      "name": "06_document_text",
+      "text": "// does: creates the full-text index document_text on Document.headline and Document.summary\n// params: none\n// mode: write\nCREATE FULLTEXT INDEX document_text IF NOT EXISTS FOR (d:Document) ON EACH [d.headline, d.summary]\n"
+    },
+    {
+      "name": "07_claim_text",
+      "text": "// does: creates the full-text index claim_text on Claim.label\n// params: none\n// mode: write\nCREATE FULLTEXT INDEX claim_text IF NOT EXISTS FOR (c:Claim) ON EACH [c.label]\n"
+    },
+    {
+      "name": "09_statement_key",
+      "text": "// does: creates the uniqueness constraint on Statement.key\n// params: none\n// mode: write\nCREATE CONSTRAINT statement_key IF NOT EXISTS FOR (st:Statement) REQUIRE st.key IS UNIQUE\n"
+    }
+  ],
+  "version": 1
+}

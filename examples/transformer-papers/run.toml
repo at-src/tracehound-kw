@@ -1,0 +1,71 @@
+# tracehound run configuration
+[run]
+name = "transformer-papers"
+adapter = "papers"
+topic = "How the Transformer paper drew on earlier work and was taken up"
+project_url = "https://github.com/at-src/tracehound"
+
+[subject]
+name = "Transformer"
+aliases = ["self-attention"]
+
+[window]
+start = 1990-01-01
+end = 2026-11-25
+timezone = "UTC"
+
+[sources]
+include = ["openalex"]
+dir = "C:\\hc\\tracehound\\sources"
+
+[collect]
+max_pages_per_source = 500
+max_listing_pages_per_source = 200
+max_response_bytes = 5000000
+max_listing_bytes = 20000000
+max_redirects = 5
+max_sitemap_depth = 2
+timeout_seconds = 20.0
+default_min_interval_seconds = 2.0
+max_retries = 3
+max_hosts_in_parallel = 4
+min_full_text_chars = 600
+archive_fallback = false
+max_search_pages_per_source = 20
+max_archive_requests_per_source = 200
+archive_min_interval_seconds = 5.0
+
+[relevance]
+min_mentions = 1
+headline_counts_double = true
+keywords_any = []
+listing_prefilter = true
+
+[primary]
+domains = []
+urls = []
+
+
+[language]
+loaded_words = []
+
+[report]
+max_findings = 6
+min_n = 10
+summary_words = 60
+
+[link_list]
+add_missing = false
+
+[model]
+provider = "agent"
+tone_batch_size = 50
+claim_groups_per_call = 20
+samples_per_group = 5
+
+[adapter]
+seeds = ["arxiv:1706.03762"]
+follow_references = 1
+follow_citations = 1
+max_references = 12
+max_citing = 15

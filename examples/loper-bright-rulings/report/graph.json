@@ -1,0 +1,1708 @@
+{
+  "nodes": [
+    {
+      "key": "d-092a73a7f72df6fc",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10690433/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-10-01",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10690433",
+          "courtlistener:opinion:11157020"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Tricoche Matos y otra v. Luis Freire Div. of K.M.A. Associates of PR, Inc.",
+        "headline_rebuilt": false,
+        "id": "d-092a73a7f72df6fc",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "EN EL TRIBUNAL SUPREMO DE PUERTO RICO Michael Tricoche Matos y Nordelys Rivera Carmona Certiorari Recurridos 2025 TSPR 92 v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10690433/",
+        "venue": "2025 TSPR 92",
+        "word_count": 44
+      }
+    },
+    {
+      "key": "d-093adbac976d4505",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "White",
+          "Rehnquist",
+          "Powell",
+          "O'Connor"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/110991/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1983-06-24",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:110991",
+          "courtlistener:opinion:9429294"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Motor Vehicle Mfrs. Assn. of United States, Inc. v. State Farm Mut. Automobile Ins. Co.",
+        "headline_rebuilt": false,
+        "id": "d-093adbac976d4505",
+        "pagerank": 0.05122547854643625,
+        "pagerank_d50": 0.04951358604552354,
+        "pagerank_d95": 0.05166084485734018,
+        "pagerank_unweighted": 0.05122547854643625,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Justice White delivered the opinion of the Court.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/110991/",
+        "venue": "77 L. Ed. 2d 443, 103 S. Ct. 2856, 463 U.S. 29, 1983 U.S. LEXIS 84, 51 U.S.L.W. 4953, 13 Envtl. L. Rep. (Envtl. Law Inst.) 20672",
+        "word_count": 56
+      }
+    },
+    {
+      "key": "d-10f024158ccd8d09",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Jackson"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/104034/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1944-12-04",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:104034",
+          "courtlistener:opinion:104034"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Skidmore v. Swift & Co.",
+        "headline_rebuilt": false,
+        "id": "d-10f024158ccd8d09",
+        "pagerank": 0.13374737430059508,
+        "pagerank_d50": 0.09547131835042838,
+        "pagerank_d95": 0.14479272791089368,
+        "pagerank_unweighted": 0.13374737430059508,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "323 U.S. 134 (1944) SKIDMORE ET AL. v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/104034/",
+        "venue": "323 U.S. 134, 65 S. Ct. 161, 89 L. Ed. 124, 1944 U.S. LEXIS 1253",
+        "word_count": 53
+      }
+    },
+    {
+      "key": "d-11fa7dc28cb67298",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Brett Kavanaugh"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/10594741/",
+        "copies": 2,
+        "copy_sources": [
+          "courtlistener"
+        ],
+        "copy_urls": [
+          "https://www.courtlistener.com/opinion/10382235/",
+          "https://www.courtlistener.com/opinion/10614321/"
+        ],
+        "counted": true,
+        "date": "2025-05-29",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10594741",
+          "courtlistener:opinion:11061329"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Seven County Infrastructure Coalition v. Eagle County",
+        "headline_rebuilt": false,
+        "id": "d-11fa7dc28cb67298",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "(Slip Opinion) OCTOBER TERM, 2024 1 Syllabus NOTE: Where it is feasible, a syllabus (headnote) will be released, as is being done in connection with this case, at the time the opinion is issued.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10594741/",
+        "venue": "605 U.S. 168",
+        "word_count": 65
+      }
+    },
+    {
+      "key": "d-1a585896f54da510",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10605299/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-06-16",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10605299",
+          "courtlistener:opinion:11071887"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Rene Lemus-Escobar v. Pamela Bondi",
+        "headline_rebuilt": false,
+        "id": "d-1a585896f54da510",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "FOR PUBLICATION UNITED STATES COURT OF APPEALS FOR THE NINTH CIRCUIT RENE LEMUS-ESCOBAR, Nos. 18-73423 19-71892 Petitioner, v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10605299/",
+        "venue": "140 F.4th 1079",
+        "word_count": 30
+      }
+    },
+    {
+      "key": "d-2ab95a12fc8e6c9f",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Scaliadelivered",
+          "Alito"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/2812210/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2015-06-26",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:2812210",
+          "courtlistener:opinion:9808711"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Johnson v. United States",
+        "headline_rebuilt": false,
+        "id": "d-2ab95a12fc8e6c9f",
+        "pagerank": 0.03992515258224544,
+        "pagerank_d50": 0.04092586380436479,
+        "pagerank_d95": 0.03993751367980311,
+        "pagerank_unweighted": 0.03992515258224544,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Justice SCALIAdelivered the opinion of the Court.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/2812210/",
+        "venue": "576 U.S. 591, 135 S. Ct. 2551, 192 L. Ed. 2d 569, 2015 U.S. LEXIS 4251, 83 U.S.L.W. 4576, 25 Fla. L. Weekly Fed. S 459",
+        "word_count": 64
+      }
+    },
+    {
+      "key": "d-3a674004c73f9ddf",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Stevens",
+          "Marshall",
+          "Rehnquist",
+          "O'Connor"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/111221/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1984-06-25",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:111221",
+          "courtlistener:opinion:111221"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Chevron U. S. A. Inc. v. Natural Resources Defense Council, Inc.",
+        "headline_rebuilt": false,
+        "id": "d-3a674004c73f9ddf",
+        "pagerank": 0.07606265332266787,
+        "pagerank_d50": 0.0665101196484775,
+        "pagerank_d95": 0.07816045803858579,
+        "pagerank_unweighted": 0.07606265332266787,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 3,
+        "summary": "467 U.S. 837 (1984) CHEVRON U. S. A. INC. v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/111221/",
+        "venue": "81 L. Ed. 2d 694, 104 S. Ct. 2778, 467 U.S. 837, 1984 U.S. LEXIS 118, 14 Envtl. L. Rep. (Envtl. Law Inst.) 20507, 52 U.S.L.W. 4845, 21 ERC (BNA) 1049",
+        "word_count": 50
+      }
+    },
+    {
+      "key": "d-3bbfc594873f5bb8",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Frankfurter",
+          "Black",
+          "Douglas"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/104856/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1951-02-26",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:104856",
+          "courtlistener:opinion:104856"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Universal Camera Corp. v. National Labor Relations Board",
+        "headline_rebuilt": false,
+        "id": "d-3bbfc594873f5bb8",
+        "pagerank": 0.03992515258224544,
+        "pagerank_d50": 0.04092586380436479,
+        "pagerank_d95": 0.03993751367980311,
+        "pagerank_unweighted": 0.03992515258224544,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "340 U.S. 474 (1951) UNIVERSAL CAMERA CORP. v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/104856/",
+        "venue": "95 L. Ed. 2d 456, 71 S. Ct. 456, 340 U.S. 474, 1951 U.S. LEXIS 2428, 95 L. Ed. 456, 27 L.R.R.M. (BNA) 2373",
+        "word_count": 51
+      }
+    },
+    {
+      "key": "d-4920e6380104f48e",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Brett Kavanaugh"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/10776818/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-06-27",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10776818",
+          "courtlistener:opinion:11243405"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Kennedy v. Braidwood Management, Inc.",
+        "headline_rebuilt": false,
+        "id": "d-4920e6380104f48e",
+        "pagerank": 0.034122552910158956,
+        "pagerank_d50": 0.04007603712325382,
+        "pagerank_d95": 0.03249625133507246,
+        "pagerank_unweighted": 0.034122552910158956,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "PRELIMINARY PRINT Volume 606 U. S. Part 2 Pages 748–830 OFFICIAL REPORTS OF THE SUPREME COURT June 27, 2025 Page Proof Pending Publication REBECCA A. WOMELDORF reporter of decisions NOTICE: This preliminary print is subject to formal revision before the bound volume is published.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10776818/",
+        "venue": "606 U.S. 748",
+        "word_count": 46
+      }
+    },
+    {
+      "key": "d-6e29ff06d1d0a853",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Elana Kagan"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/10776820/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-06-27",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10776820",
+          "courtlistener:opinion:11243407"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "FCC v. Consumers' Research",
+        "headline_rebuilt": false,
+        "id": "d-6e29ff06d1d0a853",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "PRELIMINARY PRINT Volume 606 U. S. Part 2 Pages 656–747 OFFICIAL REPORTS OF THE SUPREME COURT June 27, 2025 Page Proof Pending Publication REBECCA A. WOMELDORF reporter of decisions NOTICE: This preliminary print is subject to formal revision before the bound volume is published.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10776820/",
+        "venue": "606 U.S. 656",
+        "word_count": 46
+      }
+    },
+    {
+      "key": "d-83a65100bf3cd605",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Alito"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/903985/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2013-06-17",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:903985",
+          "courtlistener:opinion:9515843"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Alleyne v. United States",
+        "headline_rebuilt": false,
+        "id": "d-83a65100bf3cd605",
+        "pagerank": 0.03992515258224544,
+        "pagerank_d50": 0.04092586380436479,
+        "pagerank_d95": 0.03993751367980311,
+        "pagerank_unweighted": 0.03992515258224544,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "I Petitioner Allen Ryan Alleyne and an accomplice devised a plan to rob a store manager as he drove the store's daily deposits to a local bank.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/903985/",
+        "venue": "186 L. Ed. 2d 314, 133 S. Ct. 2151, 2013 U.S. LEXIS 4543, 570 U.S. 99, 81 U.S.L.W. 4444, 24 Fla. L. Weekly Fed. S 310, 2013 WL 2922116",
+        "word_count": 67
+      }
+    },
+    {
+      "key": "d-8eb97670c54696fb",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Scalia",
+          "Stevens",
+          "Rehnquist",
+          "O'Connor",
+          "Souter",
+          "Ginsburg",
+          "Scaua",
+          "Kennedy",
+          "Thomas",
+          "Blackmun"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/117841/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1994-04-26",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:117841",
+          "courtlistener:opinion:9432987"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Landgraf v. USI Film Products",
+        "headline_rebuilt": false,
+        "id": "d-8eb97670c54696fb",
+        "pagerank": 0.03992515258224544,
+        "pagerank_d50": 0.04092586380436479,
+        "pagerank_d95": 0.03993751367980311,
+        "pagerank_unweighted": 0.03992515258224544,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Justice Stevens delivered the opinion óf the Court.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/117841/",
+        "venue": "128 L. Ed. 2d 229, 114 S. Ct. 1483, 511 U.S. 244, 1994 U.S. LEXIS 3292",
+        "word_count": 79
+      }
+    },
+    {
+      "key": "d-8f4a00d65f991842",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10669471/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-09-05",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10669471",
+          "courtlistener:opinion:11136058"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Yajure Hurtado",
+        "headline_rebuilt": false,
+        "id": "d-8f4a00d65f991842",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Based on the plain language of section 235(b)(2)(A) of the Immigration and Nationality Act, 8 U.S.C. § 1225(b)(2)(A) (2018), Immigration Judges lack authority to hear bond requests or to grant bond to aliens who are present in the United States without admission.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10669471/",
+        "venue": "29 I. & N. Dec. 216",
+        "word_count": 96
+      }
+    },
+    {
+      "key": "d-9145688504873310",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/84759/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1803-02-24",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:84759",
+          "courtlistener:opinion:84759"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Marbury v. Madison",
+        "headline_rebuilt": false,
+        "id": "d-9145688504873310",
+        "pagerank": 0.04837685470998942,
+        "pagerank_d50": 0.04647210108542142,
+        "pagerank_d95": 0.04904751894840187,
+        "pagerank_unweighted": 0.04837685470998942,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "5 U.S. 137 (____) 1 Cranch 137 WILLIAM MARBURY v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/84759/",
+        "venue": "5 U.S. 137, 2 L. Ed. 60, 1 Cranch 137, 1803 U.S. LEXIS 352",
+        "word_count": 58
+      }
+    },
+    {
+      "key": "d-a0a2769816cfe587",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Barron",
+          "Rikelman"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/10358296/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-03-19",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10358296",
+          "courtlistener:opinion:11536706"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Duarte De Martinez v. Bondi",
+        "headline_rebuilt": false,
+        "id": "d-a0a2769816cfe587",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "BARRON, Chief Judge.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10358296/",
+        "venue": "132 F.4th 74",
+        "word_count": 71
+      }
+    },
+    {
+      "key": "d-c830ea1e17422752",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Marshall"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/85272/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "1819-03-18",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:85272",
+          "courtlistener:opinion:85272"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "M'culloch v. State of Maryland",
+        "headline_rebuilt": false,
+        "id": "d-c830ea1e17422752",
+        "pagerank": 0.04745870322503931,
+        "pagerank_d50": 0.046651011965137296,
+        "pagerank_d95": 0.04775306779816116,
+        "pagerank_unweighted": 0.04745870322503931,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Mr. Chief Justice Marshall delivered the opinion of the Court.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/85272/",
+        "venue": "17 U.S. 316, 4 L. Ed. 579, 4 Wheat. 316, 1819 U.S. LEXIS 320",
+        "word_count": 56
+      }
+    },
+    {
+      "key": "d-cc25caeb4fd002f8",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "Stevens",
+          "Scalia",
+          "Souter",
+          "Thomas",
+          "Ginsburg",
+          "O'Connor",
+          "Rehnquist",
+          "Kennedy",
+          "Breyer"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/118381/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2000-06-26",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:118381",
+          "courtlistener:opinion:9433986"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Apprendi v. New Jersey",
+        "headline_rebuilt": false,
+        "id": "d-cc25caeb4fd002f8",
+        "pagerank": 0.03992515258224544,
+        "pagerank_d50": 0.04092586380436479,
+        "pagerank_d95": 0.03993751367980311,
+        "pagerank_unweighted": 0.03992515258224544,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "Justice Stevens delivered the opinion of the Court.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/118381/",
+        "venue": "147 L. Ed. 2d 435, 120 S. Ct. 2348, 530 U.S. 466, 2000 U.S. LEXIS 4304",
+        "word_count": 67
+      }
+    },
+    {
+      "key": "d-df63a28d38184fed",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10593034/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-05-27",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10593034",
+          "courtlistener:opinion:11059622"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "United States v. Kelli Prather",
+        "headline_rebuilt": false,
+        "id": "d-df63a28d38184fed",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "RECOMMENDED FOR PUBLICATION Pursuant to Sixth Circuit I.O.P. 32.1(b) File Name: 25a0138p.06 UNITED STATES COURT OF APPEALS FOR THE SIXTH CIRCUIT ┐ UNITED STATES OF AMERICA, │ Plain",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10593034/",
+        "venue": "138 F.4th 963",
+        "word_count": 28
+      }
+    },
+    {
+      "key": "d-dff942cc8a03fa9c",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10592147/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-05-21",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10592147",
+          "courtlistener:opinion:11058735"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Vázquez y otro v. Consejo de Titulares y Junta de Directores del Condominio Los Corales y otros",
+        "headline_rebuilt": false,
+        "id": "d-dff942cc8a03fa9c",
+        "pagerank": 0.03977271589225436,
+        "pagerank_d50": 0.044369898243833195,
+        "pagerank_d95": 0.038357916923840996,
+        "pagerank_unweighted": 0.03977271589225436,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "EN EL TRIBUNAL SUPREMO DE PUERTO RICO Rolando Vázquez y/o Héctor L. Torres Recurridos v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10592147/",
+        "venue": "2025 TSPR 56",
+        "word_count": 42
+      }
+    },
+    {
+      "key": "d-ecd06001dbab0ffb",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [
+          "John G. Roberts"
+        ],
+        "canonical_url": "https://www.courtlistener.com/opinion/9986254/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2024-06-28",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:9986254",
+          "courtlistener:opinion:10452863"
+        ],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Loper Bright Enterprises v. Raimondo",
+        "headline_rebuilt": false,
+        "id": "d-ecd06001dbab0ffb",
+        "pagerank": 0.15689588604271093,
+        "pagerank_d50": 0.13149949681625034,
+        "pagerank_d95": 0.1605980680549727,
+        "pagerank_unweighted": 0.15689588604271093,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "(Slip Opinion) OCTOBER TERM, 2023 1 Syllabus NOTE: Where it is feasible, a syllabus (headnote) will be released, as is being done in connection with this case, at the time the opinion is issued.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/9986254/",
+        "venue": "603 U.S. 369",
+        "word_count": 65
+      }
+    },
+    {
+      "key": "d-f462d375a5ef6a28",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://www.courtlistener.com/opinion/10748362/",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2025-12-01",
+        "date_estimated": false,
+        "external_ids": [
+          "courtlistener:cluster:10748362",
+          "courtlistener:opinion:11214947"
+        ],
+        "found_by": "citation",
+        "generation": 1,
+        "headline": "Departamento de Asuntos del Consumidor v. Luma Energy, LLC y otros",
+        "headline_rebuilt": false,
+        "id": "d-f462d375a5ef6a28",
+        "pagerank": 0.026589002267365082,
+        "pagerank_d50": 0.03435088896248131,
+        "pagerank_d95": 0.02468069721671441,
+        "pagerank_unweighted": 0.026589002267365082,
+        "profile": "courtlistener",
+        "status": "ok",
+        "subject_mentions": 0,
+        "summary": "EN EL TRIBUNAL SUPREMO DE PUERTO RICO Departamento de Asuntos del Consumidor Peticionario v.",
+        "text_status": "partial",
+        "type": "opinion",
+        "url": "https://www.courtlistener.com/opinion/10748362/",
+        "venue": "2025 TSPR 126",
+        "word_count": 54
+      }
+    },
+    {
+      "key": "loper-bright-rulings-g0001",
+      "label": "Run",
+      "properties": {
+        "adapter": "courts",
+        "aliases": [
+          "deference"
+        ],
+        "analyses_ran": [
+          "citations",
+          "claims",
+          "resolution",
+          "rank"
+        ],
+        "analyses_skipped": "{\"language\": \"language applies to news and posts; this run uses courts\", \"tone\": \"tone applies to news and posts; this run uses courts\"}",
+        "archive_fallback": false,
+        "claims_failed_batches": 0,
+        "claims_unnamed_groups": 2,
+        "config_sha256": "c615c5241e34c78f25ef563bb5457595934fad860b6e53da059d8e4777a1e67f",
+        "created_at": "2026-11-27T00:00:05.299861Z",
+        "credits_resolved": 0,
+        "credits_unresolved": 0,
+        "documents_archived": 0,
+        "domain": "courts",
+        "generation": 1,
+        "id": "loper-bright-rulings-g0001",
+        "model_failed_batches": 0,
+        "model_failed_batches_total": 0,
+        "model_input_tokens": 0,
+        "model_input_tokens_total": 0,
+        "model_output_tokens": 0,
+        "model_output_tokens_total": 0,
+        "model_provider": "agent",
+        "model_requests": 0,
+        "model_requests_total": 0,
+        "model_tokens_estimated": false,
+        "name": "loper-bright-rulings",
+        "new_documents": 21,
+        "pagerank_agreement": "[{\"level\": \"sources\", \"n\": 6, \"spearman\": 1.0, \"variant\": \"d50\"}, {\"level\": \"documents\", \"n\": 21, \"spearman\": 0.9777158774373259, \"variant\": \"d50\"}, {\"level\": \"sources\", \"n\": 6, \"spearman\": 1.0, \"variant\": \"d95\"}, {\"level\": \"documents\", \"n\": 21, \"spearman\": 1.0, \"variant\": \"d95\"}, {\"level\": \"sources\", \"n\": 6, \"spearman\": 1.0, \"variant\": \"unweighted\"}, {\"level\": \"documents\", \"n\": 21, \"spearman\": 1.0, \"variant\": \"unweighted\"}]",
+        "pagerank_converged": true,
+        "pagerank_final_delta": 6.111187944579655e-11,
+        "pagerank_iterations": 31,
+        "pagerank_variants": "{\"d50\": {\"converged\": true, \"damping\": 0.5, \"final_delta\": 9.366331321647436e-11, \"iterations\": 18, \"weighted\": true}, \"d95\": {\"converged\": true, \"damping\": 0.95, \"final_delta\": 6.996087043020793e-11, \"iterations\": 36, \"weighted\": true}, \"main\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 6.111187944579655e-11, \"iterations\": 31, \"weighted\": true}, \"unweighted\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 6.111187944579655e-11, \"iterations\": 31, \"weighted\": false}}",
+        "relate_version": "1.3.0",
+        "seed_listed": 0,
+        "seed_read": 0,
+        "seed_unreadable": 0,
+        "seed_urls": [],
+        "subject": "Chevron",
+        "timezone": "UTC",
+        "tone_failed_batches": 0,
+        "tone_rated_by_three": 0,
+        "topic": "How Loper Bright drew on earlier rulings on agency deference and was cited after",
+        "tracehound_version": "0.1.0",
+        "window_end": "2026-11-25",
+        "window_start": "1800-01-01"
+      }
+    },
+    {
+      "key": "court_bia",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_bia",
+        "kind": "court",
+        "name": "Board of Immigration Appeals",
+        "region": "US"
+      }
+    },
+    {
+      "key": "court_ca1",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_ca1",
+        "kind": "court",
+        "name": "Court of Appeals for the First Circuit",
+        "region": "US"
+      }
+    },
+    {
+      "key": "court_ca6",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_ca6",
+        "kind": "court",
+        "name": "Court of Appeals for the Sixth Circuit",
+        "region": "US"
+      }
+    },
+    {
+      "key": "court_ca9",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_ca9",
+        "kind": "court",
+        "name": "Court of Appeals for the Ninth Circuit",
+        "region": "US"
+      }
+    },
+    {
+      "key": "court_prsupreme",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_prsupreme",
+        "kind": "court",
+        "name": "Supreme Court of Puerto Rico",
+        "region": "US"
+      }
+    },
+    {
+      "key": "court_scotus",
+      "label": "Source",
+      "properties": {
+        "access_note": "",
+        "access_status": "open",
+        "in_corpus": true,
+        "key": "court_scotus",
+        "kind": "court",
+        "name": "Supreme Court of the United States",
+        "region": "US"
+      }
+    },
+    {
+      "key": "courtlistener",
+      "label": "Source",
+      "properties": {
+        "access_note": "US federal and state courts. Needs the user's own free API token in an environment variable. Rulings are read from search results: syllabus and opinion snippets, not the full opinion text.",
+        "access_status": "partial",
+        "archive_fallback": false,
+        "archive_missed": 0,
+        "attempted": 23,
+        "copies": 2,
+        "discovery": "[{\"candidates_added\": 1, \"entries_seen\": 1, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": []}, {\"candidates_added\": 10, \"entries_seen\": 10, \"listings_failed\": 0, \"listings_tried\": 14, \"method\": \"references\", \"notes\": []}, {\"candidates_added\": 12, \"entries_seen\": 12, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"citing\", \"notes\": []}]",
+        "estimated_dates": 0,
+        "extracted": 23,
+        "found_by_counts": "{\"citation\": 20, \"seed\": 1}",
+        "in_corpus": true,
+        "key": "courtlistener",
+        "kind": "index",
+        "listed": 368,
+        "name": "CourtListener",
+        "not_relevant": 0,
+        "read_archived": 0,
+        "read_full": 0,
+        "read_partial": 21,
+        "region": "US",
+        "skipped_cap": 345,
+        "skipped_known": 0,
+        "skipped_prefilter": 0,
+        "skipped_window": 0,
+        "skipped_window_after_extraction": 0,
+        "undated": 0,
+        "unreadable": 0,
+        "unreadable_reasons": "{}"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from_key": "d-092a73a7f72df6fc",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-092a73a7f72df6fc",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:11058735",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-dff942cc8a03fa9c",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-092a73a7f72df6fc",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11fa7dc28cb67298",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9429294",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-093adbac976d4505",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-11fa7dc28cb67298",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-1a585896f54da510",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-1a585896f54da510",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:111221",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-1a585896f54da510",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-3a674004c73f9ddf",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-4920e6380104f48e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:111221",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-4920e6380104f48e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-6e29ff06d1d0a853",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:11243405",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-4920e6380104f48e",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-6e29ff06d1d0a853",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:85272",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c830ea1e17422752",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-6e29ff06d1d0a853",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-8f4a00d65f991842",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-a0a2769816cfe587",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-df63a28d38184fed",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-dff942cc8a03fa9c",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-dff942cc8a03fa9c",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:111221",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-dff942cc8a03fa9c",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:84759",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9145688504873310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-dff942cc8a03fa9c",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9429294",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-093adbac976d4505",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9808711",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-2ab95a12fc8e6c9f",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:111221",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104856",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3bbfc594873f5bb8",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9515843",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-83a65100bf3cd605",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9432987",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-8eb97670c54696fb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:84759",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-9145688504873310",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:85272",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c830ea1e17422752",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-ecd06001dbab0ffb",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:9433986",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-cc25caeb4fd002f8",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f462d375a5ef6a28",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:104034",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f462d375a5ef6a28",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:111221",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f462d375a5ef6a28",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:11058735",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-dff942cc8a03fa9c",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-f462d375a5ef6a28",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "courtlistener:opinion:10452863",
+        "kind": "reference",
+        "later": false,
+        "resolution": "external_id",
+        "sentence_indexes": []
+      },
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "court_bia",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-8f4a00d65f991842",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_ca1",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-a0a2769816cfe587",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_ca6",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-df63a28d38184fed",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_ca9",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-1a585896f54da510",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_prsupreme",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-092a73a7f72df6fc",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_prsupreme",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-dff942cc8a03fa9c",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_prsupreme",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-f462d375a5ef6a28",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-093adbac976d4505",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-10f024158ccd8d09",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-11fa7dc28cb67298",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-2ab95a12fc8e6c9f",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-3a674004c73f9ddf",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-3bbfc594873f5bb8",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-4920e6380104f48e",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-6e29ff06d1d0a853",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-83a65100bf3cd605",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-8eb97670c54696fb",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-9145688504873310",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-c830ea1e17422752",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-cc25caeb4fd002f8",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "court_scotus",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-ecd06001dbab0ffb",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    }
+  ],
+  "run": "loper-bright-rulings-g0001",
+  "schema_version": 3
+}
