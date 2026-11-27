@@ -99,7 +99,7 @@ _DELETE = object()
 
 
 @pytest.mark.parametrize("change, field", [
-    (_set("kind", "blog"), "kind"),
+    (_set("kind", "podcast network"), "kind"),
     (_set("domains", []), "domains"),
     (_set("discovery.article_url_pattern", "(unclosed"), "discovery.article_url_pattern"),
     (lambda raw: {**raw, "discovery": {"rss": []}}, "discovery"),
