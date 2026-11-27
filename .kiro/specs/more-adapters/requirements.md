@@ -14,6 +14,11 @@ This document is an outline. Each adapter will be specified in detail, with its 
 - **Wikipedia_Adapter**: An adapter for Wikipedia articles and the references they cite.
 - **Files_Adapter**: An adapter that reads documents, sources, citations and optional claims and tone from plain JSON Lines files.
 - **Access_Token**: A credential a user obtains from a data service and supplies through an environment variable; tracehound never ships one.
+- **Shared_References**: For two documents, the documents and sources that both cite (bibliographic coupling).
+- **Co_Citation**: For two documents, the counted documents that cite both.
+- **Citation_Purpose**: The reasons a citing paper gives for a reference, as labelled by the Semantic Scholar Academic Graph API: `background`, `methodology` or `result`, possibly several, possibly none.
+- **Reliance_Citation**: A `CITES` relationship whose Citation_Purpose includes `methodology` or `result`.
+- **Purpose_Lookup**: The papers adapter step that reads Citation_Purpose and the citing sentences from the Semantic Scholar Academic Graph API.
 
 ## Requirements
 
@@ -77,6 +82,41 @@ This document is an outline. Each adapter will be specified in detail, with its 
 2. THE agent skill SHALL tell the agent to read the terms page, state the limits and the time they imply to the user, and set `min_interval_seconds`, `max_per_hour` and `max_per_run` in the run's `[adapter]` table only as the user confirms.
 3. WHERE no limits are set, THE Fetcher SHALL use the profile's polite default spacing and the bounded wait on 429 and 503 of the main spec's Requirement 7.4.
 
+### Requirement 8: Related documents
+
+**User Story:** As a reader, I want to see which documents are related to a document through the citations they share, with the shared items listed, so that I can find related work and check why it is related.
+
+#### Acceptance Criteria
+
+1. THE tracehound package SHALL provide a Saved_Query `shared_references` that returns, for the document id given in `$id`, one row per other counted document that cites at least one document or source the given document also cites, with the count of shared cited items and their ids, ordered by that count descending and then by document id.
+2. THE tracehound package SHALL provide a Saved_Query `co_cited` that returns, for the document id given in `$id`, one row per other document cited together with the given document by at least one counted document, with the count of those citing documents and their ids, ordered by that count descending and then by document id.
+3. WHEN the Report_Site is built, THE document panel of `index.html` SHALL show, under the headings "Cites the same sources" and "Cited together with", the first 5 rows of each Saved_Query for the selected document with each row's count and its shared items, taken only from those rows, and SHALL hide a list that has no rows.
+4. FOR ALL Graphs, the counts and ids returned by `shared_references` and `co_cited` SHALL equal the same figures computed directly from the `CITES` relationships of the Graph.
+
+### Requirement 9: Choosing papers by co-citation
+
+**User Story:** As a researcher, I want a papers run to collect the references and citing papers most closely tied to the seed, not only the most cited ones, so that recent and specific work is not crowded out by old and famous work.
+
+#### Acceptance Criteria
+
+1. WHERE `[adapter] rank` is `cocitation` (the default), THE papers adapter SHALL order each work's reference candidates by the sum of: the number of roots whose reference lists hold the candidate, the number of references the candidate shares with the roots, and the number of works OpenAlex reports as citing both the candidate and a root; and SHALL order citing candidates by the sum of: the number of roots the candidate cites, the number of references it shares with the roots, and the number of works citing both it and a root multiplied by the recency weight `1 + ln(1 + 4 / t)`, where `t` is the years since publication with a minimum of 1.
+2. WHERE `[adapter] rank` is `cited_by`, THE papers adapter SHALL order candidates by OpenAlex `cited_by_count`, as before.
+3. THE papers adapter SHALL break ties by `cited_by_count` descending and then by OpenAlex work id, so that the same responses always give the same order.
+4. THE papers adapter SHALL send at most `[adapter] max_rank_queries` co-citation count requests per run (default 200), SHALL score candidates without the co-citation term once that cap is reached, and SHALL record in the method report how many candidates were scored without it.
+5. IF `[adapter] rank` holds a value other than `cocitation` or `cited_by`, or `max_rank_queries` is not a whole number of at least 0, THEN THE Run_Configuration SHALL reject the file with USAGE naming the field.
+
+### Requirement 10: Citation purpose for papers
+
+**User Story:** As a researcher, I want to know whether a paper relies on a reference for its method or results or only mentions it as background, so that reach and upstream counts reflect reliance and not every passing mention.
+
+#### Acceptance Criteria
+
+1. WHERE `[adapter] citation_purpose` is true (the default), THE Purpose_Lookup SHALL, for each collected paper with a DOI or arXiv id, read its references from the Semantic Scholar Academic Graph API through the shared fetcher, under the source profile `sources/semanticscholar.toml`, sending the key from the environment variable named in that profile only when it is set.
+2. WHEN a Semantic Scholar reference matches a `CITES` relationship of that paper by DOI or arXiv id, compared without regard to case, THE Purpose_Lookup SHALL store on that relationship `purpose` (the sorted list of intents), `influential`, at most 3 citing sentences each cut to 300 characters, and `purpose_from = "semantic_scholar"`.
+3. IF a paper has no DOI or arXiv id, the API returns an error or no reference matches, THEN THE Purpose_Lookup SHALL leave `purpose` unset on those relationships, count them as purpose unknown, and continue with the next paper.
+4. THE tracehound package SHALL provide Saved_Queries `reliance_upstream` and `reliance_reach` that follow only Reliance_Citations, and THE Report_Site SHALL show, next to each upstream and reach figure of a papers run with purpose data, the same figure over Reliance_Citations and the count of citations with purpose unknown.
+5. WHEN the Exporter writes the limits block of a papers run, THE Exporter SHALL record the count of reference citations with a purpose, with purpose unknown, and the base they are taken of.
+6. THE Purpose_Lookup SHALL treat citing sentences as quoted data from published papers, insert them into report pages through `textContent` only, and pass them to no model.
 ### Requirement 4: Further domains
 
 **User Story:** As a maintainer, I want a list of further domains to assess, so that each can be specified when its data access is settled.

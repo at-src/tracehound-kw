@@ -60,6 +60,31 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 5. Checkpoint
   - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
 
+- [ ] 7. Related documents
+  - [ ] 7.1 Add the `shared_references` and `co_cited` queries, the exporter's `related` section and the two lists in the story panel
+    - _Requirements: 8.1, 8.2, 8.3_
+  - [ ] 7.2 Write the related-documents tests
+    - **Property 7: Related-document counts match the graph**
+    - **Validates: Requirements 8.1, 8.2, 8.4**
+
+- [ ] 8. Co-citation ranking for papers
+  - [ ] 8.1 Add the `rank` and `max_rank_queries` settings and the co-citation scoring in papers discovery
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
+  - [ ] 8.2 Write the ranking tests
+    - **Property 8: Ranking is deterministic and complete**
+    - **Validates: Requirements 9.1, 9.2, 9.3**
+
+- [ ] 9. Citation purpose for papers
+  - [ ] 9.1 Add `sources/semanticscholar.toml`, the `citation_details` hook, the `set_cites_purpose` write and its call in the `cite` stage
+    - _Requirements: 10.1, 10.2, 10.3, 10.6_
+  - [ ] 9.2 Add `reliance_upstream`, `reliance_reach` and `purpose_counts`, the export and limits entries, and the reliance figures on the report
+    - _Requirements: 10.4, 10.5, 10.6_
+  - [ ] 9.3 Write the citation-purpose tests
+    - **Property 9: Reliance is a subset of all citations**
+    - **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5**
+
+- [ ] 10. Checkpoint
+  - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -75,7 +100,10 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 2, "tasks": ["1.3", "4.1"] },
     { "id": 3, "tasks": ["4.2"] },
     { "id": 4, "tasks": ["4.3", "6.1", "6.3", "6.4"] },
-    { "id": 5, "tasks": ["6.2", "6.5"] }
+    { "id": 5, "tasks": ["6.2", "6.5"] },
+    { "id": 6, "tasks": ["7.1", "8.1", "9.1"] },
+    { "id": 7, "tasks": ["7.2", "8.2", "9.2"] },
+    { "id": 8, "tasks": ["9.3"] }
   ]
 }
 ```

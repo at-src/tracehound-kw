@@ -74,6 +74,23 @@ The standard surface for any data that fits the pattern. A run names a folder in
 
 `read` fetches `/wiki/<title>?action=info`, which Wikipedia's robots.txt allows (unlike `/w/` paths), and reads the "Date of page creation" row. A missing or unreadable date leaves the article undated.
 
+### Component 6: Related documents (`graph/queries/shared_references.cypher`, `graph/queries/co_cited.cypher`, `report/site_data.py`, `report/site/explore.js`)
+
+Two read queries over `CITES`. `shared_references`: `MATCH (d:Document {id:$id})-[:CITES]->(x)<-[:CITES]-(o:Document {counted:true}) WHERE o <> d` grouped by `o`, returning `id`, `shared` (count of distinct `x`) and `items` (sorted ids, documents by id and sources by key). `co_cited`: `MATCH (d:Document {id:$id})<-[:CITES]-(c:Document {counted:true})-[:CITES]->(o:Document) WHERE o <> d` grouped by `o`, returning `id`, `together` (count of distinct `c`) and `citing` (sorted ids). Both order by the count descending then id, and take `$limit`.
+
+The exporter adds a `related` section built from one run of each query per counted document with `$limit = 5`; `site_data.py` copies it into the story entries of `site-data.js` (`rs` and `rc`, each a list of `[id, count, items]`). The story panel renders the two lists after "Cited by", with each item a button that opens that document or source.
+
+### Component 7: Co-citation ranking (`adapters/papers.py`)
+
+New settings `rank` (`cocitation` default, `cited_by`) and `max_rank_queries` (default 200). Discovery keeps the roots' records. For a reference candidate `r` of a frontier work: `cited(r)` is the number of roots whose `referenced_works` hold `r`; `coupling(r)` is the size of the intersection of `r.referenced_works` and the union of the roots' `referenced_works`; `cocited(r)` is the sum over roots of OpenAlex's `meta.count` for `filter=cites:<r>,cites:<root>&per_page=1`. A citing candidate `c` scores `citing(c)` (roots in `c.referenced_works`) plus `coupling(c)` plus `cocited(c) * (1 + ln(1 + 4 / t))`, `t = max(1, current year - publication year)` with the year taken from the run's window end so results do not depend on the clock. Each count request goes through `OpenAlexClient._get` and the user's limits; once `max_rank_queries` is used, `cocited` is 0 and the method report notes how many candidates were scored without it. Sort key: `(-score, -cited_by_count, work id)`. `cited_by` keeps the existing sort.
+
+### Component 8: Citation purpose (`adapters/papers.py`, `sources/semanticscholar.toml`, queries, report)
+
+`sources/semanticscholar.toml` is an API profile for `api.semanticscholar.org` (no rate-limit numbers; the user sets them in `[adapter]` as for OpenAlex), with `[api] key_env = "SEMANTIC_SCHOLAR_API_KEY"` sent as the `x-api-key` header only when set. The host serves no robots.txt (404), so the fetcher's normal rules allow it.
+
+The papers adapter gains an optional hook `citation_details(documents, fetcher, settings) -> list[CitationDetail]`, called by the `cite` stage after reference citations are written, only when the adapter defines it. For each counted paper with a DOI (or an arXiv id, read as `ARXIV:<id>`) it requests `/graph/v1/paper/DOI:<doi>/references?fields=contexts,intents,isInfluential,externalIds&limit=1000` once (cached per generation like other `api` responses), and matches each returned `citedPaper.externalIds` DOI or ArXiv against the paper's reference citations (DOIs lowercased; arXiv ids also as `10.48550/arxiv.<id>`). `CitationDetail(from_id, to_id, purpose, influential, contexts)` rows are written with a new write query `set_cites_purpose` (keyed on from, to and kind `reference`) setting `purpose`, `influential`, `contexts` and `purpose_from`. Unmatched relationships keep `purpose` null.
+
+`reliance_upstream` and `reliance_reach` are copies of `upstream` and `reach` that follow only `CITES` with `any(p IN r.purpose WHERE p IN ['methodology','result'])`. `purpose_counts` returns counted reference citations with purpose and with purpose null. The exporter adds these to the papers sections and the limits block; the claim panel of `index.html` shows "N of them for method or results" after the reach figures and "purpose unknown for M" when M > 0. Citing sentences are stored and exported as data, shown only through `textContent`, and never sent to a model.
 ## Data Models
 
 No new node or relationship types. Courts and Wikipedia use `Source`, `Document`, `CITES` (kinds `reference` and `link`), `Text` and `Sentence` as in the main design.
@@ -116,6 +133,23 @@ For courts and papers runs, every `CITES` edge written for a reference has kind 
 
 **Validates: Requirements 1.2**
 
+### Property 7: Related-document counts match the graph
+
+For every Graph and document id, the rows of `shared_references` and `co_cited` equal the counts and ids computed in Python from the list of `CITES` relationships.
+
+**Validates: Requirements 8.1, 8.2, 8.4**
+
+### Property 8: Ranking is deterministic and complete
+
+For every set of OpenAlex records, ranking the same candidates twice gives the same order, every candidate keeps its place in the result whatever the input order, and with `rank = "cited_by"` the order equals the earlier `cited_by_count` order.
+
+**Validates: Requirements 9.1, 9.2, 9.3**
+
+### Property 9: Reliance is a subset of all citations
+
+For every Graph, `reliance_reach` and `reliance_upstream` of a document never exceed `reach` and `upstream`, and equal them when every reference citation has purpose `methodology` or `result`.
+
+**Validates: Requirements 10.4**
 ## Error Handling
 
 - A budget answer (429) stops discovery for the profile, notes it in the method report, and leaves the rest for a later `update`.
