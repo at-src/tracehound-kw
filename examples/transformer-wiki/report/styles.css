@@ -828,3 +828,7 @@ table.data td .n-sub { display: block; font-size: 11px; color: var(--ink-3); }
 #fa-outlets th { white-space: normal; vertical-align: bottom; }
 #fa-outlets td.fa-o { min-width: 128px; }
 #fa-outlets th.r { min-width: 64px; }
+
+/* Folded run of empty columns in the claim timeline */
+.ax-fold { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.ax-fold-l { font-size: 9px; fill: var(--ink-3); }

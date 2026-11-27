@@ -832,8 +832,22 @@
     var nShow = to - from + 1, dayTot = [], dW = [], dX = [], tot = 0;
     for (var i = 0; i < nShow; i++) dayTot.push(0);
     stories.forEach(function (s) { var di = dayIndex(start, s.d) - from; if (di >= 0 && di < nShow) dayTot[di]++; });
+    // A run of empty columns (3 or more years, 4 or more days) folds into one narrow column marked with its span.
+    var FOLD = UNIT === "year" ? 3 : 4, hidden = {}, foldEnd = {};
+    for (i = 0; i < nShow; i++) {
+      if (dayTot[i]) continue;
+      var j = i; while (j < nShow && !dayTot[j]) j++;
+      if (j - i >= FOLD) { foldEnd[i] = j - 1; for (var k2 = i + 1; k2 < j; k2++) hidden[k2] = true; }
+      i = j - 1;
+    }
     var dMin = [], totMin = 0;
-    dayTot.forEach(function (n) { var w = n ? 22 + Math.min(26, 4 * Math.sqrt(n)) : (UNIT === "year" ? 3 : 12), m = n ? 20 : (UNIT === "year" ? 1 : 6); dW.push(w); dMin.push(m); tot += w; totMin += m; });
+    dayTot.forEach(function (n, i) {
+      var w, m;
+      if (hidden[i]) { w = 0; m = 0; }
+      else if (foldEnd[i] != null) { w = 34; m = 30; }
+      else { w = n ? 22 + Math.min(26, 4 * Math.sqrt(n)) : (UNIT === "year" ? 8 : 12); m = n ? 20 : (UNIT === "year" ? 6 : 6); }
+      dW.push(w); dMin.push(m); tot += w; totMin += m;
+    });
     var avail = Math.max(200, (box.clientWidth || 800) - labelW - 12);
     if (tot < avail) { var f = avail / tot; dW = dW.map(function (w) { return w * f; }); tot = avail; }
     else if (totMin <= avail) { var kk = (avail - totMin) / (tot - totMin); dW = dW.map(function (w, i) { return dMin[i] + (w - dMin[i]) * kk; }); tot = avail; }
@@ -844,10 +858,22 @@
     var gg = sv("g", { class: "ax", "aria-hidden": "true" });
     for (i = 0; i < nShow; i++) {
       var d = addDays(start, from + i), p = parseDate(d), x = dX[i];
+      if (hidden[i]) continue;
+      if (foldEnd[i] != null) {
+        var pe = parseDate(addDays(start, from + foldEnd[i])), cx = x + dW[i] / 2, zz = "M" + (cx - 3) + " " + (top - 6);
+        for (var yy = top - 6; yy < H - bottom; yy += 8) zz += " L" + (cx + 3) + " " + (yy + 4) + " L" + (cx - 3) + " " + Math.min(yy + 8, H - bottom);
+        gg.appendChild(sv("path", { d: zz, class: "ax-fold" }));
+        var span = UNIT === "year" ? p.y + "\u2013" + String(pe.y).slice(UNIT === "year" && String(pe.y).slice(0, 2) === String(p.y).slice(0, 2) ? 2 : 0)
+                                   : p.d + "\u2013" + pe.d + " " + MONTHS[pe.m - 1];
+        var ft = sv("text", { x: cx, y: top - 10, "text-anchor": "middle", class: "ax-fold-l" }, span);
+        ft.appendChild(sv("title", null, "Nothing in " + span));
+        gg.appendChild(ft);
+        continue;
+      }
       gg.appendChild(sv("line", { x1: x, x2: x, y1: top - 6, y2: H - bottom, class: dayTot[i] ? "grid-day" : "grid-faint" }));
       if (UNIT === "year") {
         if (dayTot[i] && dW[i] >= 22) gg.appendChild(sv("text", { x: x + dW[i] / 2, y: top - 10, "text-anchor": "middle" }, String(p.y).slice(2)));
-        if (i === 0 || p.y % 10 === 0) gg.appendChild(sv("text", { x: x + 2, y: top - 26, "text-anchor": "start", class: "ax-month" }, String(p.y)));
+        if (i === 0 || (dayTot[i] && (dayTot[i - 1] === 0 || foldEnd[i - 1] != null || hidden[i - 1]) ) || p.y % 10 === 0) gg.appendChild(sv("text", { x: x + 2, y: top - 26, "text-anchor": "start", class: "ax-month" }, String(p.y)));
       } else {
         if (dW[i] >= 15) gg.appendChild(sv("text", { x: x + dW[i] / 2, y: top - 10, "text-anchor": "middle" }, p.d));
         if (i === 0 || p.d === 1) gg.appendChild(sv("text", { x: x + 2, y: top - 26, "text-anchor": "start", class: "ax-month" }, MONTHS[p.m - 1]));

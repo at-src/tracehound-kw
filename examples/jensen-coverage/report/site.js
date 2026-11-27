@@ -300,7 +300,7 @@
       if (i % step !== 0 && i !== days.length - 1) return;
       if (i === days.length - 1 && (i % step) !== 0 && (i % step) < Math.max(2, step / 2)) return;
       var p = parseDate(d.date); if (!p) return;
-      var lab = YEARLY ? String(p.y) : (i === 0 || p.d === 1) ? p.d + " " + MONTHS[p.m - 1] : String(p.d);
+      var lab = YEARLY ? (d.gap_to ? p.y + "\u2013" + String(d.gap_to).slice(2, 4) : String(p.y)) : (i === 0 || p.d === 1) ? p.d + " " + MONTHS[p.m - 1] : String(p.d);
       g.appendChild(sv("text", { x: f.m.l + band * i + band / 2, y: f.H - f.m.b + 16, "text-anchor": "middle" }, lab));
     });
   }
@@ -360,7 +360,7 @@
       var r = sv("rect", { x: f.m.l + band * i, y: f.m.t, width: band, height: f.ih, class: "hit" });
       var h = function (e) {
         var us = num(d.by_region && d.by_region.US), eu = num(d.by_region && d.by_region.Europe);
-        showTip(e, YEARLY ? String(d.date).slice(0, 4) : fmtDate(d.date, true), [[REG.US, us], [REG.Europe, eu], ["Total", num(d.total) || us + eu], ["Mean score", d.total ? fmtScore(d.mean_score) : "n/a"]], eventText(d.date) || null);
+        showTip(e, YEARLY ? String(d.date).slice(0, 4) + (d.gap_to ? "\u2013" + String(d.gap_to).slice(0, 4) + ", nothing" : "") : fmtDate(d.date, true), [[REG.US, us], [REG.Europe, eu], ["Total", num(d.total) || us + eu], ["Mean score", d.total ? fmtScore(d.mean_score) : "n/a"]], eventText(d.date) || null);
       };
       r.addEventListener("pointermove", h); r.addEventListener("pointerdown", h); r.addEventListener("pointerleave", hideTip);
       hits.appendChild(r);
@@ -436,7 +436,7 @@
     var tb = el("tbody");
     arr(D.daily).forEach(function (d) {
       var tr = el("tr");
-      tr.appendChild(el("td", null, YEARLY ? String(d.date).slice(0, 4) : fmtDate(d.date)));
+      tr.appendChild(el("td", null, YEARLY ? String(d.date).slice(0, 4) + (d.gap_to ? "\u2013" + String(d.gap_to).slice(0, 4) + " (none)" : "") : fmtDate(d.date)));
       [num(d.by_region && d.by_region.US), num(d.by_region && d.by_region.Europe), num(d.total), num(d.negative), num(d.neutral), num(d.positive)].forEach(function (v) { tr.appendChild(el("td", { class: "r" }, v)); });
       tr.appendChild(el("td", { class: "r" }, num(d.total) ? fmtScore(d.mean_score) : "–"));
       tb.appendChild(tr);

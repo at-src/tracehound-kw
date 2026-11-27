@@ -291,6 +291,20 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             row["negative" if tone < 0 else "positive" if tone > 0 else "neutral"] += 1
     daily_out = [{k: v for k, v in r.items() if k != "scores"} | {"mean_score": _mean(r["scores"])}
                  for r in daily.values()]
+    if yearly:
+        # Runs of 3 or more empty years fold into one entry marked as a gap, so the charts show the busy years.
+        folded, i = [], 0
+        while i < len(daily_out):
+            j = i
+            while j < len(daily_out) and not daily_out[j]["total"]:
+                j += 1
+            if j - i >= 3:
+                folded.append(daily_out[i] | {"gap_to": daily_out[j - 1]["date"]})
+                i = j
+            else:
+                folded.append(daily_out[i])
+                i += 1
+        daily_out = folded
     table = {r["key"]: r for r in (sections.get("sources") or {}).get("rows") or []}
     limits_rows = {r["key"]: r for r in ((report.get("limits") or {}).get("completeness") or {}).get("rows") or []}
     outlets = []
