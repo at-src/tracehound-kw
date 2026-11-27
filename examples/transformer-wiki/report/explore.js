@@ -1122,6 +1122,39 @@
     drawNet();
     show("panel-net", { type: "source", id: ((arr((G.pagerank || {}).outlets)[0]) || {}).k });
   }
+  // Spacing pass over the saved layout: nodes that overlap (with room for a label) are pushed
+  // apart, and nodes stranded far from the rest are drawn in. Fixed order and step count, so the
+  // same data always gives the same picture.
+  function netSpread(nodes, P, R, W, H, pad) {
+    var n = nodes.length; if (n < 2) return;
+    var cx = W / 2, cy = H / 2, i, j;
+    var dist = nodes.map(function (s) { var q = P[s.k]; return Math.sqrt((q[0] - cx) * (q[0] - cx) + (q[1] - cy) * (q[1] - cy)); }).sort(function (a, b) { return a - b; });
+    var reach = Math.max(60, dist[Math.floor(n * 0.6)] || 60), limit = Math.min(W, H) / 2 - pad / 2;
+    nodes.forEach(function (s) {
+      var q = P[s.k], dx = q[0] - cx, dy = q[1] - cy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var t = d / reach, nd = (t <= 1 ? t : 1 + Math.log(t) * 0.6) * limit * 0.62;
+      P[s.k] = [cx + dx / d * nd, cy + dy / d * nd];
+    });
+    for (var it = 0; it < 220; it++) {
+      for (i = 0; i < n; i++) {
+        var a = nodes[i], pa = P[a.k], ra = R(a);
+        for (j = i + 1; j < n; j++) {
+          var b = nodes[j], pb = P[b.k], need = ra + R(b) + 30;
+          var dx = pb[0] - pa[0], dy = pb[1] - pa[1], d2 = dx * dx + dy * dy;
+          if (d2 >= need * need) continue;
+          var d = Math.sqrt(d2);
+          if (d < 0.01) { dx = Math.cos(i * 2.4 + j); dy = Math.sin(i * 2.4 + j); d = 1; }
+          var push = (need - d) / 2 / d;
+          pa[0] -= dx * push; pa[1] -= dy * push; pb[0] += dx * push; pb[1] += dy * push;
+        }
+      }
+      for (i = 0; i < n; i++) {
+        var q = P[nodes[i].k], r = R(nodes[i]);
+        q[0] = Math.min(Math.max(q[0], pad / 2 + r), W - pad / 2 - r);
+        q[1] = Math.min(Math.max(q[1], pad / 2 + r), H - pad / 2 - r);
+      }
+    }
+  }
   function drawNet() {
     var box = $("net-chart");
     var lay = G.network_layout || { w: 1, h: 1 };
@@ -1132,6 +1165,7 @@
     function R(s) { return s.kind === "anonymous_source" ? 7 : 3.5 + 20 * Math.sqrt(s.pr / maxPr); }
     var P = {}, byK = {};
     nodes.forEach(function (s) { byK[s.k] = s; P[s.k] = [pad + s.xy[0] / lay.w * (W - 2 * pad), pad + s.xy[1] / lay.h * (H - 2 * pad)]; });
+    netSpread(nodes, P, R, W, H, pad);
     var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": "Network of " + nodes.length + " sources. Arrows point from the citing outlet to the cited source." });
     var defs = sv("defs");
     [["arr", ""], ["arr-hi", " hi"]].forEach(function (m) {
