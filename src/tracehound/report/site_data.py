@@ -88,7 +88,8 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
     sid = {d: i for i, d in enumerate(order)}
     claims_sorted = sorted(nodes["Claim"].values(), key=lambda c: (-int(c.get("documents") or 0), str(c["key"])))
     cidx = {c["key"]: i for i, c in enumerate(claims_sorted)}
-    region_a, region_b = region_groups(list(sources.values()))
+    published = set(publisher.get(d) for d in docs)
+    region_a, region_b = region_groups([s for k, s in sources.items() if k in published])
 
     def group(region: Any) -> str | None:
         if not region:
@@ -263,7 +264,11 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             days.append(day.isoformat())
             day += datetime.timedelta(days=1)
     dated = sorted(str(d.get("date")) for d in docs.values() if d.get("date"))
-    if dated:
+    yearly = bool(dated) and (_day(dated[-1]) - _day(dated[0])).days > 366
+    if yearly:
+        # Runs that span more than a year are counted by year: one bucket per year, dated 1 January.
+        days = [f"{y:04d}-01-01" for y in range(int(dated[0][:4]), int(dated[-1][:4]) + 1)]
+    elif dated:
         first_day, last_day = max(first_day or _day(dated[0]), _day(dated[0])), min(last_day or _day(dated[-1]), _day(dated[-1]))
         days = []
         day = first_day
@@ -273,7 +278,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
     daily = {d: {"date": d, "total": 0, "by_region": {"US": 0, "Europe": 0}, "negative": 0, "neutral": 0,
                  "positive": 0, "scores": []} for d in days}
     for d in docs.values():
-        row = daily.get(str(d.get("date")))
+        row = daily.get(str(d.get("date"))[:4] + "-01-01" if yearly else str(d.get("date")))
         if row is None:
             continue
         row["total"] += 1
@@ -348,7 +353,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
                  "window": {"from": window.get("start"), "to": window.get("end")},
                  "generated_at": run.get("created_at"), "outlets_scanned": len([k for k in per_source if k]),
                  "pages_read": len(docs), "stories_total": len(docs), "stories_about_huang": len(docs),
-                 "event_date": run.get("event_date"), "nouns": nouns,
+                 "event_date": run.get("event_date"), "nouns": nouns, "unit": "year" if yearly else "day",
                  "regions": {"US": region_a, "Europe": region_b},
                  "limits": _limits(report), "method": "", "credits": ""},
         "headline_findings": [{"title": f.get("title"), "detail": " ".join(f.get("details") or [])}

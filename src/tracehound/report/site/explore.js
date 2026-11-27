@@ -51,6 +51,7 @@
   function fmtDate(s, withYear) { var p = parseDate(s); if (!p) return s || ""; return p.d + " " + MONTHS[p.m - 1] + (withYear || UNIT === "year" ? " " + p.y : ""); }
   function dayIndex(a, b) { var pa = parseDate(a), pb = parseDate(b); if (UNIT === "year") return pb.y - pa.y; return Math.round((Date.UTC(pb.y, pb.m - 1, pb.d) - Date.UTC(pa.y, pa.m - 1, pa.d)) / 864e5); }
   function addDays(s, n) { var p = parseDate(s); if (UNIT === "year") return (p.y + n) + "-01-01"; var d = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return d.toISOString().slice(0, 10); }
+  function cap(w) { w = String(w || ""); return w.charAt(0).toUpperCase() + w.slice(1); }
   function unitWord(n) { return UNIT === "year" ? (n === 1 ? "year" : "years") : (n === 1 ? "day" : "days"); }
   function fmtInt(v) { return (typeof v === "number" ? v : 0).toLocaleString("en-GB"); }
   function fmtScore(v) { if (typeof v !== "number" || !isFinite(v)) return "n/a"; return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2); }
@@ -361,7 +362,7 @@
   function sourcePanel(p, panelId, k) {
     var s = SRC[k];
     if (!s) { p.appendChild(el("p", { class: "muted" }, "Source not found.")); return; }
-    var kind = s.kind === "outlet" ? (s.in_corpus ? "Outlet in our corpus" : "Outlet outside our corpus") : s.kind === "document" ? "Primary document" : "Placeholder source";
+    var kind = s.kind === "outlet" ? (s.in_corpus ? cap(NS[0]) + " in the run" : cap(NS[0]) + " outside the run") : s.kind === "document" ? "Primary document" : "Placeholder source";
     p.appendChild(el("p", { class: "p-kicker" }, kind + (s.region ? " · " + s.region : "")));
     p.appendChild(el("h3", { class: "p-head" }, s.name));
     if (s.kind === "anonymous_source") p.appendChild(el("p", { class: "p0-note" }, s.site_label));
@@ -370,8 +371,8 @@
       p.appendChild(el("p", { class: "p-note" }, "Origin of this claim's spread tree: " + plural(TREE.reached, ND[0], ND[1]) + " trace back to it."));
     }
     var dl = el("dl", { class: "p-dl" });
-    [["PageRank", fmtPr(s.pr) + " (#" + RANK[k] + " of " + arr(G.sources).length + ")"], ["Cited by", plural(s.in_w, ND[0], ND[1]) + ", " + plural(s.in_outlets, "outlet")], ["Cites", fmtInt(s.out_w) + " times, " + plural(s.out_outlets, "source")]]
-      .concat(s.in_corpus ? [["Stories", fmtInt(s.stories) + " (" + fmtInt(s.with_text) + " with text)"], ["Role", s.role === "seed" ? "seed: cited more than it cites" : s.role === "hybrid" ? "seed that also cites heavily" : s.role === "amplifier" ? "amplifier: cites far more than it is cited" : "neither seed nor amplifier"]] : [])
+    [["PageRank", fmtPr(s.pr) + " (#" + RANK[k] + " of " + arr(G.sources).length + ")"], ["Cited by", plural(s.in_w, ND[0], ND[1]) + ", " + plural(s.in_outlets, NS[0], NS[1])], ["Cites", fmtInt(s.out_w) + " times, " + plural(s.out_outlets, "source")]]
+      .concat(s.in_corpus ? [[cap(ND[1]), fmtInt(s.stories) + " (" + fmtInt(s.with_text) + " with text)"], ["Role", s.role === "seed" ? "seed: cited more than it cites" : s.role === "hybrid" ? "seed that also cites heavily" : s.role === "amplifier" ? "amplifier: cites far more than it is cited" : "neither seed nor amplifier"]] : [])
       .forEach(function (r) { dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", null, r[1])); });
     p.appendChild(dl);
     if (panelId === "panel-net" && (s.kind === "outlet" || k === "person0")) {
@@ -548,7 +549,7 @@
     add("Credited origin", c.origin_basis === "credited"
       ? nm(c.origin) + ", named by " + (c.credited[0] ? c.credited[0].stories : 0) + " stories that state the claim" + (c.credited[0] && c.credited[0].first_credits ? ", " + c.credited[0].first_credits + " of them as first" : "") + (c.root === "person0" ? ". Root: Person 0, the unnamed source(s) behind the report" : "")
       : nm(c.origin) + ". No source was credited by two or more stories, so the seed outlet is shown");
-    add("Spread", c.stories + " stories (" + c.primary + " in headlines) across " + c.outlets + " outlets. The median outlet joined after " + plural(c.lag_median, "day") + "; " + c.outlets_by_day1 + " outlets by day 1");
+    add("Spread", c.stories + " " + ND[1] + " (" + c.primary + " in headlines) across " + c.outlets + " " + NS[1] + ". The median " + NS[0] + " joined after " + c.lag_median + " " + unitWord(c.lag_median) + "; " + c.outlets_by_day1 + " outlets by day 1");
     add("Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other outlets' readable stories cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
     add("Tone", fmtScore(c.mean_score) + " mean score, " + c.pct_negative + "% negative");
     if (c.root === "person0" && c.anon_sourcing) add("Unnamed sources", c.anon_sourcing + " stories describe unnamed sources near the claim; " + c.anon_sourcing_no_nyt_credit + " of them do not cite NYT");
@@ -594,7 +595,7 @@
       stories.forEach(function (id) { outlets[ST[id].o] = 1; });
       var title = L === 0 ? (T.kind === "outlet" ? "Credited origin" : "Origin") : L === 1 && T.kind === "p0" ? "The report" : "Level " + (T.kind === "p0" ? L - 1 : L);
       var sub = L === 0 ? (T.kind === "p0" ? "unnamed sources" : T.kind === "doc" ? "primary document" : plural(stories.length, ND[0], ND[1]) + " by " + shortName(T.origin))
-        : plural(stories.length, ND[0], ND[1]) + " · " + plural(Object.keys(outlets).length, "outlet");
+        : plural(stories.length, ND[0], ND[1]) + " · " + plural(Object.keys(outlets).length, NS[0], NS[1]);
       var hd = el("div", { class: "tcol-h" });
       hd.appendChild(el("span", { class: "tcol-t" }, title));
       hd.appendChild(el("span", { class: "tcol-s" }, sub));
@@ -763,7 +764,7 @@
       box.appendChild(tl.svgWrap);
       var tools = el("div", { class: "tl-tools" });
       var seg = el("div", { class: "seg", role: "group", "aria-label": "Citation lines" });
-      segment(seg, [["sel", "Lines for the selected story"], ["all", "All lines"]], state.lines, function (v) { state.lines = v; tlSvg(); });
+      segment(seg, [["sel", "Lines for the selected " + ND[0]], ["all", "All lines"]], state.lines, function (v) { state.lines = v; tlSvg(); });
       tools.appendChild(seg);
       box.appendChild(tools);
     }
@@ -839,7 +840,7 @@
     else { dW = dMin; tot = totMin; }
     var acc = labelW; dW.forEach(function (w) { dX.push(acc); acc += w; });
     var W = Math.round(acc + 10), H = top + rowList.length * rowH + bottom;
-    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": "Timeline of " + c.label + ": " + rows.length + " outlets. Use arrow keys to move between dots." });
+    var svg = sv("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "group", "aria-label": "Timeline of " + c.label + ": " + rows.length + " " + NS[1] + ". Use arrow keys to move between dots." });
     var gg = sv("g", { class: "ax", "aria-hidden": "true" });
     for (i = 0; i < nShow; i++) {
       var d = addDays(start, from + i), p = parseDate(d), x = dX[i];
@@ -889,7 +890,7 @@
       g.addEventListener("mouseenter", function (e) {
         tl.bands[q.o] && tl.bands[q.o].classList.add("on");
         var rows2 = [["Date", fmtDate(q.d)], ["Outlet", shortName(q.o)]];
-        if (n > 1) rows2.push(["Stories", String(n)]);
+        if (n > 1) rows2.push([cap(ND[1]), String(n)]);
         showTip(e, n > 1 ? ST[q.ids[0]].h + (n > 1 ? " …and " + (n - 1) + " more" : "") : ST[q.ids[0]].h, rows2);
         tlFocus(q.ids);
       });
@@ -1018,7 +1019,7 @@
   function adoptionTable(c) {
     var t = clear($("adopt-table"));
     var thead = el("thead"), tr = el("tr");
-    ["#", "Outlet", "First story", "Date", "Lag (days)", "Stories"].forEach(function (h, i) { tr.appendChild(el("th", { scope: "col", class: i > 3 || i === 0 ? "r" : null }, h)); });
+    ["#", cap(NS[0]), "First " + ND[0], "Date", UNIT === "year" ? "Lag (years)" : "Lag (days)", cap(ND[1])].forEach(function (h, i) { tr.appendChild(el("th", { scope: "col", class: i > 3 || i === 0 ? "r" : null }, h)); });
     thead.appendChild(tr); t.appendChild(thead);
     var tb = el("tbody");
     c.adoption.forEach(function (a, i) {
@@ -1051,7 +1052,7 @@
     return s.kind !== "outlet";
   }
   function setupNet() {
-    segment($("net-edges"), [["strong", "3+ stories"], ["all", "All arrows"], ["none", "None"]], state.net, function (v) { state.net = v; drawNet(); });
+    segment($("net-edges"), [["strong", "3+ " + ND[1]], ["all", "All arrows"], ["none", "None"]], state.net, function (v) { state.net = v; drawNet(); });
     segment($("net-region"), [["all", "All"], ["us", REGN.US], ["europe", REGN.Europe], ["outside", "Outside the run"], ["documents", "Documents"]], state.region, function (v) { state.region = v; drawNet(); });
     drawNet();
     show("panel-net", { type: "source", id: ((arr((G.pagerank || {}).outlets)[0]) || {}).k });
@@ -1174,7 +1175,7 @@
 
   // ---------- rankings ----------
   function setupRanks() {
-    segment($("rank-kind"), [["all", "All"], ["corpus", "Our " + arr(G.sources).filter(function (x) { return x.in_corpus; }).length + " outlets"], ["outside", "Outside outlets"], ["document", "Documents"]], state.rankKind, function (v) { state.rankKind = v; rankOutlets(); });
+    segment($("rank-kind"), [["all", "All"], ["corpus", "The run's " + arr(G.sources).filter(function (x) { return x.in_corpus; }).length + " " + NS[1]], ["outside", "Outside the run"], ["document", "Documents"]], state.rankKind, function (v) { state.rankKind = v; rankOutlets(); });
     rankOutlets(); rankStories();
   }
   function rankOutlets() {
@@ -1260,6 +1261,8 @@
       if (G.nouns) { ND = G.nouns.document || ND; NS = G.nouns.source || NS; }
       var ds = arr(G.stories).map(function (s) { return s.d; }).filter(Boolean).sort();
       if (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366) UNIT = "year";
+      if (!arr(G.outlet_edges).some(function (x) { return x.w >= 3; })) state.net = "all";
+      if (arr(G.stories).length <= 200) state.lines = "all";
       index(); renderTotals(); setupTreeTools(); setupClaim(); setupNet(); setupRanks();
       window.TracehoundExplore = window.JensenExplore = { G: G, shortName: shortName, mainClaim: mainClaim, selectClaim: selectClaim, selectSource: selectSource, openStory: openStory, focusPerson0: focusPerson0, claimStories: function (k) { return CS[k] ? CS[k].length : 0; } };
       window.dispatchEvent(new CustomEvent("jensen:graph"));

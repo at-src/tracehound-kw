@@ -41,7 +41,7 @@
   function parseDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? { y: +m[1], m: +m[2], d: +m[3] } : null; }
   function fmtDate(s, withYear) {
     var p = parseDate(s); if (!p) return s || "";
-    return p.d + " " + MONTHS[p.m - 1] + (withYear ? " " + p.y : "");
+    return p.d + " " + MONTHS[p.m - 1] + (withYear || YEARLY ? " " + p.y : "");
   }
   function fmtScore(v) {
     if (typeof v !== "number" || !isFinite(v)) return "n/a";
@@ -179,10 +179,11 @@
 
   // ---------- hero ----------
   var REG = { US: "US", Europe: "Europe" };
+  var YEARLY = false;   // long runs count by year, not by day
   var NOUN = { d1: "story", dn: "stories", s1: "outlet", sn: "outlets" };
   // Sections whose data the run does not have are hidden, and the rest are numbered in order.
   function sectionsFor(D) {
-    var hide = { market: !D.market, exits: !D.baseline, topics: !arr(D.topics).length && !arr(D.framing).length,
+    var hide = { facts: !(window.TRACEHOUND_SITE || {}).language, market: !D.market, exits: !D.baseline, topics: !arr(D.topics).length && !arr(D.framing).length,
                  compare: !D.election && !D.region_compare, timeline: !arr(D.timeline).length };
     Object.keys(hide).forEach(function (id) { var s = document.getElementById(id); if (s && hide[id]) s.hidden = true; });
     var no = 0;
@@ -190,6 +191,12 @@
       if (s.hidden) return;
       var n = s.querySelector(".sec-no"); no += 1; if (n) n.textContent = String(no).padStart(2, "0");
     });
+    if ((D.meta || {}).unit === "year") {
+      document.querySelectorAll("#volume h2, #volume .sec-dek, #volume .chart-title, #volume summary").forEach(function (e) {
+        e.textContent = e.textContent.replace("Day by day", "Year by year").replace(/per day/g, "per year")
+          .replace("each day", "each year").replace("daily numbers", "yearly numbers");
+      });
+    }
     document.querySelectorAll("[data-noun]").forEach(function (e) { e.textContent = NOUN[e.getAttribute("data-noun")] || e.textContent; });
     document.querySelectorAll("[data-region]").forEach(function (e) { e.textContent = REG[e.getAttribute("data-region")] || e.textContent; });
   }
@@ -208,7 +215,7 @@
     var totals = [
       [m.stories_total, NOUN.dn],
       [m.outlets_scanned, NOUN.sn],
-      [days, "days"]
+      [days, YEARLY ? "years" : "days"]
     ];
     var ul = clear($("totals"));
     totals.forEach(function (t) {
@@ -286,12 +293,14 @@
     return { svg: svg, W: W, H: height, m: m, narrow: narrow, iw: W - m.l - m.r, ih: height - m.t - m.b };
   }
   function xLabels(f, g, days, band) {
-    var step = f.narrow ? 3 : 1;
+    // One label per column while they fit, then every n-th, so labels never overlap.
+    var fit = Math.max(1, Math.floor(band * days.length / (YEARLY ? 34 : 26)));
+    var step = Math.max(f.narrow ? 3 : 1, Math.ceil(days.length / fit));
     days.forEach(function (d, i) {
       if (i % step !== 0 && i !== days.length - 1) return;
-      if (f.narrow && i === days.length - 1 && (i % step) !== 0 && (i % step) < 2) return;
+      if (i === days.length - 1 && (i % step) !== 0 && (i % step) < Math.max(2, step / 2)) return;
       var p = parseDate(d.date); if (!p) return;
-      var lab = (i === 0 || p.d === 1) ? p.d + " " + MONTHS[p.m - 1] : String(p.d);
+      var lab = YEARLY ? String(p.y) : (i === 0 || p.d === 1) ? p.d + " " + MONTHS[p.m - 1] : String(p.d);
       g.appendChild(sv("text", { x: f.m.l + band * i + band / 2, y: f.H - f.m.b + 16, "text-anchor": "middle" }, lab));
     });
   }
@@ -351,7 +360,7 @@
       var r = sv("rect", { x: f.m.l + band * i, y: f.m.t, width: band, height: f.ih, class: "hit" });
       var h = function (e) {
         var us = num(d.by_region && d.by_region.US), eu = num(d.by_region && d.by_region.Europe);
-        showTip(e, fmtDate(d.date, true), [[REG.US, us], [REG.Europe, eu], ["Total", num(d.total) || us + eu], ["Mean score", d.total ? fmtScore(d.mean_score) : "n/a"]], eventText(d.date) || null);
+        showTip(e, YEARLY ? String(d.date).slice(0, 4) : fmtDate(d.date, true), [[REG.US, us], [REG.Europe, eu], ["Total", num(d.total) || us + eu], ["Mean score", d.total ? fmtScore(d.mean_score) : "n/a"]], eventText(d.date) || null);
       };
       r.addEventListener("pointermove", h); r.addEventListener("pointerdown", h); r.addEventListener("pointerleave", hideTip);
       hits.appendChild(r);
@@ -370,7 +379,11 @@
   function renderScore() {
     var box = clear($("chart-score"));
     var days = arr(D.daily);
-    if (!days.length) return;
+    if (!days.length || !days.some(function (d) { return d.mean_score != null; })) {
+      // No tone was measured for this run: the tone chart is left out.
+      if (box.parentNode) box.parentNode.hidden = true;
+      return;
+    }
     var f = chartFrame(box, box.clientWidth < 560 ? 180 : 200), svg = f.svg;
     svg.setAttribute("aria-label", "Line chart of mean tone per day, from minus 2 to plus 2");
     var y = function (v) { return f.m.t + f.ih - ((v + 2) / 4) * f.ih; };
@@ -423,7 +436,7 @@
     var tb = el("tbody");
     arr(D.daily).forEach(function (d) {
       var tr = el("tr");
-      tr.appendChild(el("td", null, fmtDate(d.date)));
+      tr.appendChild(el("td", null, YEARLY ? String(d.date).slice(0, 4) : fmtDate(d.date)));
       [num(d.by_region && d.by_region.US), num(d.by_region && d.by_region.Europe), num(d.total), num(d.negative), num(d.neutral), num(d.positive)].forEach(function (v) { tr.appendChild(el("td", { class: "r" }, v)); });
       tr.appendChild(el("td", { class: "r" }, num(d.total) ? fmtScore(d.mean_score) : "–"));
       tb.appendChild(tr);
@@ -708,6 +721,7 @@
       D = json;
       var mm = D.meta || {};
       ELECTION = mm.event_date || null;
+      YEARLY = mm.unit === "year";
       REG = mm.regions || REG;
       var nn = mm.nouns || {};
       if (nn.document) { NOUN.d1 = nn.document[0]; NOUN.dn = nn.document[1]; }
