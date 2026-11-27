@@ -1116,9 +1116,28 @@
     if (r === "outside") return s.kind === "outlet" && !s.in_corpus;
     return s.kind !== "outlet";
   }
+  function netRegionOpts() {
+    var S = arr(G.sources), o = [["all", "All"]];
+    var eu = S.some(function (s) { return s.in_corpus && s.region === "Europe"; });
+    if (eu) { o.push(["us", REGN.US]); o.push(["europe", REGN.Europe]); }
+    if (S.some(function (s) { return !s.in_corpus && s.kind === "outlet"; })) o.push(["outside", "Outside the run"]);
+    if (S.some(function (s) { return s.kind === "document"; })) o.push(["documents", "Documents"]);
+    return o;
+  }
   function setupNet() {
     segment($("net-edges"), [["strong", "3+ " + ND[1]], ["all", "All arrows"], ["none", "None"]], state.net, function (v) { state.net = v; drawNet(); });
-    segment($("net-region"), [["all", "All"], ["us", REGN.US], ["europe", REGN.Europe], ["outside", "Outside the run"], ["documents", "Documents"]], state.region, function (v) { state.region = v; drawNet(); });
+    segment($("net-region"), netRegionOpts(), state.region, function (v) { state.region = v; drawNet(); });
+    // Legend and filters list only the groups present; a run without regions reads "In the run".
+    var hasEu = arr(G.sources).some(function (s) { return s.in_corpus && s.region === "Europe"; });
+    var hasOut = arr(G.sources).some(function (s) { return !s.in_corpus && s.kind === "outlet"; });
+    var hasDoc = arr(G.sources).some(function (s) { return s.kind === "document"; });
+    document.querySelectorAll("#network .legend li").forEach(function (li) {
+      var r = li.querySelector("[data-region]");
+      if (r && r.getAttribute("data-region") === "Europe" && !hasEu) li.hidden = true;
+      if (r && r.getAttribute("data-region") === "US" && !hasEu) li.textContent = "", li.appendChild(el("span", { class: "sw", style: "background:var(--fill-1)" })), li.appendChild(document.createTextNode(cap(NS[1]) + " in the run"));
+      if (!r && /outside the run/.test(li.textContent) && !hasOut) li.hidden = true;
+      if (!r && /Primary document/.test(li.textContent) && !hasDoc) li.hidden = true;
+    });
     drawNet();
     show("panel-net", { type: "source", id: ((arr((G.pagerank || {}).outlets)[0]) || {}).k });
   }
@@ -1336,7 +1355,7 @@
   function selectSource(k) {
     if (!SRC[k]) return;
     if (k === "person0") { focusPerson0(); return; }
-    if (state.region !== "all" && !netMatch(SRC[k])) { state.region = "all"; segment($("net-region"), [["all", "All"], ["us", REGN.US], ["europe", REGN.Europe], ["outside", "Outside the run"], ["documents", "Documents"]], "all", function (v) { state.region = v; drawNet(); }); drawNet(); }
+    if (state.region !== "all" && !netMatch(SRC[k])) { state.region = "all"; segment($("net-region"), netRegionOpts(), "all", function (v) { state.region = v; drawNet(); }); drawNet(); }
     hist["panel-net"] = [];
     state.netPinned = true;
     show("panel-net", { type: "source", id: k });
@@ -1360,7 +1379,7 @@
       if (G.nouns) { ND = G.nouns.document || ND; NS = G.nouns.source || NS; }
       var ds = arr(G.stories).map(function (s) { return s.d; }).filter(Boolean).sort();
       if (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366) UNIT = "year";
-      if (!arr(G.outlet_edges).some(function (x) { return x.w >= 3; })) state.net = "all";
+      if (arr(G.stories).length <= 200 || !arr(G.outlet_edges).some(function (x) { return x.w >= 3; })) state.net = "all";
       if (arr(G.stories).length <= 200) state.lines = "all";
       index(); renderTotals(); setupTreeTools(); setupClaim(); setupNet(); setupRanks();
       window.TracehoundExplore = window.JensenExplore = { G: G, shortName: shortName, mainClaim: mainClaim, selectClaim: selectClaim, selectSource: selectSource, openStory: openStory, focusPerson0: focusPerson0, claimStories: function (k) { return CS[k] ? CS[k].length : 0; } };

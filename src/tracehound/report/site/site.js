@@ -197,7 +197,9 @@
           .replace("each day", "each year").replace("daily numbers", "yearly numbers");
       });
     }
-    document.querySelectorAll("[data-noun]").forEach(function (e) { e.textContent = NOUN[e.getAttribute("data-noun")] || e.textContent; });
+    var Dn = NOUN.dn.charAt(0).toUpperCase() + NOUN.dn.slice(1);
+    document.querySelectorAll("#volume .sec-dek, #volume .chart-title").forEach(function (e) { e.textContent = e.textContent.replace(/^Documents/, Dn); });
+    if (!ELECTION && !(D.meta || {}).event_date) document.querySelectorAll("#volume .legend li").forEach(function (li) { if (/Event date/.test(li.textContent)) li.hidden = true; });    document.querySelectorAll("[data-noun]").forEach(function (e) { e.textContent = NOUN[e.getAttribute("data-noun")] || e.textContent; });
     document.querySelectorAll("[data-region]").forEach(function (e) { e.textContent = REG[e.getAttribute("data-region")] || e.textContent; });
   }
   function renderHero() {
@@ -209,7 +211,7 @@
     var sub = $("subtitle");
     if (sub && m.stories_total && m.outlets_scanned) {
       sub.textContent = fmtInt(m.stories_total) + " " + NOUN.dn + (m.subject ? " about " + m.subject : "") + " from " +
-        fmtInt(m.outlets_scanned) + " " + NOUN.sn + ", " + fmtDate(w.from, String(w.from).slice(0, 4) !== String(w.to).slice(0, 4)) + "–" + fmtDate(w.to, true) +
+        fmtInt(m.outlets_scanned) + " " + (m.outlets_scanned === 1 ? NOUN.s1 : NOUN.sn) + ", " + fmtDate(w.from, String(w.from).slice(0, 4) !== String(w.to).slice(0, 4)) + "–" + fmtDate(w.to, true) +
         ". Pick a claim to see who carried it first and who cited whom.";
     }
     var totals = [
@@ -277,7 +279,7 @@
   function niceMax(v) {
     if (v <= 5) return 5;
     var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
-    var s = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    var s = n <= 1 ? 1 : n <= 1.2 ? 1.2 : n <= 1.6 ? 1.6 : n <= 2 ? 2 : n <= 2.4 ? 2.4 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : n <= 6 ? 6 : n <= 8 ? 8 : 10;
     return s * p;
   }
   function eventsByDate() {
@@ -306,7 +308,7 @@
   }
   function markers(f, svg, days, band, labelTop) {
     var evs = eventsByDate();
-    var g = sv("g", { "aria-hidden": "true" });
+    var g = sv("g", { "aria-hidden": "true" }), lastEnd = -1e9;
     days.forEach(function (d, i) {
       var isEl = d.date === ELECTION, ev = evs[d.date];
       if (!isEl && !ev) return;
@@ -314,7 +316,10 @@
       g.appendChild(sv("line", { x1: x, x2: x, y1: f.m.t - 6, y2: f.H - f.m.b, class: "mark-line" }));
       var parts = [];
       if (isEl) parts.push("Event");
-      if (ev && labelTop) parts.push(ev.map(function (e) { return e.n; }).join(","));
+      if (ev && labelTop) { var ns = ev.map(function (e) { return e.n; }); parts.push(ns.length > 2 && ns[ns.length - 1] - ns[0] === ns.length - 1 ? ns[0] + "\u2013" + ns[ns.length - 1] : ns.join(",")); }
+      var lab = parts.join(" \u00b7 "), half = lab.length * 3.2 + 3;
+      // Labels that would touch the previous one are left to the tooltip.
+      if (parts.length && x - half > lastEnd) { lastEnd = x + half; } else { parts = []; }
       if (parts.length) g.appendChild(sv("text", { x: x, y: f.m.t - 10, "text-anchor": "middle", class: "mark-label" }, parts.join(" · ")));
     });
     svg.appendChild(g);
@@ -336,8 +341,9 @@
     var y = function (v) { return f.m.t + f.ih - (v / max) * f.ih; };
     var band = f.iw / days.length, bw = Math.max(3, Math.min(28, band * 0.68));
     var grid = sv("g", { class: "grid" }), ax = sv("g", { class: "ax" });
-    for (var k = 0; k <= 4; k++) {
-      var v = max * k / 4, yy = y(v);
+    var nT = max <= 8 ? max : max <= 10 ? 5 : 4;
+    for (var k = 0; k <= nT; k++) {
+      var v = max * k / nT, yy = y(v);
       grid.appendChild(sv("line", { x1: f.m.l, x2: f.W - f.m.r, y1: yy, y2: yy }));
       ax.appendChild(sv("text", { x: f.m.l - 6, y: yy + 4, "text-anchor": "end" }, Number.isInteger(v) ? v : v.toFixed(1)));
     }
@@ -345,13 +351,14 @@
     markers(f, svg, days, band, true);
     var bars = sv("g");
     days.forEach(function (d, i) {
-      var us = num(d.by_region && d.by_region.US), eu = num(d.by_region && d.by_region.Europe);
+      var eu = num(d.by_region && d.by_region.Europe), us = Math.max(num(d.by_region && d.by_region.US), num(d.total) - eu);
       var x = f.m.l + band * i + (band - bw) / 2, base = y(0);
       var hUS = base - y(us), hEU = base - y(eu), gap = (us && eu) ? 2 : 0;
       if (us) bars.appendChild(sv("path", { d: barPath(x, base - hUS, bw, hUS, eu ? 0 : 3), class: "bar-us" }));
       if (eu) bars.appendChild(sv("path", { d: barPath(x, base - hUS - gap - hEU, bw, Math.max(1, hEU), 3), class: "bar-eu" }));
     });
     svg.appendChild(bars);
+    if (!days.some(function (d) { return num(d.by_region && d.by_region.Europe); })) { var lg = document.querySelector("#volume .legend"); if (lg && !ELECTION) lg.hidden = true; else if (lg) lg.querySelectorAll("li").forEach(function (li) { if (li.querySelector("[data-region]")) li.hidden = true; }); var ct = document.querySelector("#volume .chart-title"); if (ct) ct.textContent = ct.textContent.replace(", by region", ""); }
     ax.appendChild(sv("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y(0), y2: y(0), style: "stroke:var(--ink-3)" }));
     xLabels(f, ax, days, band);
     svg.appendChild(ax);
@@ -359,7 +366,7 @@
     days.forEach(function (d, i) {
       var r = sv("rect", { x: f.m.l + band * i, y: f.m.t, width: band, height: f.ih, class: "hit" });
       var h = function (e) {
-        var us = num(d.by_region && d.by_region.US), eu = num(d.by_region && d.by_region.Europe);
+        var eu = num(d.by_region && d.by_region.Europe), us = Math.max(num(d.by_region && d.by_region.US), num(d.total) - eu);
         showTip(e, YEARLY ? String(d.date).slice(0, 4) + (d.gap_to ? "\u2013" + String(d.gap_to).slice(0, 4) + ", nothing" : "") : fmtDate(d.date, true), [[REG.US, us], [REG.Europe, eu], ["Total", num(d.total) || us + eu], ["Mean score", d.total ? fmtScore(d.mean_score) : "n/a"]], eventText(d.date) || null);
       };
       r.addEventListener("pointermove", h); r.addEventListener("pointerdown", h); r.addEventListener("pointerleave", hideTip);
@@ -593,9 +600,13 @@
   function renderCompare() {
     var e = D.election || {}, r = D.region_compare || {};
     var base = [["stories", "Stories", fmtInt], ["mean_score", "Mean score", fmtScore], ["pct_negative", "Negative", fmtPct]];
-    vs($("vs-election"), [{ label: "Before 3 Nov", data: e.before }, { label: "3 Nov onward", data: e.after }], base);
+    var eBox = $("vs-election"), eWrap = eBox && eBox.parentNode;
+    if (D.election && (e.before || e.after)) { if (eWrap) eWrap.hidden = false; vs(eBox, [{ label: "Before " + fmtDate(e.date || ELECTION), data: e.before }, { label: fmtDate(e.date || ELECTION) + " onward", data: e.after }], base); }
+    else if (eWrap) { eWrap.hidden = true; var h = $("h-compare"); if (h) h.textContent = "By region group"; var dk = h && h.parentNode.querySelector(".sec-dek"); if (dk) dk.textContent = "The run's " + NOUN.dn + " split by region group."; }
     $("note-election").textContent = e.note || "";
-    vs($("vs-region"), [{ label: REG.US, data: r.US }, { label: REG.Europe, data: r.Europe }], base.concat([["opinion_share", "Opinion share", fmtPct]]));
+    var rf = base.concat([["opinion_share", "Opinion share", fmtPct]]).map(function (f) { return f[0] === "mean_score" && r.US && r.US.median_score != null ? ["median_score", "Median tone", fmtScore] : f; })
+      .filter(function (f) { return [r.US, r.Europe].some(function (x) { return x && x[f[0]] != null; }); });
+    vs($("vs-region"), [{ label: REG.US, data: r.US }, { label: REG.Europe, data: r.Europe }], rf);
     $("note-region").textContent = r.note || "";
   }
 

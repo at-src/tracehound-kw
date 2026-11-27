@@ -351,7 +351,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
     for r in (sections.get("regions") or {}).get("rows") or []:
         grp = group(r.get("region"))
         if grp and grp not in regions:
-            regions[grp] = {"stories": r.get("documents"), "mean_score": r.get("median_tone"),
+            regions[grp] = {"stories": r.get("documents"), "median_score": r.get("median_tone"),
                             "pct_negative": None, "opinion_share": None}
     summary = ((sections.get("covers") or {}).get("rows") or [{}])[0]
     stories_list = []
