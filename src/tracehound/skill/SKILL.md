@@ -40,6 +40,18 @@ tracehound run <run> --json
 
 `run` goes through the stages in order and resumes where it stopped: `collect`, `cite`, `claims`, `resolve`, `tone`, `language`, `rank`, `export`, `report`. Each stage is also its own command with the same name. For papers, courts and wiki runs, put the seeds in `run.toml` under `[adapter]` (for example `seeds = ["arxiv:1706.03762"]` for papers, `seeds = ["cluster:9986254"]` for courts) and pass the file with `init --from-config`. The courts adapter reads the user's CourtListener token from the `COURTLISTENER_API_TOKEN` environment variable; never write the token into a file.
 
+## API sources: limits and waiting
+
+Sources read through an API (OpenAlex, CourtListener and others) have their own rate limits, and a user's limits depend on their plan. tracehound does not decide them.
+
+1. Before the first run on an API source, read the service's published API documentation (the profile's `terms_url`, if set) and find its rate limits.
+2. Tell the user what you found and what tracehound will do. For example: "CourtListener's free plan allows 5 requests a minute, 50 an hour and 125 a day. I'll space requests 12 seconds apart and stop after 45. That takes up to 9 minutes." Estimate the time as `max_per_run` × the spacing.
+3. Use what the user says. If they have another plan or want a different pace, set `min_interval_seconds`, `max_per_hour` and `max_per_run` in the run's `[adapter]` table. Never raise the limits on your own.
+4. When a server asks tracehound to wait longer than `collect.max_wait_seconds` (default 300), or keeps refusing after `collect.max_retries` tries, collect stops that source and exits 4 (PARTIAL). The reason, with the wait the server asked for, is in the discovery notes (`runs/<run>/collect/discovery.json`) and in the completeness record as `budget`. Tell the user the reason and the wait, and ask whether to continue later with `tracehound update <run>` or stop here. Never wait for hours without asking.
+5. The user decides how many tries and how long a wait to accept: `collect.max_retries` and `collect.max_wait_seconds` in `run.toml`.
+
+A profile may declare `[api] access_rule = "api_terms"` when the service's robots.txt closes its web pages but its documentation asks programs to use the API with the user's own token. Requests to that API then follow the API's terms and limits; every web page request still follows robots.txt. Never add this declaration without the service's documentation saying so, and say so to the user.
+
 ## Find and trace a document
 
 Search first, then trace by id:

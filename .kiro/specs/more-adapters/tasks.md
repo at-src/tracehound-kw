@@ -20,6 +20,16 @@ Three adapters on the existing adapter interface, each with its source profile a
     - **Property 3: References resolve by external id**
     - **Validates: Requirements 1.1, 1.2, 1.3**
 
+- [x] 4. User-set API limits and the declared API rule
+  - [x] 4.1 Add `ApiLimits` and `api_limits` to the adapter base, `collect.max_wait_seconds` to the run settings, the wait cap on 429 and 503, and the `api_terms` flag in the fetcher
+    - _Requirements: 1.3_
+  - [x] 4.2 Use the limits in the courts and papers clients; declare `access_rule` and the free-plan limits in `sources/courtlistener.toml`; add the limits steps to the agent skill
+    - _Requirements: 1.3_
+  - [x] 4.3 Write the limits tests
+    - **Property 4: Waiting is bounded by the user's settings**
+    - **Property 5: robots.txt applies unless the API rule is declared**
+    - **Validates: Requirements 1.3**
+
 - [x] 2. Web publication kinds
   - [x] 2.1 Accept `blog`, `newsletter` and `press office`, with press office documents as primary documents
     - _Requirements: 2.1, 2.2_
@@ -34,7 +44,7 @@ Three adapters on the existing adapter interface, each with its source profile a
     - End-to-end run on synthetic article pages
     - _Requirements: 3.1_
 
-- [x] 4. Checkpoint
+- [x] 5. Checkpoint
   - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
 
 ## Notes
@@ -49,7 +59,9 @@ Three adapters on the existing adapter interface, each with its source profile a
   "waves": [
     { "id": 0, "tasks": ["1.1", "2.1", "3.1"] },
     { "id": 1, "tasks": ["1.2", "2.2", "3.2"] },
-    { "id": 2, "tasks": ["1.3"] }
+    { "id": 2, "tasks": ["1.3", "4.1"] },
+    { "id": 3, "tasks": ["4.2"] },
+    { "id": 4, "tasks": ["4.3"] }
   ]
 }
 ```

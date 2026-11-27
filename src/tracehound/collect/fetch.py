@@ -270,9 +270,13 @@ class Fetcher:
     # -- public -------------------------------------------------------------
 
     def fetch(self, url: str, *, kind: Kind, host_interval: float | None = None,
-              markers: AccessMarkers | None = None, authorization: str | None = None) -> FetchResult:
+              markers: AccessMarkers | None = None, authorization: str | None = None,
+              api_terms: bool = False) -> FetchResult:
         """Fetch ``url``. ``authorization`` is an ``Authorization`` header value for an ``api`` request to a
-        service the user holds a token for; it is sent only to that URL's host and never cached or logged."""
+        service the user holds a token for; it is sent only to that URL's host and never cached or logged.
+        ``api_terms`` is set only by an adapter whose source profile declares that its API is governed by the
+        API's own terms (``[api] access_rule = "api_terms"``); then, and only for an ``api`` request carrying the
+        user's token, robots.txt is not consulted. Every other request follows robots.txt."""
         with self._lock:
             recorded = self._blocked.get(url)
         if recorded is not None:
@@ -301,7 +305,7 @@ class Fetcher:
         # robots.txt governs crawling. A token-authenticated request to a service's own API, made with a
         # token that service issued to the user, follows the API's terms and rate limits instead; every
         # other request follows robots.txt.
-        if kind != "robots" and not (kind == "api" and authorization):
+        if kind != "robots" and not (kind == "api" and authorization and api_terms):
             parser = self._robots_for(parts.scheme.lower(), parts.netloc.lower(), host_interval)
             if not parser.can_fetch(self.user_agent, url):
                 with self._lock:
@@ -389,10 +393,25 @@ class Fetcher:
                     self.exhausted_hosts.add(host)
                 return self._result(url, response, "budget", f"request budget for {host} is exhausted")
 
-            if response.status in (429, 503) and attempt < self.settings.max_retries:
-                self.clock.sleep(min(self._retry_after(response) or interval * 2 ** attempt, _MAX_BACKOFF_SECONDS))
-                attempt += 1
-                continue
+            if response.status in (429, 503):
+                asked = self._retry_after(response)
+                if asked is not None and asked > self.settings.max_wait_seconds:
+                    # A long wait is the user's decision: stop this host and say how long the server asked for.
+                    with self._lock:
+                        self.exhausted_hosts.add(host)
+                    return self._result(url, response, "budget",
+                                        f"rate limited: {host} asks to wait {int(asked)} seconds, more than "
+                                        f"collect.max_wait_seconds ({int(self.settings.max_wait_seconds)})")
+                if attempt < self.settings.max_retries:
+                    self.clock.sleep(min(asked if asked is not None else interval * 2 ** attempt,
+                                         self.settings.max_wait_seconds, _MAX_BACKOFF_SECONDS))
+                    attempt += 1
+                    continue
+                if response.status == 429:
+                    with self._lock:
+                        self.exhausted_hosts.add(host)
+                    return self._result(url, response, "budget",
+                                        f"rate limited: {host} still refused after {self.settings.max_retries} retries")
             return self._classify(url, response, markers)
 
     def _is_budget_answer(self, response: TransportResponse) -> bool:

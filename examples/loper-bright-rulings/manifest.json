@@ -3,7 +3,7 @@
   "generation": 1,
   "generations": {
     "1": {
-      "created_at": "2026-11-27T00:00:05.299861Z",
+      "created_at": "2026-11-27T06:52:34.229329Z",
       "fetch_policy": {
         "archive_fallback": false
       },
@@ -13,8 +13,8 @@
             "citations"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:12.780435Z",
-          "started_at": "2026-11-27T00:03:12.735660Z",
+          "finished_at": "2026-11-27T06:56:03.346149Z",
+          "started_at": "2026-11-27T06:56:03.281405Z",
           "status": "ok"
         },
         "claims": {
@@ -22,14 +22,14 @@
             "claims"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:12.851563Z",
-          "started_at": "2026-11-27T00:03:12.816060Z",
+          "finished_at": "2026-11-27T06:56:03.473075Z",
+          "started_at": "2026-11-27T06:56:03.404005Z",
           "status": "ok"
         },
         "collect": {
           "exit_code": 4,
-          "finished_at": "2026-11-27T00:03:12.698897Z",
-          "started_at": "2026-11-27T00:00:06.123318Z",
+          "finished_at": "2026-11-27T06:56:03.230351Z",
+          "started_at": "2026-11-27T06:52:35.552697Z",
           "status": "partial"
         },
         "export": {
@@ -38,24 +38,24 @@
             "findings"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:14.579512Z",
-          "started_at": "2026-11-27T00:03:14.506948Z",
+          "finished_at": "2026-11-27T06:56:06.330559Z",
+          "started_at": "2026-11-27T06:56:06.227876Z",
           "status": "ok"
         },
         "init": {
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:00:05.376245Z",
-          "started_at": "2026-11-27T00:00:05.299861Z",
+          "finished_at": "2026-11-27T06:52:34.339384Z",
+          "started_at": "2026-11-27T06:52:34.229329Z",
           "status": "ok"
         },
         "language": {
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:13.016341Z",
+          "finished_at": "2026-11-27T06:56:04.050531Z",
           "reason": "language applies to news and posts; this run uses courts",
           "skipped_analyses": {
             "language": "language applies to news and posts; this run uses courts"
           },
-          "started_at": "2026-11-27T00:03:12.998232Z",
+          "started_at": "2026-11-27T06:56:03.907403Z",
           "status": "skipped"
         },
         "rank": {
@@ -63,15 +63,15 @@
             "rank"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:14.353754Z",
-          "started_at": "2026-11-27T00:03:13.049870Z",
+          "finished_at": "2026-11-27T06:56:06.054541Z",
+          "started_at": "2026-11-27T06:56:04.130796Z",
           "status": "ok"
         },
         "report": {
           "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:14.678846Z",
-          "started_at": "2026-11-27T00:03:14.592528Z",
+          "finished_at": "2026-11-27T06:56:06.468160Z",
+          "started_at": "2026-11-27T06:56:06.344861Z",
           "status": "ok"
         },
         "resolve": {
@@ -79,18 +79,18 @@
             "resolution"
           ],
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:12.912134Z",
-          "started_at": "2026-11-27T00:03:12.889034Z",
+          "finished_at": "2026-11-27T06:56:03.626618Z",
+          "started_at": "2026-11-27T06:56:03.545492Z",
           "status": "ok"
         },
         "tone": {
           "exit_code": 0,
-          "finished_at": "2026-11-27T00:03:12.960822Z",
+          "finished_at": "2026-11-27T06:56:03.771007Z",
           "reason": "tone applies to news and posts; this run uses courts",
           "skipped_analyses": {
             "tone": "tone applies to news and posts; this run uses courts"
           },
-          "started_at": "2026-11-27T00:03:12.944814Z",
+          "started_at": "2026-11-27T06:56:03.719320Z",
           "status": "skipped"
         }
       }

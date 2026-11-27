@@ -46,7 +46,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tracehound.adapters.base import CitationContext, CitedDocument, DocumentType, Nouns, Unreadable
+from tracehound.adapters.base import (ApiLimits, CitationContext, CitedDocument, DocumentType, Nouns, Unreadable,
+                                      api_limits, check_api_limits)
 from tracehound.analyse.citations import Citation
 from tracehound.analyse.sentences import split_sentences
 from tracehound.collect.records import Candidate, DiscoveryResult, ExtractedDocument, MethodReport, Reference, doc_id
@@ -73,7 +74,7 @@ DOCUMENT_TYPES = (
 TYPE_MAP = {"preprint": "preprint", "review": "review", "dataset": "primary"}
 SOURCE_BY = ("first_author", "last_author", "first_institution")
 SETTINGS_KEYS = frozenset({"seeds", "search", "follow_citations", "follow_references", "source_by", "max_results",
-                           "max_citing", "max_references", "same_field"})
+                           "max_citing", "max_references", "same_field", *ApiLimits.LIMIT_KEYS})
 DEFAULTS: dict[str, Any] = {"seeds": [], "search": False, "follow_citations": 1, "follow_references": 1,
                             "source_by": "first_author", "max_results": 25, "max_citing": 15, "max_references": 15,
                             "same_field": True}
@@ -169,17 +170,20 @@ class Budget(Exception):
 class OpenAlexClient:
     """Requests to the profile's OpenAlex API through the shared fetcher."""
 
-    def __init__(self, profile: SourceProfile, fetcher: Fetcher) -> None:
+    def __init__(self, profile: SourceProfile, fetcher: Fetcher, limits: ApiLimits | None = None) -> None:
         api = profile.adapter_section.get("api", {}) or {}
         self.base = str(api.get("base_url", "https://api.openalex.org")).rstrip("/")
         self.per_page = int(api.get("per_page", 100))
         self.limit = min(int(api.get("max_results_per_query", RESULT_LIMIT)), RESULT_LIMIT)
-        self.interval = profile.access.min_interval_seconds
+        self.limits = limits or api_limits(profile, {})
+        self.interval = self.limits.min_interval_seconds
         self.fetcher = fetcher
         self.requests = 0
 
     def _get(self, path: str, params: Mapping[str, Any]) -> Any:
         url = f"{self.base}{path}?{urllib.parse.urlencode(dict(params), safe=':|,')}"
+        if self.limits.max_per_run is not None and self.requests >= self.limits.max_per_run:
+            raise Budget("budget")
         result = self.fetcher.fetch(url, kind="api", host_interval=self.interval)
         self.requests += 1
         if result.outcome == "budget" or result.status == 429:
@@ -304,6 +308,8 @@ class PapersAdapter:
         most = api.get("max_results_per_query", RESULT_LIMIT)
         if not isinstance(most, int) or isinstance(most, bool) or not 1 <= most <= RESULT_LIMIT:
             problems.append(f"api.max_results_per_query: must be a whole number from 1 to {RESULT_LIMIT}")
+        if "limits" in api:
+            problems += check_api_limits(api["limits"], "api.limits")
         filters = raw.get("filters", {})
         if not isinstance(filters, Mapping):
             return [*problems, "filters: must be a table"]
@@ -343,6 +349,7 @@ class PapersAdapter:
             value = raw.get(key, DEFAULTS[key])
             if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= RESULT_LIMIT:
                 problems.append(f"adapter.{key}: must be a whole number from 1 to {RESULT_LIMIT}")
+        problems += check_api_limits({k: v for k, v in raw.items() if k in ApiLimits.LIMIT_KEYS}, "adapter")
         if raw.get("source_by", DEFAULTS["source_by"]) not in SOURCE_BY:
             problems.append("adapter.source_by: must be one of " + ", ".join(SOURCE_BY))
         if not seeds and search is not True:
@@ -356,7 +363,7 @@ class PapersAdapter:
                  known: KnownDocuments) -> DiscoveryResult:
         s = settings_of(adapter_settings)
         self._source_by = s["source_by"]
-        client = OpenAlexClient(profile, fetcher)
+        client = OpenAlexClient(profile, fetcher, api_limits(profile, s))
         filters = _filters(profile)
         result = DiscoveryResult()
         reports = {m: MethodReport(m) for m in ("seeds", "search", "references", "citing")}

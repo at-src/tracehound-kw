@@ -115,6 +115,9 @@ class CollectSettings:
     max_search_pages_per_source: int = 20
     max_archive_requests_per_source: int = 200
     archive_min_interval_seconds: float = 5.0
+    # The longest wait tracehound accepts when a server asks it to slow down (429 or 503 with Retry-After).
+    # A longer wait stops the source and records the rest as not read, so the user decides whether to go on.
+    max_wait_seconds: float = 300.0
 
 
 @dataclass(frozen=True)
@@ -598,6 +601,7 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
     collect_values["archive_fallback"] = _bool(ct, "collect", "archive_fallback", False)
     collect_values["archive_min_interval_seconds"] = _float(
         ct, "collect", "archive_min_interval_seconds", defaults.archive_min_interval_seconds, 1.0)
+    collect_values["max_wait_seconds"] = _float(ct, "collect", "max_wait_seconds", defaults.max_wait_seconds, 0.0)
     collect = CollectSettings(**collect_values)
 
     # [seeds], news only

@@ -26,8 +26,9 @@ flowchart LR
 
 - **Index**: CourtListener's v4 search API (`type=o`), which returns per ruling the cluster id, case name, court, filing date, citations, syllabus, cite count and, per opinion, its id, a text snippet and the ids of the opinions it cites. Coverage is US federal and state courts.
 - **Token**: the user's own free API token, read from the environment variable named by `[adapter] token_env` (default `COURTLISTENER_API_TOKEN`). A missing token exits USAGE naming the variable before any request. The token is passed to the shared fetcher as an `Authorization` header for `api` requests only, sent only to the API host (dropped on a redirect to another host), and never cached, logged or written to the run folder.
-- **robots.txt**: CourtListener's robots.txt disallows crawling by unnamed agents and points to its REST API instead. A token-authenticated `api` request, made with a token the service issued to the user, follows the API's terms and rate limits; every other request, including every page request, still follows robots.txt.
-- **Discovery**: seeds (`cluster:<id>`), search (`search = true`, subject name and aliases within the window, `max_results`), cited rulings (`follow_references` hops, the `max_references` most cited per ruling, looked up 40 opinion ids per call), citing rulings (`follow_citations` hops, `max_citing` per ruling, most cited first, within the window, optionally limited to `courts`).
+- **robots.txt**: CourtListener's robots.txt closes its web pages to unnamed agents and points programs to its REST API, whose documentation asks for token authentication. The profile declares `[api] access_rule = "api_terms"` and names the documentation in `terms_url`. Only with that declaration, and only for `api` requests carrying the user's token, the fetcher does not consult robots.txt; a token alone is not enough, and every page request still follows robots.txt. tracehound reads none of CourtListener's web pages.
+- **Rate limits**: never hardcoded. The profile's `[api.limits]` table states the service's published limits (`min_interval_seconds`, `max_per_hour`, `max_per_run`; CourtListener's free plan: 12 seconds, 50 an hour, 45 a run). The run's `[adapter]` table overrides them with the user's plan. `max_per_hour` becomes a spacing of 3600 / max_per_hour seconds when that is slower. The client stops at `max_per_run` and records the rest as `budget`.
+- **Waiting**: on a 429 or 503 the fetcher waits as long as `Retry-After` asks, up to `collect.max_wait_seconds` (default 300) and `collect.max_retries` times. A longer wait, or a refusal after the retries, stops the host with outcome `budget` and a reason naming the wait; collect exits PARTIAL and the user decides whether to continue with `update`. The agent skill tells the agent to find the published limits, state them and the time they imply to the user, follow the user's choice, and ask before waiting.- **Discovery**: seeds (`cluster:<id>`), search (`search = true`, subject name and aliases within the window, `max_results`), cited rulings (`follow_references` hops, the `max_references` most cited per ruling, looked up 40 opinion ids per call), citing rulings (`follow_citations` hops, `max_citing` per ruling, most cited first, within the window, optionally limited to `courts`).
 - **Model**: Source = court (`court_<id>`, kind `court`, region `US`); Document = ruling (opinion cluster), type `opinion`, URL `https://www.courtlistener.com/opinion/<cluster>/`, external ids `courtlistener:cluster:<id>` and `courtlistener:opinion:<id>` per opinion; text = syllabus and opinion snippets (read in part).
 - **Nouns**: ruling/rulings, court/courts.
 
@@ -58,6 +59,18 @@ For every courts run, the token appears only in the `Authorization` header of re
 ### Property 2: Missing token stops before any request
 
 For a courts run whose `token_env` variable is unset, `collect` exits USAGE naming the variable and sends no request.
+
+**Validates: Requirements 1.3**
+
+### Property 4: Waiting is bounded by the user's settings
+
+For every 429 or 503 answer, the fetcher waits at most `collect.max_wait_seconds` per try and at most `collect.max_retries` tries; a longer requested wait stops the host with outcome `budget` and a reason naming the wait.
+
+**Validates: Requirements 1.3**
+
+### Property 5: robots.txt applies unless the API rule is declared
+
+A request skips robots.txt only when it is an `api` request carrying the user's token from a profile that declares `access_rule = "api_terms"`; every other request, and every page request, follows robots.txt.
 
 **Validates: Requirements 1.3**
 

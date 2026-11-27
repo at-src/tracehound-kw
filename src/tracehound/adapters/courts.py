@@ -43,7 +43,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tracehound.adapters.base import CitationContext, CitedDocument, DocumentType, Nouns, Unreadable
+from tracehound.adapters.base import (ApiLimits, CitationContext, CitedDocument, DocumentType, Nouns, Unreadable,
+                                      api_limits, check_api_limits)
 from tracehound.analyse.citations import Citation
 from tracehound.analyse.sentences import split_sentences
 from tracehound.collect.records import Candidate, DiscoveryResult, ExtractedDocument, MethodReport, Reference, doc_id
@@ -65,7 +66,7 @@ DOCUMENT_TYPES = (
     DocumentType("primary", False, "a primary document cited by rulings"),
 )
 SETTINGS_KEYS = frozenset({"seeds", "search", "follow_citations", "follow_references", "max_results", "max_citing",
-                           "max_references", "token_env", "courts"})
+                           "max_references", "token_env", "courts", *ApiLimits.LIMIT_KEYS})
 DEFAULTS: dict[str, Any] = {"seeds": [], "search": False, "follow_citations": 1, "follow_references": 1,
                             "max_results": 20, "max_citing": 10, "max_references": 10,
                             "token_env": DEFAULT_TOKEN_ENV, "courts": []}
@@ -121,11 +122,13 @@ class Stop(Exception):
 class CourtListenerClient:
     """Search requests to CourtListener's v4 API through the shared fetcher, with the user's token."""
 
-    def __init__(self, profile: SourceProfile, fetcher: Fetcher, token: str) -> None:
+    def __init__(self, profile: SourceProfile, fetcher: Fetcher, token: str, limits: ApiLimits | None = None) -> None:
         api = profile.adapter_section.get("api", {}) or {}
         self.base = str(api.get("base_url", "https://www.courtlistener.com/api/rest/v4")).rstrip("/")
         self.host = urllib.parse.urlsplit(self.base).hostname
-        self.interval = profile.access.min_interval_seconds
+        self.limits = limits or api_limits(profile, {})
+        self.interval = self.limits.min_interval_seconds
+        self.requests = 0
         self.fetcher = fetcher
         self._auth = f"Token {token}"
         self.failed = 0
@@ -133,9 +136,13 @@ class CourtListenerClient:
     def _get(self, url: str) -> dict[str, Any]:
         if urllib.parse.urlsplit(url).hostname != self.host:
             raise Stop("unreadable")
-        result = self.fetcher.fetch(url, kind="api", host_interval=self.interval, authorization=self._auth)
+        if self.limits.max_per_run is not None and self.requests >= self.limits.max_per_run:
+            raise Stop(f"budget: the run's limit of {self.limits.max_per_run} requests is reached")
+        self.requests += 1
+        result = self.fetcher.fetch(url, kind="api", host_interval=self.interval, authorization=self._auth,
+                                    api_terms=self.limits.api_terms)
         if result.outcome == "budget" or result.status == 429:
-            raise Stop("budget")
+            raise Stop("budget: " + (result.reason or "the server's request limit is reached"))
         if result.outcome != "ok" or result.body is None:
             raise Stop(result.outcome)
         try:
@@ -172,7 +179,7 @@ class CourtListenerClient:
             try:
                 found, _ = self.search({"q": "id:(" + " OR ".join(str(i) for i in chunk) + ")"}, len(chunk))
             except Stop as exc:
-                if exc.reason == "budget":
+                if exc.reason.startswith("budget"):
                     raise
                 self.failed += len(chunk)       # a slow or failed lookup leaves these rulings out; the rest go on
                 continue
@@ -204,7 +211,12 @@ class CourtsAdapter:
         api = raw.get("api", {})
         if not isinstance(api, Mapping):
             return [*problems, "api: must be a table"]
-        problems += [f"api.{k}: not an api field" for k in sorted(set(api) - {"base_url"})]
+        problems += [f"api.{k}: not an api field" for k in sorted(set(api) - {"base_url", "access_rule", "terms_url",
+                                                                              "limits"})]
+        if "access_rule" in api and api["access_rule"] != "api_terms":
+            problems.append("api.access_rule: the only value is api_terms")
+        if "limits" in api:
+            problems += check_api_limits(api["limits"], "api.limits")
         problems += [f"api.{k}: credential-like keys are not allowed in a profile" for k in api if _CREDENTIAL.search(k)]
         base = api.get("base_url", "https://www.courtlistener.com/api/rest/v4")
         if not isinstance(base, str) or not base.startswith("https://"):
@@ -229,6 +241,7 @@ class CourtsAdapter:
             value = raw.get(key, DEFAULTS[key])
             if not isinstance(value, int) or isinstance(value, bool) or not 1 <= value <= 500:
                 problems.append(f"adapter.{key}: must be a whole number from 1 to 500")
+        problems += check_api_limits({k: v for k, v in raw.items() if k in ApiLimits.LIMIT_KEYS}, "adapter")
         env = raw.get("token_env", DEFAULT_TOKEN_ENV)
         if not isinstance(env, str) or not _ENV_NAME.match(env):
             problems.append("adapter.token_env: must be an environment variable name such as COURTLISTENER_API_TOKEN")
@@ -249,7 +262,7 @@ class CourtsAdapter:
         if not token:
             raise UsageError(f"adapter.token_env: the environment variable {s['token_env']} is not set; set it to "
                              "your CourtListener API token", code="usage.token", field="adapter.token_env")
-        client = CourtListenerClient(profile, fetcher, token)
+        client = CourtListenerClient(profile, fetcher, token, api_limits(profile, s))
         window_params = {"filed_after": _us_date(window.start), "filed_before": _us_date(window.end)}
         courts = {"court": " ".join(s["courts"])} if s["courts"] else {}
         result = DiscoveryResult()
@@ -330,11 +343,12 @@ class CourtsAdapter:
                     nxt += [r for r in found if add(r, "citation", "citing")]
                 frontier = nxt
         except Stop as exc:
-            note = ("the CourtListener request budget is used up; the rest is left for a later update"
-                    if exc.reason == "budget" else f"a request failed: {exc.reason}")
+            note = (f"stopped: {exc.reason.removeprefix('budget: ')}; run update later to continue, or raise the "
+                    "limits if your plan allows" if exc.reason.startswith("budget") else f"a request failed: {exc.reason}")
             for report in reports.values():
                 if report.listings_tried:
                     report.notes.append(note)
+        reports["seeds"].notes.append(f"{client.requests} requests, one every {client.interval:g} seconds")
         if client.failed:
             reports["references"].notes.append(f"{client.failed} cited opinions could not be looked up")
         result.methods = [reports[m] for m in ("seeds", "search", "references", "citing") if reports[m].listings_tried]

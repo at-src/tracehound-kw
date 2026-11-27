@@ -460,7 +460,9 @@
               "listings_failed": 0,
               "listings_tried": 1,
               "method": "seeds",
-              "notes": []
+              "notes": [
+                "16 requests, one every 12 seconds"
+              ]
             },
             {
               "candidates_added": 10,
@@ -690,12 +692,12 @@
       "findings"
     ],
     "archive_fallback": false,
-    "config_sha256": "c615c5241e34c78f25ef563bb5457595934fad860b6e53da059d8e4777a1e67f",
-    "created_at": "2026-11-27T00:00:05.299861Z",
+    "config_sha256": "522ba5682c4299ba72e10c9da13e34695e0a87ec004a0006d99b7328f831feba",
+    "created_at": "2026-11-27T06:52:34.229329Z",
     "domain": "courts",
     "event_date": null,
     "generation": 1,
-    "graph_sha256": "df9c3822482310cec976210acee3e8db7908729773536b58a99b25c9d826c956",
+    "graph_sha256": "a5fc87702d4f05467474e739a7150963d25b4de0930a061dc3028eb7cabb308e",
     "id": "loper-bright-rulings-g0001",
     "name": "loper-bright-rulings",
     "nouns": {
@@ -1836,7 +1838,7 @@
           "attempted": 23,
           "copies": 2,
           "counted": 0,
-          "discovery": "[{\"candidates_added\": 1, \"entries_seen\": 1, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": []}, {\"candidates_added\": 10, \"entries_seen\": 10, \"listings_failed\": 0, \"listings_tried\": 14, \"method\": \"references\", \"notes\": []}, {\"candidates_added\": 12, \"entries_seen\": 12, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"citing\", \"notes\": []}]",
+          "discovery": "[{\"candidates_added\": 1, \"entries_seen\": 1, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": [\"16 requests, one every 12 seconds\"]}, {\"candidates_added\": 10, \"entries_seen\": 10, \"listings_failed\": 0, \"listings_tried\": 14, \"method\": \"references\", \"notes\": []}, {\"candidates_added\": 12, \"entries_seen\": 12, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"citing\", \"notes\": []}]",
           "estimated_dates": 0,
           "extracted": 23,
           "found": 21,

@@ -34,6 +34,7 @@ archive_fallback = false
 max_search_pages_per_source = 20
 max_archive_requests_per_source = 200
 archive_min_interval_seconds = 5.0
+max_wait_seconds = 300.0
 
 [relevance]
 min_mentions = 1

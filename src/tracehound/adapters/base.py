@@ -148,6 +148,55 @@ ANALYSIS_REGISTRY_MODULE = "tracehound.analyse.registry"
 
 
 @dataclass(frozen=True)
+class ApiLimits:
+    """How fast an adapter may call a source's API. The profile states the service's published limits; the
+    run's ``[adapter]`` table overrides them with the user's own plan. Nothing here is hardcoded per service."""
+
+    min_interval_seconds: float
+    max_per_run: int | None
+    api_terms: bool          # the profile declares the API is governed by its own terms, not robots.txt
+
+    LIMIT_KEYS = ("min_interval_seconds", "max_per_hour", "max_per_run")
+
+
+def api_limits(profile: Any, adapter_settings: Mapping[str, Any]) -> ApiLimits:
+    """The limits for one run: ``[api.limits]`` in the profile, then the same keys in the run's ``[adapter]``.
+
+    ``max_per_hour`` becomes a spacing of 3600 / max_per_hour seconds, when ``max_per_run`` is unset or larger than it and that is slower than
+    ``min_interval_seconds``. Without any setting the profile's ``[access] min_interval_seconds`` applies.
+    """
+    api = profile.adapter_section.get("api", {}) or {}
+    stated = dict(api.get("limits", {}) or {})
+    stated.update({k: v for k, v in adapter_settings.items() if k in ApiLimits.LIMIT_KEYS})
+    interval = float(stated.get("min_interval_seconds", profile.access.min_interval_seconds))
+    per_hour = stated.get("max_per_hour")
+    per_run = stated.get("max_per_run")
+    within_hour = isinstance(per_run, int) and isinstance(per_hour, int) and 0 < per_run <= per_hour
+    if isinstance(per_hour, int) and per_hour > 0 and not within_hour:
+        interval = max(interval, 3600.0 / per_hour)   # a run that may pass the hourly limit is spread over it
+    return ApiLimits(min_interval_seconds=interval,
+                     max_per_run=per_run if isinstance(per_run, int) and per_run > 0 else None,
+                     api_terms=api.get("access_rule") == "api_terms")
+
+
+def check_api_limits(table: Any, where: str) -> list[str]:
+    """Problems with an ``[api.limits]`` table or the same keys in ``[adapter]``."""
+    if not isinstance(table, Mapping):
+        return [f"{where}: must be a table"]
+    problems = []
+    for key in ApiLimits.LIMIT_KEYS:
+        if key not in table:
+            continue
+        value = table[key]
+        if key == "min_interval_seconds":
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or value < 0:
+                problems.append(f"{where}.{key}: must be a number of seconds, 0 or more")
+        elif not isinstance(value, int) or isinstance(value, bool) or value < 1:
+            problems.append(f"{where}.{key}: must be a whole number of 1 or more")
+    return problems
+
+
+@dataclass(frozen=True)
 class DocumentType:
     """One type of document an adapter writes."""
 

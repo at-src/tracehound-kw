@@ -8,8 +8,20 @@ aliases = []
 
 [api]
 base_url = "https://www.courtlistener.com/api/rest/v4"
+# CourtListener's robots.txt closes its web pages to unnamed agents and points programs to this REST API, which
+# its documentation asks programs to use with a token. Requests to this API with the user's own token follow the
+# API's terms and rate limits; tracehound reads none of CourtListener's web pages.
+access_rule = "api_terms"
+terms_url = "https://wiki.free.law/c/courtlistener/help/api/rest/v4/overview"
+
+# The free plan's published limits (5 per minute, 50 per hour, 125 per day), as read from terms_url. A user on
+# another plan sets their own values here or in the run's [adapter] table.
+[api.limits]
+min_interval_seconds = 12.0
+max_per_hour = 50
+max_per_run = 45
 
 [access]
 status = "partial"
 note = "US federal and state courts. Needs the user's own free API token in an environment variable. Rulings are read from search results: syllabus and opinion snippets, not the full opinion text."
-min_interval_seconds = 1.0
+min_interval_seconds = 12.0
