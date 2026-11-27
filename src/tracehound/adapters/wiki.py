@@ -166,10 +166,12 @@ def parse_article(body: bytes, candidate: Candidate, profile: SourceProfile) -> 
             seen.add(href)
             links.append(Link(href, " ".join(a.text_content().split()), None))
     host = urllib.parse.urlsplit(base).netloc
-    for a in (content[0].xpath(".//a[starts-with(@href,'/wiki/')]") if content else []):
+    # Article links may be written as /wiki/<title>, ./<title> or absolute URLs.
+    for a in (content[0] if content else tree).xpath(".//a[@href]"):
         href = urllib.parse.urljoin(base, a.get("href").split("#")[0])
-        if ":" not in urllib.parse.urlsplit(href).path.removeprefix("/wiki/") and href != base and href not in seen \
-                and urllib.parse.urlsplit(href).netloc == host:
+        parts = urllib.parse.urlsplit(href)
+        if parts.netloc == host and parts.path.startswith("/wiki/") and ":" not in parts.path[len("/wiki/"):] \
+                and not parts.query and href != base and href not in seen:
             seen.add(href)
             links.append(Link(href, " ".join(a.text_content().split()), None))
     return ExtractedDocument(

@@ -275,7 +275,11 @@ def _covers(report: Mapping[str, Any], section: Mapping[str, Any], w: Words, idx
                          timezone=window.get("timezone") or "UTC"))
     if run.get("event_date"):
         out.append(w.say("event_date"))
-    names = sorted(idx.source_names.values(), key=str.casefold)
+    # The sources that published counted documents; an index profile (OpenAlex, CourtListener, a files folder)
+    # that published none is not one of them.
+    publishers = {r.get("source") for r in idx.documents.values() if r.get("counted") is not False and r.get("source")}
+    names = sorted({idx.source_names.get(k, k) for k in publishers} if publishers else idx.source_names.values(),
+                   key=str.casefold)
     if names:
         out.append(w.say("sources_list", count=_cap(w.count(len(names), "sources")), names=w.join(names)))
     seeds = run.get("seeds") or {}

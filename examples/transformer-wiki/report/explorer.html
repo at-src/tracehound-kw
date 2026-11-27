@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graph explorer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav><a href="index.html">Report</a></nav>
+  <h1>Graph explorer</h1>
+  <p id="needs-serve">This page needs <code>tracehound serve &lt;run&gt;</code>. It runs Cypher queries in the browser on a
+    copy of this run's graph.json, loaded into an in-memory Relate store. Open it from the address that
+    <code>tracehound serve</code> prints, not from the file on disk.</p>
+  <p>Queries run on the in-memory copy only. Nothing is written to the run's .rl file. Full text and subject
+    sentences are not in graph.json, so they are not in the copy.</p>
+</header>
+<main>
+  <section>
+    <p id="status" role="status" aria-live="polite">Starting the engine.</p>
+  </section>
+
+  <section id="saved-section" hidden>
+    <h2>Saved queries</h2>
+    <label for="saved">Query</label>
+    <select id="saved"></select>
+    <p id="saved-header"></p>
+    <div id="params"></div>
+    <button type="button" id="run-saved">Run saved query</button>
+    <details>
+      <summary>Query text</summary>
+      <pre id="saved-text"></pre>
+    </details>
+  </section>
+
+  <section id="free-section" hidden>
+    <h2>Cypher</h2>
+    <label for="cypher">One statement, run on the in-memory copy</label>
+    <textarea id="cypher" rows="6" cols="80" spellcheck="false">MATCH (d:Document) RETURN d.id AS id, d.date AS date, d.headline AS headline ORDER BY date, id LIMIT 25</textarea>
+    <label for="cypher-params">Parameters as a JSON object (optional)</label>
+    <input id="cypher-params" type="text" value="">
+    <button type="button" id="run-free">Run</button>
+  </section>
+
+  <section id="running" hidden>
+    <p>A statement is running. Stop ends it by stopping the engine; the graph is then loaded again.</p>
+    <button type="button" id="stop">Stop</button>
+  </section>
+
+  <section id="result-section" hidden>
+    <h2>Result</h2>
+    <p id="result-summary"></p>
+    <p id="result-error" role="alert"></p>
+    <div id="result-table"></div>
+  </section>
+</main>
+<script src="explorer.js"></script>
+</body>
+</html>

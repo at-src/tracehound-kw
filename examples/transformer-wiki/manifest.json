@@ -1,0 +1,105 @@
+{
+  "adapter": "wiki",
+  "generation": 1,
+  "generations": {
+    "1": {
+      "created_at": "2026-11-27T08:34:26.459351Z",
+      "fetch_policy": {
+        "archive_fallback": false
+      },
+      "stages": {
+        "cite": {
+          "analyses": [
+            "citations"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:34:51.846907Z",
+          "started_at": "2026-11-27T08:34:51.569058Z",
+          "status": "ok"
+        },
+        "claims": {
+          "analyses": [
+            "claims"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:05.369071Z",
+          "started_at": "2026-11-27T08:35:05.189690Z",
+          "status": "ok"
+        },
+        "collect": {
+          "analyses": [],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:34:50.377344Z",
+          "started_at": "2026-11-27T08:34:27.485104Z",
+          "status": "ok"
+        },
+        "export": {
+          "analyses": [
+            "timeline",
+            "findings"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:07.347840Z",
+          "skipped_analyses": {
+            "event": "event applies to every domain; this run uses wiki, whose adapter does not allow event",
+            "region": "region applies to every domain; this run uses wiki, whose adapter does not allow region"
+          },
+          "started_at": "2026-11-27T08:35:06.428747Z",
+          "status": "ok"
+        },
+        "init": {
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:34:26.550635Z",
+          "started_at": "2026-11-27T08:34:26.459351Z",
+          "status": "ok"
+        },
+        "language": {
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:05.617238Z",
+          "reason": "language applies to files, news and posts; this run uses wiki",
+          "skipped_analyses": {
+            "language": "language applies to files, news and posts; this run uses wiki"
+          },
+          "started_at": "2026-11-27T08:35:05.585049Z",
+          "status": "skipped"
+        },
+        "rank": {
+          "analyses": [
+            "rank"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:06.326792Z",
+          "started_at": "2026-11-27T08:35:05.664256Z",
+          "status": "ok"
+        },
+        "report": {
+          "analyses": [],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:38:17.612064Z",
+          "started_at": "2026-11-27T08:38:17.488394Z",
+          "status": "ok"
+        },
+        "resolve": {
+          "analyses": [
+            "resolution"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:05.462366Z",
+          "started_at": "2026-11-27T08:35:05.418877Z",
+          "status": "ok"
+        },
+        "tone": {
+          "exit_code": 0,
+          "finished_at": "2026-11-27T08:35:05.538184Z",
+          "reason": "tone applies to files, news and posts; this run uses wiki",
+          "skipped_analyses": {
+            "tone": "tone applies to files, news and posts; this run uses wiki"
+          },
+          "started_at": "2026-11-27T08:35:05.503334Z",
+          "status": "skipped"
+        }
+      }
+    }
+  },
+  "run": "transformer-wiki"
+}

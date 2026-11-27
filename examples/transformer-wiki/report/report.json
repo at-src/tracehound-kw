@@ -1,0 +1,4360 @@
+{
+  "findings": [
+    {
+      "details": [
+        "English Wikipedia has the highest PageRank total of 81 wikis, 0.06.",
+        "Across the sensitivity variants, the lowest rank agreement for wikis (Spearman correlation) was 0.82 (from 81 wikis)."
+      ],
+      "figures": {
+        "agreement": {
+          "base": 81,
+          "base_field": "@sensitivity.lowest.sources.n",
+          "field": "@sensitivity.lowest.sources.spearman",
+          "noun": "sources",
+          "params": {},
+          "query": "run_info",
+          "text": "0.82 (from 81 wikis)",
+          "value": 0.823411931481305
+        },
+        "score": {
+          "base": null,
+          "base_field": null,
+          "field": "total",
+          "noun": "documents",
+          "params": {
+            "limit": 1000000000
+          },
+          "query": "source_ranking",
+          "text": "0.06",
+          "value": 0.05807577426042158
+        }
+      },
+      "key": "pagerank_leader",
+      "partial_data": false,
+      "section": "ranking",
+      "title": "The leading wiki by PageRank"
+    },
+    {
+      "details": [
+        "5 of 5 articles (100%) were read in full.",
+        "0 of 1 wiki (0%) blocked reading."
+      ],
+      "figures": {
+        "blocked": {
+          "base": 1,
+          "base_field": "sources",
+          "count": 0,
+          "field": "blocked_sources",
+          "noun": "sources",
+          "params": {},
+          "percent": 0,
+          "query": "completeness_totals",
+          "text": "0 of 1 wiki (0%)"
+        },
+        "read_full": {
+          "base": 5,
+          "base_field": "found",
+          "count": 5,
+          "field": "read_full",
+          "noun": "documents",
+          "params": {},
+          "percent": 100,
+          "query": "completeness_totals",
+          "text": "5 of 5 articles (100%)"
+        }
+      },
+      "key": "completeness",
+      "partial_data": false,
+      "section": "limits.completeness_totals",
+      "title": "How much of the coverage was read"
+    }
+  ],
+  "graph_view": {
+    "edges": [
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_aclanthology_org",
+        "width": 3.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_aclweb_org",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_ai_googleblog_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_aljazeera_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_analyticsindiamag_com",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_api_semanticscholar_org",
+        "width": 3.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_arstechnica_com",
+        "width": 2.0
+      },
+      {
+        "documents": 5,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_arxiv_org",
+        "width": 3.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_bizjournals_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_blog_google",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_blog_vllm_ai",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_bloomberg_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_books_google_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_cdn_openai_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_computer_org",
+        "width": 2.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_crfm_stanford_edu",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_cv_foundation_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_d2l_ai",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_designtaxi_com",
+        "width": 2.0
+      },
+      {
+        "documents": 5,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_doi_org",
+        "width": 3.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_dx_doi_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_economist_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_escholarship_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_euipo_europa_eu",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_ft_com",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_github_com",
+        "width": 3.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_gizmodo_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_gleech_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_hai_stanford_edu",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_hdl_handle_net",
+        "width": 2.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_huggingface_co",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_infoq_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_inside_it_ch",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_isca_archive_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_jmlr_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_keras_io",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_link_springer_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_linkinghub_elsevier_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_livemint_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_lmsys_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_marktechpost_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_nature_com",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_ncbi_nlm_nih_gov",
+        "width": 3.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_newsroom_cisco_com",
+        "width": 2.585
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_newyorker_com",
+        "width": 2.585
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_nytimes_com",
+        "width": 2.585
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_openaccess_thecvf_com",
+        "width": 2.585
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_openai_com",
+        "width": 3.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_openreview_net",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_opg_optica_org",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_ora_ox_ac_uk",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_oxfordscholarship_com",
+        "width": 2.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_papers_neurips_cc",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_papers_nips_cc",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_proceedings_mlr_press",
+        "width": 3.0
+      },
+      {
+        "documents": 4,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_proceedings_neurips_cc",
+        "width": 3.322
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_pub_towardsai_net",
+        "width": 2.0
+      },
+      {
+        "documents": 4,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_pubmed_ncbi_nlm_nih_gov",
+        "width": 3.322
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_research_google",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_sciencedirect_com",
+        "width": 2.0
+      },
+      {
+        "documents": 4,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_scixplorer_org",
+        "width": 3.322
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_scmp_com",
+        "width": 2.0
+      },
+      {
+        "documents": 4,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_search_worldcat_org",
+        "width": 3.322
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_searchenginejournal_com",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_searchengineland_com",
+        "width": 3.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_sites_research_google",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_stanford_edu",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_swissreg_ch",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_techcrunch_com",
+        "width": 2.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_technologyreview_com",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_theregister_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_theverge_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_time_com",
+        "width": 2.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_tsdr_uspto_gov",
+        "width": 2.0
+      },
+      {
+        "documents": 2,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_unite_ai",
+        "width": 2.585
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_usenix_org",
+        "width": 2.0
+      },
+      {
+        "documents": 4,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_web_archive_org",
+        "width": 3.322
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_weforum_org",
+        "width": 2.0
+      },
+      {
+        "documents": 3,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_wired_com",
+        "width": 3.0
+      },
+      {
+        "documents": 1,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "site_yaofu_notion_site",
+        "width": 2.0
+      },
+      {
+        "documents": 5,
+        "from": "wikipedia_en",
+        "kinds": [
+          "link"
+        ],
+        "to": "wikipedia_en",
+        "width": 3.585
+      }
+    ],
+    "height": 700,
+    "legend": {
+      "kinds": [
+        {
+          "kind": "in_corpus",
+          "label": "Source in the run",
+          "shape": "circle"
+        },
+        {
+          "kind": "outside",
+          "label": "Source outside the run",
+          "shape": "square"
+        }
+      ],
+      "regions": [
+        {
+          "colour": "#0072B2",
+          "region": "global"
+        }
+      ]
+    },
+    "nodes": [
+      {
+        "documents": 0,
+        "id": "site_aclanthology_org",
+        "kind": "outside",
+        "label": "aclanthology.org",
+        "pagerank": 0.012143574410899216,
+        "region": null,
+        "x": 623.9,
+        "y": 156.0
+      },
+      {
+        "documents": 0,
+        "id": "site_aclweb_org",
+        "kind": "outside",
+        "label": "aclweb.org",
+        "pagerank": 0.011392204930568386,
+        "region": null,
+        "x": 430.4,
+        "y": 548.0
+      },
+      {
+        "documents": 0,
+        "id": "site_ai_googleblog_com",
+        "kind": "outside",
+        "label": "ai.googleblog.com",
+        "pagerank": 0.01132867599814459,
+        "region": null,
+        "x": 243.0,
+        "y": 79.6
+      },
+      {
+        "documents": 0,
+        "id": "site_aljazeera_com",
+        "kind": "outside",
+        "label": "aljazeera.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 801.1,
+        "y": 620.1
+      },
+      {
+        "documents": 0,
+        "id": "site_analyticsindiamag_com",
+        "kind": "outside",
+        "label": "analyticsindiamag.com",
+        "pagerank": 0.011338616561178067,
+        "region": null,
+        "x": 975.5,
+        "y": 214.4
+      },
+      {
+        "documents": 0,
+        "id": "site_api_semanticscholar_org",
+        "kind": "outside",
+        "label": "api.semanticscholar.org",
+        "pagerank": 0.012446389169256581,
+        "region": null,
+        "x": 484.0,
+        "y": 177.0
+      },
+      {
+        "documents": 0,
+        "id": "site_arstechnica_com",
+        "kind": "outside",
+        "label": "arstechnica.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 607.3,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_arxiv_org",
+        "kind": "outside",
+        "label": "arxiv.org",
+        "pagerank": 0.025055702487637055,
+        "region": null,
+        "x": 651.6,
+        "y": 268.9
+      },
+      {
+        "documents": 0,
+        "id": "site_bizjournals_com",
+        "kind": "outside",
+        "label": "bizjournals.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 656.7,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_blog_google",
+        "kind": "outside",
+        "label": "blog.google",
+        "pagerank": 0.011473403856541846,
+        "region": null,
+        "x": 864.5,
+        "y": 546.9
+      },
+      {
+        "documents": 0,
+        "id": "site_blog_vllm_ai",
+        "kind": "outside",
+        "label": "blog.vllm.ai",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 195.2,
+        "y": 159.2
+      },
+      {
+        "documents": 0,
+        "id": "site_bloomberg_com",
+        "kind": "outside",
+        "label": "bloomberg.com",
+        "pagerank": 0.011322633081301395,
+        "region": null,
+        "x": 397.2,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_books_google_com",
+        "kind": "outside",
+        "label": "books.google.com",
+        "pagerank": 0.011322633081301395,
+        "region": null,
+        "x": 751.4,
+        "y": 68.0
+      },
+      {
+        "documents": 0,
+        "id": "site_cdn_openai_com",
+        "kind": "outside",
+        "label": "cdn.openai.com",
+        "pagerank": 0.011338616561178067,
+        "region": null,
+        "x": 394.7,
+        "y": 68.2
+      },
+      {
+        "documents": 0,
+        "id": "site_computer_org",
+        "kind": "outside",
+        "label": "computer.org",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 707.1,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_crfm_stanford_edu",
+        "kind": "outside",
+        "label": "crfm.stanford.edu",
+        "pagerank": 0.011402145493601863,
+        "region": null,
+        "x": 704.7,
+        "y": 560.9
+      },
+      {
+        "documents": 0,
+        "id": "site_cv_foundation_org",
+        "kind": "outside",
+        "label": "cv-foundation.org",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 158.7,
+        "y": 403.4
+      },
+      {
+        "documents": 0,
+        "id": "site_d2l_ai",
+        "kind": "outside",
+        "label": "d2l.ai",
+        "pagerank": 0.01132867599814459,
+        "region": null,
+        "x": 991.9,
+        "y": 456.7
+      },
+      {
+        "documents": 0,
+        "id": "site_designtaxi_com",
+        "kind": "outside",
+        "label": "designtaxi.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 936.2,
+        "y": 585.5
+      },
+      {
+        "documents": 0,
+        "id": "site_doi_org",
+        "kind": "outside",
+        "label": "doi.org",
+        "pagerank": 0.01819506628243757,
+        "region": null,
+        "x": 635.6,
+        "y": 459.2
+      },
+      {
+        "documents": 0,
+        "id": "site_dx_doi_org",
+        "kind": "outside",
+        "label": "dx.doi.org",
+        "pagerank": 0.011413413034408827,
+        "region": null,
+        "x": 474.2,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_economist_com",
+        "kind": "outside",
+        "label": "economist.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 223.9,
+        "y": 338.5
+      },
+      {
+        "documents": 0,
+        "id": "site_escholarship_org",
+        "kind": "outside",
+        "label": "escholarship.org",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 179.5,
+        "y": 252.1
+      },
+      {
+        "documents": 0,
+        "id": "site_euipo_europa_eu",
+        "kind": "outside",
+        "label": "euipo.europa.eu",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 624.4,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_ft_com",
+        "kind": "outside",
+        "label": "ft.com",
+        "pagerank": 0.011322633081301395,
+        "region": null,
+        "x": 832.4,
+        "y": 85.5
+      },
+      {
+        "documents": 0,
+        "id": "site_github_com",
+        "kind": "outside",
+        "label": "github.com",
+        "pagerank": 0.011796393094693646,
+        "region": null,
+        "x": 746.6,
+        "y": 284.2
+      },
+      {
+        "documents": 0,
+        "id": "site_gizmodo_com",
+        "kind": "outside",
+        "label": "gizmodo.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 310.6,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_gleech_org",
+        "kind": "outside",
+        "label": "gleech.org",
+        "pagerank": 0.01132867599814459,
+        "region": null,
+        "x": 829.2,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_hai_stanford_edu",
+        "kind": "outside",
+        "label": "hai.stanford.edu",
+        "pagerank": 0.011338616561178067,
+        "region": null,
+        "x": 505.6,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_hdl_handle_net",
+        "kind": "outside",
+        "label": "hdl.handle.net",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 723.2,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_huggingface_co",
+        "kind": "outside",
+        "label": "huggingface.co",
+        "pagerank": 0.011600461721389439,
+        "region": null,
+        "x": 396.0,
+        "y": 189.2
+      },
+      {
+        "documents": 0,
+        "id": "site_infoq_com",
+        "kind": "outside",
+        "label": "infoq.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 573.9,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_inside_it_ch",
+        "kind": "outside",
+        "label": "inside-it.ch",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 229.5,
+        "y": 439.0
+      },
+      {
+        "documents": 0,
+        "id": "site_isca_archive_org",
+        "kind": "outside",
+        "label": "isca-archive.org",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 774.9,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_jmlr_org",
+        "kind": "outside",
+        "label": "jmlr.org",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 881.4,
+        "y": 639.1
+      },
+      {
+        "documents": 0,
+        "id": "site_keras_io",
+        "kind": "outside",
+        "label": "keras.io",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 947.4,
+        "y": 140.2
+      },
+      {
+        "documents": 0,
+        "id": "site_link_springer_com",
+        "kind": "outside",
+        "label": "link.springer.com",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 375.4,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_linkinghub_elsevier_com",
+        "kind": "outside",
+        "label": "linkinghub.elsevier.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 765.1,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_livemint_com",
+        "kind": "outside",
+        "label": "livemint.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 995.5,
+        "y": 292.1
+      },
+      {
+        "documents": 0,
+        "id": "site_lmsys_org",
+        "kind": "outside",
+        "label": "lmsys.org",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 879.6,
+        "y": 161.6
+      },
+      {
+        "documents": 0,
+        "id": "site_marktechpost_com",
+        "kind": "outside",
+        "label": "marktechpost.com",
+        "pagerank": 0.011338616561178067,
+        "region": null,
+        "x": 312.3,
+        "y": 67.1
+      },
+      {
+        "documents": 0,
+        "id": "site_nature_com",
+        "kind": "outside",
+        "label": "nature.com",
+        "pagerank": 0.011322633081301395,
+        "region": null,
+        "x": 454.6,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_ncbi_nlm_nih_gov",
+        "kind": "outside",
+        "label": "ncbi.nlm.nih.gov",
+        "pagerank": 0.011527025156864353,
+        "region": null,
+        "x": 695.7,
+        "y": 188.1
+      },
+      {
+        "documents": 0,
+        "id": "site_newsroom_cisco_com",
+        "kind": "outside",
+        "label": "newsroom.cisco.com",
+        "pagerank": 0.01138616201372519,
+        "region": null,
+        "x": 364.3,
+        "y": 481.0
+      },
+      {
+        "documents": 0,
+        "id": "site_newyorker_com",
+        "kind": "outside",
+        "label": "newyorker.com",
+        "pagerank": 0.01138616201372519,
+        "region": null,
+        "x": 615.6,
+        "y": 586.7
+      },
+      {
+        "documents": 0,
+        "id": "site_nytimes_com",
+        "kind": "outside",
+        "label": "nytimes.com",
+        "pagerank": 0.01138616201372519,
+        "region": null,
+        "x": 344.3,
+        "y": 272.2
+      },
+      {
+        "documents": 0,
+        "id": "site_openaccess_thecvf_com",
+        "kind": "outside",
+        "label": "openaccess.thecvf.com",
+        "pagerank": 0.01138616201372519,
+        "region": null,
+        "x": 330.5,
+        "y": 379.1
+      },
+      {
+        "documents": 0,
+        "id": "site_openai_com",
+        "kind": "outside",
+        "label": "openai.com",
+        "pagerank": 0.01169549885658666,
+        "region": null,
+        "x": 420.2,
+        "y": 417.0
+      },
+      {
+        "documents": 0,
+        "id": "site_openreview_net",
+        "kind": "outside",
+        "label": "openreview.net",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 283.6,
+        "y": 147.5
+      },
+      {
+        "documents": 0,
+        "id": "site_opg_optica_org",
+        "kind": "outside",
+        "label": "opg.optica.org",
+        "pagerank": 0.011413413034408827,
+        "region": null,
+        "x": 234.4,
+        "y": 613.9
+      },
+      {
+        "documents": 0,
+        "id": "site_ora_ox_ac_uk",
+        "kind": "outside",
+        "label": "ora.ox.ac.uk",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 330.2,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_oxfordscholarship_com",
+        "kind": "outside",
+        "label": "oxfordscholarship.com",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 945.8,
+        "y": 514.2
+      },
+      {
+        "documents": 0,
+        "id": "site_papers_neurips_cc",
+        "kind": "outside",
+        "label": "papers.neurips.cc",
+        "pagerank": 0.011324811282886496,
+        "region": null,
+        "x": 786.8,
+        "y": 214.6
+      },
+      {
+        "documents": 0,
+        "id": "site_papers_nips_cc",
+        "kind": "outside",
+        "label": "papers.nips.cc",
+        "pagerank": 0.011322633081301395,
+        "region": null,
+        "x": 910.1,
+        "y": 254.4
+      },
+      {
+        "documents": 0,
+        "id": "site_proceedings_mlr_press",
+        "kind": "outside",
+        "label": "proceedings.mlr.press",
+        "pagerank": 0.011732537557302533,
+        "region": null,
+        "x": 411.4,
+        "y": 330.0
+      },
+      {
+        "documents": 0,
+        "id": "site_proceedings_neurips_cc",
+        "kind": "outside",
+        "label": "proceedings.neurips.cc",
+        "pagerank": 0.011895873333890286,
+        "region": null,
+        "x": 492.1,
+        "y": 455.8
+      },
+      {
+        "documents": 0,
+        "id": "site_pub_towardsai_net",
+        "kind": "outside",
+        "label": "pub.towardsai.net",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 172.2,
+        "y": 493.0
+      },
+      {
+        "documents": 0,
+        "id": "site_pubmed_ncbi_nlm_nih_gov",
+        "kind": "outside",
+        "label": "pubmed.ncbi.nlm.nih.gov",
+        "pagerank": 0.012643800083027868,
+        "region": null,
+        "x": 470.0,
+        "y": 272.2
+      },
+      {
+        "documents": 0,
+        "id": "site_research_google",
+        "kind": "outside",
+        "label": "research.google",
+        "pagerank": 0.01158837588770305,
+        "region": null,
+        "x": 548.3,
+        "y": 108.0
+      },
+      {
+        "documents": 0,
+        "id": "site_sciencedirect_com",
+        "kind": "outside",
+        "label": "sciencedirect.com",
+        "pagerank": 0.011413413034408827,
+        "region": null,
+        "x": 294.5,
+        "y": 568.6
+      },
+      {
+        "documents": 0,
+        "id": "site_scixplorer_org",
+        "kind": "outside",
+        "label": "scixplorer.org",
+        "pagerank": 0.012100687393518092,
+        "region": null,
+        "x": 706.1,
+        "y": 384.1
+      },
+      {
+        "documents": 0,
+        "id": "site_scmp_com",
+        "kind": "outside",
+        "label": "scmp.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 330.7,
+        "y": 633.5
+      },
+      {
+        "documents": 0,
+        "id": "site_search_worldcat_org",
+        "kind": "outside",
+        "label": "search.worldcat.org",
+        "pagerank": 0.013163993902360336,
+        "region": null,
+        "x": 557.6,
+        "y": 220.3
+      },
+      {
+        "documents": 0,
+        "id": "site_searchenginejournal_com",
+        "kind": "outside",
+        "label": "searchenginejournal.com",
+        "pagerank": 0.01132867599814459,
+        "region": null,
+        "x": 425.7,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_searchengineland_com",
+        "kind": "outside",
+        "label": "searchengineland.com",
+        "pagerank": 0.011675617730519703,
+        "region": null,
+        "x": 725.1,
+        "y": 477.7
+      },
+      {
+        "documents": 0,
+        "id": "site_sites_research_google",
+        "kind": "outside",
+        "label": "sites.research.google",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 674.1,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_stanford_edu",
+        "kind": "outside",
+        "label": "stanford.edu",
+        "pagerank": 0.01129868058707808,
+        "region": null,
+        "x": 928.0,
+        "y": 341.3
+      },
+      {
+        "documents": 0,
+        "id": "site_swissreg_ch",
+        "kind": "outside",
+        "label": "swissreg.ch",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 556.6,
+        "y": 0.0
+      },
+      {
+        "documents": 0,
+        "id": "site_techcrunch_com",
+        "kind": "outside",
+        "label": "techcrunch.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 919.2,
+        "y": 432.0
+      },
+      {
+        "documents": 0,
+        "id": "site_technologyreview_com",
+        "kind": "outside",
+        "label": "technologyreview.com",
+        "pagerank": 0.01138616201372519,
+        "region": null,
+        "x": 807.7,
+        "y": 442.0
+      },
+      {
+        "documents": 0,
+        "id": "site_theregister_com",
+        "kind": "outside",
+        "label": "theregister.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 241.0,
+        "y": 221.2
+      },
+      {
+        "documents": 0,
+        "id": "site_theverge_com",
+        "kind": "outside",
+        "label": "theverge.com",
+        "pagerank": 0.011415950771893434,
+        "region": null,
+        "x": 230.0,
+        "y": 530.6
+      },
+      {
+        "documents": 0,
+        "id": "site_time_com",
+        "kind": "outside",
+        "label": "time.com",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 835.5,
+        "y": 700
+      },
+      {
+        "documents": 0,
+        "id": "site_tsdr_uspto_gov",
+        "kind": "outside",
+        "label": "tsdr.uspto.gov",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 152.5,
+        "y": 319.8
+      },
+      {
+        "documents": 0,
+        "id": "site_unite_ai",
+        "kind": "outside",
+        "label": "unite.ai",
+        "pagerank": 0.011453349008508815,
+        "region": null,
+        "x": 510.0,
+        "y": 583.7
+      },
+      {
+        "documents": 0,
+        "id": "site_usenix_org",
+        "kind": "outside",
+        "label": "usenix.org",
+        "pagerank": 0.011247477072171129,
+        "region": null,
+        "x": 999.0,
+        "y": 375.1
+      },
+      {
+        "documents": 0,
+        "id": "site_web_archive_org",
+        "kind": "outside",
+        "label": "web.archive.org",
+        "pagerank": 0.018635832751759986,
+        "region": null,
+        "x": 563.2,
+        "y": 502.0
+      },
+      {
+        "documents": 0,
+        "id": "site_weforum_org",
+        "kind": "outside",
+        "label": "weforum.org",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 898.9,
+        "y": 65.9
+      },
+      {
+        "documents": 0,
+        "id": "site_wired_com",
+        "kind": "outside",
+        "label": "wired.com",
+        "pagerank": 0.011540830435155925,
+        "region": null,
+        "x": 786.3,
+        "y": 351.4
+      },
+      {
+        "documents": 0,
+        "id": "site_yaofu_notion_site",
+        "kind": "outside",
+        "label": "yaofu.notion.site",
+        "pagerank": 0.0112612823504627,
+        "region": null,
+        "x": 523.6,
+        "y": 700
+      },
+      {
+        "documents": 5,
+        "id": "wikipedia_en",
+        "kind": "in_corpus",
+        "label": "English Wikipedia",
+        "pagerank": 0.05807577426042158,
+        "region": "global",
+        "x": 578.1,
+        "y": 351.8
+      }
+    ],
+    "seed": "d-5642ba2e1e7d79b9",
+    "width": 1000
+  },
+  "limits": {
+    "archived": {
+      "base": 5,
+      "documents": 0,
+      "documents_archived": 0,
+      "enabled": false,
+      "params": {},
+      "query": "access_breakdown",
+      "read_archived": 0,
+      "status": "did not apply"
+    },
+    "budget_notes": {
+      "notes": [],
+      "status": "none recorded"
+    },
+    "completeness": {
+      "params": {
+        "limit": 1000000000
+      },
+      "query": "completeness",
+      "rows": [
+        {
+          "access_note": "Articles are read from their /wiki/ pages. The date is the last-edited date shown on the page.",
+          "access_status": "open",
+          "archive_fallback": false,
+          "archive_missed": 0,
+          "attempted": 5,
+          "copies": 0,
+          "counted": 5,
+          "discovery": [
+            {
+              "candidates_added": 5,
+              "entries_seen": 5,
+              "listings_failed": 0,
+              "listings_tried": 1,
+              "method": "seeds",
+              "notes": []
+            }
+          ],
+          "estimated_dates": 0,
+          "extracted": 5,
+          "found": 5,
+          "found_by_counts": {
+            "seed": 5
+          },
+          "key": "wikipedia_en",
+          "kind": "encyclopedia",
+          "listed": 5,
+          "name": "English Wikipedia",
+          "not_relevant": 0,
+          "read_archived": 0,
+          "read_full": 5,
+          "read_partial": 0,
+          "region": "global",
+          "skipped_cap": 0,
+          "skipped_known": 0,
+          "skipped_prefilter": 0,
+          "skipped_window": 0,
+          "undated": 0,
+          "unreadable": 0,
+          "unreadable_reasons": {}
+        }
+      ],
+      "status": "measured",
+      "totals": {
+        "blocked_sources": 0,
+        "found": 5,
+        "read_archived": 0,
+        "read_full": 5,
+        "read_partial": 0,
+        "sources": 1,
+        "unreadable": 0
+      }
+    },
+    "credit_resolution": {
+      "resolved": 0,
+      "status": "measured",
+      "unresolved": 0
+    },
+    "estimated_dates": {
+      "base": 5,
+      "count": 0,
+      "params": {},
+      "query": "access_breakdown",
+      "status": "measured"
+    },
+    "failed_batches": {
+      "claims": {
+        "count": 0,
+        "status": "measured"
+      },
+      "tone": {
+        "count": null,
+        "status": "did not apply"
+      }
+    },
+    "language_rules": {
+      "families": {},
+      "status": "did not apply"
+    },
+    "link_list": {
+      "found": null,
+      "in_scope": null,
+      "invalid": null,
+      "name": null,
+      "out_of_scope": null,
+      "params": {},
+      "query": "link_list_recall",
+      "rows": [],
+      "status": "did not apply"
+    },
+    "model_usage": {
+      "failed_batches": 0,
+      "failed_batches_total": 0,
+      "input_tokens": 0,
+      "input_tokens_total": 0,
+      "name": null,
+      "output_tokens": 0,
+      "output_tokens_total": 0,
+      "provider": "agent",
+      "requests": 0,
+      "requests_total": 0,
+      "status": "none recorded",
+      "tokens_estimated": false
+    },
+    "pagerank": {
+      "agreement": [
+        {
+          "level": "sources",
+          "n": 81,
+          "spearman": 1.0,
+          "variant": "d50"
+        },
+        {
+          "level": "documents",
+          "n": 5,
+          "spearman": 1.0,
+          "variant": "d50"
+        },
+        {
+          "level": "sources",
+          "n": 81,
+          "spearman": 1.0,
+          "variant": "d95"
+        },
+        {
+          "level": "documents",
+          "n": 5,
+          "spearman": 1.0,
+          "variant": "d95"
+        },
+        {
+          "level": "sources",
+          "n": 81,
+          "spearman": 0.823411931481305,
+          "variant": "unweighted"
+        },
+        {
+          "level": "documents",
+          "n": 5,
+          "spearman": 0.8,
+          "variant": "unweighted"
+        }
+      ],
+      "converged": true,
+      "final_delta": 5.4642991520470474e-12,
+      "iterations": 6,
+      "lowest": {
+        "documents": {
+          "n": 5,
+          "spearman": 0.8,
+          "variant": "unweighted"
+        },
+        "sources": {
+          "n": 81,
+          "spearman": 0.823411931481305,
+          "variant": "unweighted"
+        }
+      },
+      "status": "measured",
+      "variants": {
+        "d50": {
+          "converged": true,
+          "damping": 0.5,
+          "final_delta": 1.970075318158404e-11,
+          "iterations": 5,
+          "weighted": true
+        },
+        "d95": {
+          "converged": true,
+          "damping": 0.95,
+          "final_delta": 1.0650036408321739e-11,
+          "iterations": 6,
+          "weighted": true
+        },
+        "main": {
+          "converged": true,
+          "damping": 0.85,
+          "final_delta": 5.4642991520470474e-12,
+          "iterations": 6,
+          "weighted": true
+        },
+        "unweighted": {
+          "converged": true,
+          "damping": 0.85,
+          "final_delta": 1.978673475067083e-11,
+          "iterations": 9,
+          "weighted": false
+        }
+      }
+    },
+    "partial_text": {
+      "base": 5,
+      "count": 0,
+      "params": {},
+      "query": "access_breakdown",
+      "status": "measured"
+    },
+    "rater_agreement": {
+      "exact": null,
+      "params": {},
+      "query": "tone_agreement",
+      "rated": null,
+      "rated_by_three": null,
+      "status": "did not apply",
+      "within_one": null
+    },
+    "skipped_analyses": {
+      "analyses": {
+        "event": "event applies to every domain; this run uses wiki, whose adapter does not allow event",
+        "language": "language applies to files, news and posts; this run uses wiki",
+        "region": "region applies to every domain; this run uses wiki, whose adapter does not allow region",
+        "tone": "tone applies to files, news and posts; this run uses wiki"
+      },
+      "status": "measured"
+    }
+  },
+  "run": {
+    "adapter": "wiki",
+    "aliases": [
+      "self-attention"
+    ],
+    "analyses_ran": [
+      "citations",
+      "claims",
+      "resolution",
+      "rank",
+      "timeline",
+      "findings"
+    ],
+    "archive_fallback": false,
+    "config_sha256": "a31537cd89ce60e4d2dda188663fc7e9148c8806f8a529e74fd8f2ca82e29d8d",
+    "created_at": "2026-11-27T08:34:26.459351Z",
+    "domain": "wiki",
+    "event_date": null,
+    "generation": 1,
+    "graph_sha256": "48a754613a4c188b726d5f2fd13d8c5920180c1262fa65d726010ef9f2a53539",
+    "id": "transformer-wiki-g0001",
+    "name": "transformer-wiki",
+    "nouns": {
+      "document": [
+        "article",
+        "articles"
+      ],
+      "source": [
+        "wiki",
+        "wikis"
+      ]
+    },
+    "seeds": {
+      "documents": [
+        {
+          "date": "2019-08-25",
+          "headline": "Transformer (deep learning)",
+          "id": "d-5642ba2e1e7d79b9",
+          "source": "wikipedia_en",
+          "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+        },
+        {
+          "date": "2019-10-10",
+          "headline": "BERT (language model)",
+          "id": "d-c90ebf9172b1d56e",
+          "source": "wikipedia_en",
+          "url": "https://en.wikipedia.org/wiki/BERT_(language_model)"
+        },
+        {
+          "date": "2020-12-03",
+          "headline": "Attention (machine learning)",
+          "id": "d-87513bde3fb61151",
+          "source": "wikipedia_en",
+          "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+        },
+        {
+          "date": "2023-02-07",
+          "headline": "Generative pre-trained transformer",
+          "id": "d-d4cb8d9a1246b5f7",
+          "source": "wikipedia_en",
+          "url": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+        },
+        {
+          "date": "2023-12-04",
+          "headline": "Attention Is All You Need",
+          "id": "d-34c4c8ee90c46400",
+          "source": "wikipedia_en",
+          "url": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need"
+        }
+      ],
+      "listed": 0,
+      "read": 0,
+      "unreadable": 0,
+      "urls": []
+    },
+    "statements": [],
+    "subject": "Transformer",
+    "topic": "How Wikipedia's articles on the Transformer cite their sources",
+    "topic_quoted": "\"How Wikipedia's articles on the Transformer cite their sources\"",
+    "versions": {
+      "relate": "1.3.0",
+      "tracehound": "0.1.0"
+    },
+    "window": {
+      "end": "2026-11-27",
+      "start": "2001-01-01",
+      "timezone": "UTC"
+    }
+  },
+  "schema_version": 3,
+  "section_order": [
+    "covers",
+    "citation_graph",
+    "first_reporter",
+    "origin",
+    "reach",
+    "ranking",
+    "timeline",
+    "sources",
+    "documents",
+    "limits"
+  ],
+  "sections": {
+    "citation_graph": {
+      "base": null,
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "citation_edges",
+      "parts": {},
+      "query": "citation_edges",
+      "rows": [
+        {
+          "count": 1,
+          "from": "d-34c4c8ee90c46400",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-5642ba2e1e7d79b9"
+        },
+        {
+          "count": 1,
+          "from": "d-34c4c8ee90c46400",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-87513bde3fb61151"
+        },
+        {
+          "count": 1,
+          "from": "d-34c4c8ee90c46400",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-c90ebf9172b1d56e"
+        },
+        {
+          "count": 1,
+          "from": "d-34c4c8ee90c46400",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-d4cb8d9a1246b5f7"
+        },
+        {
+          "count": 1,
+          "from": "d-5642ba2e1e7d79b9",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-34c4c8ee90c46400"
+        },
+        {
+          "count": 1,
+          "from": "d-5642ba2e1e7d79b9",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-87513bde3fb61151"
+        },
+        {
+          "count": 1,
+          "from": "d-5642ba2e1e7d79b9",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-c90ebf9172b1d56e"
+        },
+        {
+          "count": 1,
+          "from": "d-5642ba2e1e7d79b9",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-d4cb8d9a1246b5f7"
+        },
+        {
+          "count": 1,
+          "from": "d-87513bde3fb61151",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-34c4c8ee90c46400"
+        },
+        {
+          "count": 1,
+          "from": "d-87513bde3fb61151",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-5642ba2e1e7d79b9"
+        },
+        {
+          "count": 1,
+          "from": "d-87513bde3fb61151",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-c90ebf9172b1d56e"
+        },
+        {
+          "count": 1,
+          "from": "d-87513bde3fb61151",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-d4cb8d9a1246b5f7"
+        },
+        {
+          "count": 1,
+          "from": "d-c90ebf9172b1d56e",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-34c4c8ee90c46400"
+        },
+        {
+          "count": 1,
+          "from": "d-c90ebf9172b1d56e",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-5642ba2e1e7d79b9"
+        },
+        {
+          "count": 1,
+          "from": "d-c90ebf9172b1d56e",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-87513bde3fb61151"
+        },
+        {
+          "count": 1,
+          "from": "d-c90ebf9172b1d56e",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-d4cb8d9a1246b5f7"
+        },
+        {
+          "count": 1,
+          "from": "d-d4cb8d9a1246b5f7",
+          "kind": "link",
+          "later": true,
+          "resolution": "url",
+          "to": "d-34c4c8ee90c46400"
+        },
+        {
+          "count": 1,
+          "from": "d-d4cb8d9a1246b5f7",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-5642ba2e1e7d79b9"
+        },
+        {
+          "count": 1,
+          "from": "d-d4cb8d9a1246b5f7",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-87513bde3fb61151"
+        },
+        {
+          "count": 1,
+          "from": "d-d4cb8d9a1246b5f7",
+          "kind": "link",
+          "later": false,
+          "resolution": "url",
+          "to": "d-c90ebf9172b1d56e"
+        }
+      ],
+      "seed": "d-5642ba2e1e7d79b9",
+      "title": "How the articles cite each other"
+    },
+    "covers": {
+      "base": "documents",
+      "params": {},
+      "part": "run_summary",
+      "parts": {},
+      "query": "run_summary",
+      "rows": [
+        {
+          "cited_sources": 80,
+          "claims": 0,
+          "dated": 5,
+          "documents": 5,
+          "first_date": "2019-08-25",
+          "last_date": "2023-12-04",
+          "references": 0,
+          "sources": 1
+        }
+      ],
+      "title": "What the run covers for \"How Wikipedia's articles on the Transformer cite their sources\""
+    },
+    "documents": {
+      "base": null,
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "documents_list",
+      "parts": {},
+      "query": "documents_list",
+      "rows": [
+        {
+          "access": "direct",
+          "copies": 0,
+          "copy_sources": [],
+          "counted": true,
+          "date": "2023-12-04",
+          "date_estimated": false,
+          "direct": 4,
+          "found_by": "seed",
+          "headline": "Attention Is All You Need",
+          "id": "d-34c4c8ee90c46400",
+          "reader": "articles/d-34c4c8ee90c46400.html",
+          "region": "global",
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "status": "ok",
+          "summary": "\"Attention Is All You Need\" is a 2017 research paper on machine learning authored by eight scientists and engineers working at Google.",
+          "text_status": "full",
+          "tone": null,
+          "tone_raters": null,
+          "total": 4,
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need"
+        },
+        {
+          "access": "direct",
+          "copies": 0,
+          "copy_sources": [],
+          "counted": true,
+          "date": "2019-08-25",
+          "date_estimated": false,
+          "direct": 4,
+          "found_by": "seed",
+          "headline": "Transformer (deep learning)",
+          "id": "d-5642ba2e1e7d79b9",
+          "reader": "articles/d-5642ba2e1e7d79b9.html",
+          "region": "global",
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "status": "ok",
+          "summary": "In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tokens, and each token is converted into a vector through an embedding layer.",
+          "text_status": "full",
+          "tone": null,
+          "tone_raters": null,
+          "total": 4,
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+        },
+        {
+          "access": "direct",
+          "copies": 0,
+          "copy_sources": [],
+          "counted": true,
+          "date": "2020-12-03",
+          "date_estimated": false,
+          "direct": 4,
+          "found_by": "seed",
+          "headline": "Attention (machine learning)",
+          "id": "d-87513bde3fb61151",
+          "reader": "articles/d-87513bde3fb61151.html",
+          "region": "global",
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "status": "ok",
+          "summary": "In machine learning, attention is a method that determines the importance of, or \"attends to\", each component in a sequence relative to the other components in that sequence.",
+          "text_status": "full",
+          "tone": null,
+          "tone_raters": null,
+          "total": 4,
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+        },
+        {
+          "access": "direct",
+          "copies": 0,
+          "copy_sources": [],
+          "counted": true,
+          "date": "2019-10-10",
+          "date_estimated": false,
+          "direct": 4,
+          "found_by": "seed",
+          "headline": "BERT (language model)",
+          "id": "d-c90ebf9172b1d56e",
+          "reader": "articles/d-c90ebf9172b1d56e.html",
+          "region": "global",
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "status": "ok",
+          "summary": "Bidirectional encoder representations from transformers (BERT) is a language model introduced in October 2018 by researchers at Google.",
+          "text_status": "full",
+          "tone": null,
+          "tone_raters": null,
+          "total": 4,
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/BERT_(language_model)"
+        },
+        {
+          "access": "direct",
+          "copies": 0,
+          "copy_sources": [],
+          "counted": true,
+          "date": "2023-02-07",
+          "date_estimated": false,
+          "direct": 4,
+          "found_by": "seed",
+          "headline": "Generative pre-trained transformer",
+          "id": "d-d4cb8d9a1246b5f7",
+          "reader": "articles/d-d4cb8d9a1246b5f7.html",
+          "region": "global",
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "status": "ok",
+          "summary": "A generative pre-trained transformer (GPT) is a type of large language model (LLM) that is widely used in generative artificial intelligence chatbots.",
+          "text_status": "full",
+          "tone": null,
+          "tone_raters": null,
+          "total": 4,
+          "type": "article",
+          "url": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer"
+        }
+      ],
+      "summary_words": 60,
+      "title": "Every article in the run"
+    },
+    "first_reporter": {
+      "base": "carriers",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "first_reporter",
+      "parts": {
+        "claim_spread": {
+          "base": "documents_total",
+          "params": {
+            "limit": 1000000000
+          },
+          "query": "claim_spread",
+          "rows": []
+        }
+      },
+      "query": "first_reporter",
+      "rows": [],
+      "title": "Who reported each claim first"
+    },
+    "limits": {
+      "base": "found",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "completeness",
+      "parts": {
+        "access_breakdown": {
+          "base": "documents",
+          "params": {},
+          "query": "access_breakdown",
+          "rows": [
+            {
+              "access": "direct",
+              "documents": 5,
+              "estimated_dates": 0,
+              "text_status": "full"
+            }
+          ]
+        },
+        "completeness_totals": {
+          "base": "found",
+          "params": {},
+          "query": "completeness_totals",
+          "rows": [
+            {
+              "blocked_sources": 0,
+              "found": 5,
+              "read_archived": 0,
+              "read_full": 5,
+              "read_partial": 0,
+              "sources": 1,
+              "unreadable": 0
+            }
+          ]
+        },
+        "link_list_recall": {
+          "base": "in_scope",
+          "params": {},
+          "query": "link_list_recall",
+          "rows": []
+        }
+      },
+      "query": "completeness",
+      "rows": [
+        {
+          "access_note": "Articles are read from their /wiki/ pages. The date is the last-edited date shown on the page.",
+          "access_status": "open",
+          "archive_fallback": false,
+          "archive_missed": 0,
+          "attempted": 5,
+          "copies": 0,
+          "counted": 5,
+          "discovery": "[{\"candidates_added\": 5, \"entries_seen\": 5, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": []}]",
+          "estimated_dates": 0,
+          "extracted": 5,
+          "found": 5,
+          "found_by_counts": "{\"seed\": 5}",
+          "key": "wikipedia_en",
+          "kind": "encyclopedia",
+          "listed": 5,
+          "name": "English Wikipedia",
+          "not_relevant": 0,
+          "read_archived": 0,
+          "read_full": 5,
+          "read_partial": 0,
+          "region": "global",
+          "skipped_cap": 0,
+          "skipped_known": 0,
+          "skipped_prefilter": 0,
+          "skipped_window": 0,
+          "undated": 0,
+          "unreadable": 0,
+          "unreadable_reasons": "{}"
+        }
+      ],
+      "title": "What could not be read and other limits"
+    },
+    "origin": {
+      "base": null,
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "origin",
+      "parts": {},
+      "query": "origin",
+      "rows": [],
+      "title": "Where each claim came from"
+    },
+    "ranking": {
+      "base": "documents",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "source_ranking",
+      "parts": {
+        "source_citation_share": {
+          "base": "counted",
+          "params": {
+            "limit": 1000000000
+          },
+          "query": "source_citation_share",
+          "rows": [
+            {
+              "citing": 5,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_arxiv_org",
+              "name": "arxiv.org"
+            },
+            {
+              "citing": 5,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_doi_org",
+              "name": "doi.org"
+            },
+            {
+              "citing": 4,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_proceedings_neurips_cc",
+              "name": "proceedings.neurips.cc"
+            },
+            {
+              "citing": 4,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_pubmed_ncbi_nlm_nih_gov",
+              "name": "pubmed.ncbi.nlm.nih.gov"
+            },
+            {
+              "citing": 4,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_scixplorer_org",
+              "name": "scixplorer.org"
+            },
+            {
+              "citing": 4,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_search_worldcat_org",
+              "name": "search.worldcat.org"
+            },
+            {
+              "citing": 4,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_web_archive_org",
+              "name": "web.archive.org"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_aclanthology_org",
+              "name": "aclanthology.org"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_api_semanticscholar_org",
+              "name": "api.semanticscholar.org"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_github_com",
+              "name": "github.com"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_ncbi_nlm_nih_gov",
+              "name": "ncbi.nlm.nih.gov"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_openai_com",
+              "name": "openai.com"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_proceedings_mlr_press",
+              "name": "proceedings.mlr.press"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_searchengineland_com",
+              "name": "searchengineland.com"
+            },
+            {
+              "citing": 3,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_wired_com",
+              "name": "wired.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_aclweb_org",
+              "name": "aclweb.org"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_crfm_stanford_edu",
+              "name": "crfm.stanford.edu"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_huggingface_co",
+              "name": "huggingface.co"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_newsroom_cisco_com",
+              "name": "newsroom.cisco.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_newyorker_com",
+              "name": "newyorker.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_nytimes_com",
+              "name": "nytimes.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_openaccess_thecvf_com",
+              "name": "openaccess.thecvf.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_papers_neurips_cc",
+              "name": "papers.neurips.cc"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_research_google",
+              "name": "research.google"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_technologyreview_com",
+              "name": "technologyreview.com"
+            },
+            {
+              "citing": 2,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_unite_ai",
+              "name": "unite.ai"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_ai_googleblog_com",
+              "name": "ai.googleblog.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_aljazeera_com",
+              "name": "aljazeera.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_analyticsindiamag_com",
+              "name": "analyticsindiamag.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_arstechnica_com",
+              "name": "arstechnica.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_bizjournals_com",
+              "name": "bizjournals.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_blog_google",
+              "name": "blog.google"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_blog_vllm_ai",
+              "name": "blog.vllm.ai"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_bloomberg_com",
+              "name": "bloomberg.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_books_google_com",
+              "name": "books.google.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_cdn_openai_com",
+              "name": "cdn.openai.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_computer_org",
+              "name": "computer.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_cv_foundation_org",
+              "name": "cv-foundation.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_d2l_ai",
+              "name": "d2l.ai"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_designtaxi_com",
+              "name": "designtaxi.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_dx_doi_org",
+              "name": "dx.doi.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_economist_com",
+              "name": "economist.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_escholarship_org",
+              "name": "escholarship.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_euipo_europa_eu",
+              "name": "euipo.europa.eu"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_ft_com",
+              "name": "ft.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_gizmodo_com",
+              "name": "gizmodo.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_gleech_org",
+              "name": "gleech.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_hai_stanford_edu",
+              "name": "hai.stanford.edu"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_hdl_handle_net",
+              "name": "hdl.handle.net"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_infoq_com",
+              "name": "infoq.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_inside_it_ch",
+              "name": "inside-it.ch"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_isca_archive_org",
+              "name": "isca-archive.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_jmlr_org",
+              "name": "jmlr.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_keras_io",
+              "name": "keras.io"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_link_springer_com",
+              "name": "link.springer.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_linkinghub_elsevier_com",
+              "name": "linkinghub.elsevier.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_livemint_com",
+              "name": "livemint.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_lmsys_org",
+              "name": "lmsys.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_marktechpost_com",
+              "name": "marktechpost.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_nature_com",
+              "name": "nature.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_openreview_net",
+              "name": "openreview.net"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_opg_optica_org",
+              "name": "opg.optica.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_ora_ox_ac_uk",
+              "name": "ora.ox.ac.uk"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_oxfordscholarship_com",
+              "name": "oxfordscholarship.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_papers_nips_cc",
+              "name": "papers.nips.cc"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_pub_towardsai_net",
+              "name": "pub.towardsai.net"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_sciencedirect_com",
+              "name": "sciencedirect.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_scmp_com",
+              "name": "scmp.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_searchenginejournal_com",
+              "name": "searchenginejournal.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_sites_research_google",
+              "name": "sites.research.google"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_stanford_edu",
+              "name": "stanford.edu"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_swissreg_ch",
+              "name": "swissreg.ch"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_techcrunch_com",
+              "name": "techcrunch.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_theregister_com",
+              "name": "theregister.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_theverge_com",
+              "name": "theverge.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_time_com",
+              "name": "time.com"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_tsdr_uspto_gov",
+              "name": "tsdr.uspto.gov"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_usenix_org",
+              "name": "usenix.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_weforum_org",
+              "name": "weforum.org"
+            },
+            {
+              "citing": 1,
+              "counted": 5,
+              "in_corpus": false,
+              "key": "site_yaofu_notion_site",
+              "name": "yaofu.notion.site"
+            }
+          ]
+        }
+      },
+      "query": "source_ranking",
+      "rows": [
+        {
+          "documents": 5,
+          "documents_pagerank": 0.05807577426042158,
+          "in_corpus": true,
+          "key": "wikipedia_en",
+          "name": "English Wikipedia",
+          "own_pagerank": 0.0,
+          "ranked": 81,
+          "region": "global",
+          "total": 0.05807577426042158,
+          "total_d50": 0.05838179778032497,
+          "total_d95": 0.0579888171055517,
+          "total_unweighted": 0.06350921433768639
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_arxiv_org",
+          "name": "arxiv.org",
+          "own_pagerank": 0.025055702487637055,
+          "ranked": 81,
+          "region": null,
+          "total": 0.025055702487637055,
+          "total_d50": 0.019625226277970014,
+          "total_d95": 0.026596523281502714,
+          "total_unweighted": 0.01309490014967066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_web_archive_org",
+          "name": "web.archive.org",
+          "own_pagerank": 0.018635832751759986,
+          "ranked": 81,
+          "region": null,
+          "total": 0.018635832751759986,
+          "total_d50": 0.015825831470560152,
+          "total_d95": 0.019433782060188934,
+          "total_unweighted": 0.012646986060062114
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_doi_org",
+          "name": "doi.org",
+          "own_pagerank": 0.01819506628243757,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01819506628243757,
+          "total_d50": 0.015567404270074437,
+          "total_d95": 0.01894070986004203,
+          "total_unweighted": 0.01309490014967066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_search_worldcat_org",
+          "name": "search.worldcat.org",
+          "own_pagerank": 0.013163993902360336,
+          "ranked": 81,
+          "region": null,
+          "total": 0.013163993902360336,
+          "total_d50": 0.01259243961842384,
+          "total_d95": 0.013326120443760662,
+          "total_unweighted": 0.012775512341156346
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_pubmed_ncbi_nlm_nih_gov",
+          "name": "pubmed.ncbi.nlm.nih.gov",
+          "own_pagerank": 0.012643800083027868,
+          "ranked": 81,
+          "region": null,
+          "total": 0.012643800083027868,
+          "total_d50": 0.012284703846796379,
+          "total_d95": 0.012745666356927962,
+          "total_unweighted": 0.01253416135235032
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_api_semanticscholar_org",
+          "name": "api.semanticscholar.org",
+          "own_pagerank": 0.012446389169256581,
+          "ranked": 81,
+          "region": null,
+          "total": 0.012446389169256581,
+          "total_d50": 0.012168205153628549,
+          "total_d95": 0.012525233857196809,
+          "total_unweighted": 0.012375847525114869
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_aclanthology_org",
+          "name": "aclanthology.org",
+          "own_pagerank": 0.012143574410899216,
+          "ranked": 81,
+          "region": null,
+          "total": 0.012143574410899216,
+          "total_d50": 0.01198900227572404,
+          "total_d95": 0.012187374756767098,
+          "total_unweighted": 0.01240940516087988
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_scixplorer_org",
+          "name": "scixplorer.org",
+          "own_pagerank": 0.012100687393518092,
+          "ranked": 81,
+          "region": null,
+          "total": 0.012100687393518092,
+          "total_d50": 0.011963390647544574,
+          "total_d95": 0.012139648291535389,
+          "total_unweighted": 0.01253416135235032
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_proceedings_neurips_cc",
+          "name": "proceedings.neurips.cc",
+          "own_pagerank": 0.011895873333890286,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011895873333890286,
+          "total_d50": 0.011841976180181027,
+          "total_d95": 0.01191124293929982,
+          "total_unweighted": 0.01253416135235032
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_github_com",
+          "name": "github.com",
+          "own_pagerank": 0.011796393094693646,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011796393094693646,
+          "total_d50": 0.011783737062360813,
+          "total_d95": 0.011799910569156026,
+          "total_unweighted": 0.012457654434446947
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_proceedings_mlr_press",
+          "name": "proceedings.mlr.press",
+          "own_pagerank": 0.011732537557302533,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011732537557302533,
+          "total_d50": 0.011745567816841489,
+          "total_d95": 0.011728868901349334,
+          "total_unweighted": 0.012134496536308841
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_openai_com",
+          "name": "openai.com",
+          "own_pagerank": 0.01169549885658666,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01169549885658666,
+          "total_d50": 0.011723616477870534,
+          "total_d95": 0.011687561138925072,
+          "total_unweighted": 0.012086247262741774
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_searchengineland_com",
+          "name": "searchengineland.com",
+          "own_pagerank": 0.011675617730519703,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011675617730519703,
+          "total_d50": 0.011712279479634446,
+          "total_d95": 0.011665149347833614,
+          "total_unweighted": 0.01240940516087988
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_huggingface_co",
+          "name": "huggingface.co",
+          "own_pagerank": 0.011600461721389439,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011600461721389439,
+          "total_d50": 0.011667689076472237,
+          "total_d95": 0.011581356691374525,
+          "total_unweighted": 0.012009740344838406
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_research_google",
+          "name": "research.google",
+          "own_pagerank": 0.01158837588770305,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01158837588770305,
+          "total_d50": 0.011660497940607344,
+          "total_d95": 0.011567892963253609,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_wired_com",
+          "name": "wired.com",
+          "own_pagerank": 0.011540830435155925,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011540830435155925,
+          "total_d50": 0.0116322536097048,
+          "total_d95": 0.011514902703656734,
+          "total_unweighted": 0.012086247262741774
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_ncbi_nlm_nih_gov",
+          "name": "ncbi.nlm.nih.gov",
+          "own_pagerank": 0.011527025156864353,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011527025156864353,
+          "total_d50": 0.011624080573574967,
+          "total_d95": 0.011499501505225626,
+          "total_unweighted": 0.012086247262741774
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_blog_google",
+          "name": "blog.google",
+          "own_pagerank": 0.011473403856541846,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011473403856541846,
+          "total_d50": 0.011592672280566166,
+          "total_d95": 0.011439500652968405,
+          "total_unweighted": 0.011690352536324092
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_unite_ai",
+          "name": "unite.ai",
+          "own_pagerank": 0.011453349008508815,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011453349008508815,
+          "total_d50": 0.01158050842543044,
+          "total_d95": 0.011417283366053476,
+          "total_unweighted": 0.011815108727794529
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_theverge_com",
+          "name": "theverge.com",
+          "own_pagerank": 0.011415950771893434,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011415950771893434,
+          "total_d50": 0.011558327844719387,
+          "total_d95": 0.01137558322642569,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_dx_doi_org",
+          "name": "dx.doi.org",
+          "own_pagerank": 0.011413413034408827,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011413413034408827,
+          "total_d50": 0.01155700757205863,
+          "total_d95": 0.011372654288047093,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_opg_optica_org",
+          "name": "opg.optica.org",
+          "own_pagerank": 0.011413413034408827,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011413413034408827,
+          "total_d50": 0.01155700757205863,
+          "total_d95": 0.011372654288047093,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_sciencedirect_com",
+          "name": "sciencedirect.com",
+          "own_pagerank": 0.011413413034408827,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011413413034408827,
+          "total_d50": 0.01155700757205863,
+          "total_d95": 0.011372654288047093,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_crfm_stanford_edu",
+          "name": "crfm.stanford.edu",
+          "own_pagerank": 0.011402145493601863,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011402145493601863,
+          "total_d50": 0.011550154808589555,
+          "total_d95": 0.011360182027994584,
+          "total_unweighted": 0.011686582446700297
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_aclweb_org",
+          "name": "aclweb.org",
+          "own_pagerank": 0.011392204930568386,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011392204930568386,
+          "total_d50": 0.01154448630947151,
+          "total_d95": 0.011348976132448856,
+          "total_unweighted": 0.012009740344838406
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_newsroom_cisco_com",
+          "name": "newsroom.cisco.com",
+          "own_pagerank": 0.01138616201372519,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01138616201372519,
+          "total_d50": 0.011540890741539064,
+          "total_d95": 0.011342244268388398,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_newyorker_com",
+          "name": "newyorker.com",
+          "own_pagerank": 0.01138616201372519,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01138616201372519,
+          "total_d50": 0.011540890741539064,
+          "total_d95": 0.011342244268388398,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_nytimes_com",
+          "name": "nytimes.com",
+          "own_pagerank": 0.01138616201372519,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01138616201372519,
+          "total_d50": 0.011540890741539064,
+          "total_d95": 0.011342244268388398,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_openaccess_thecvf_com",
+          "name": "openaccess.thecvf.com",
+          "own_pagerank": 0.01138616201372519,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01138616201372519,
+          "total_d50": 0.011540890741539064,
+          "total_d95": 0.011342244268388398,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_technologyreview_com",
+          "name": "technologyreview.com",
+          "own_pagerank": 0.01138616201372519,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01138616201372519,
+          "total_d50": 0.011540890741539064,
+          "total_d95": 0.011342244268388398,
+          "total_unweighted": 0.011848666363559543
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_analyticsindiamag_com",
+          "name": "analyticsindiamag.com",
+          "own_pagerank": 0.011338616561178067,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011338616561178067,
+          "total_d50": 0.01151264641063652,
+          "total_d95": 0.011289254008791523,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_cdn_openai_com",
+          "name": "cdn.openai.com",
+          "own_pagerank": 0.011338616561178067,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011338616561178067,
+          "total_d50": 0.01151264641063652,
+          "total_d95": 0.011289254008791523,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_hai_stanford_edu",
+          "name": "hai.stanford.edu",
+          "own_pagerank": 0.011338616561178067,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011338616561178067,
+          "total_d50": 0.01151264641063652,
+          "total_d95": 0.011289254008791523,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_marktechpost_com",
+          "name": "marktechpost.com",
+          "own_pagerank": 0.011338616561178067,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011338616561178067,
+          "total_d50": 0.01151264641063652,
+          "total_d95": 0.011289254008791523,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_ai_googleblog_com",
+          "name": "ai.googleblog.com",
+          "own_pagerank": 0.01132867599814459,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01132867599814459,
+          "total_d50": 0.011506977911518477,
+          "total_d95": 0.011278048113245795,
+          "total_unweighted": 0.011690352536324092
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_d2l_ai",
+          "name": "d2l.ai",
+          "own_pagerank": 0.01132867599814459,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01132867599814459,
+          "total_d50": 0.011506977911518477,
+          "total_d95": 0.011278048113245795,
+          "total_unweighted": 0.011690352536324092
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_gleech_org",
+          "name": "gleech.org",
+          "own_pagerank": 0.01132867599814459,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01132867599814459,
+          "total_d50": 0.011506977911518477,
+          "total_d95": 0.011278048113245795,
+          "total_unweighted": 0.011690352536324092
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_searchenginejournal_com",
+          "name": "searchenginejournal.com",
+          "own_pagerank": 0.01132867599814459,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01132867599814459,
+          "total_d50": 0.011506977911518477,
+          "total_d95": 0.011278048113245795,
+          "total_unweighted": 0.011690352536324092
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_papers_neurips_cc",
+          "name": "papers.neurips.cc",
+          "own_pagerank": 0.011324811282886496,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011324811282886496,
+          "total_d50": 0.011504473374506687,
+          "total_d95": 0.011273852810360415,
+          "total_unweighted": 0.011686582446700297
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_bloomberg_com",
+          "name": "bloomberg.com",
+          "own_pagerank": 0.011322633081301395,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011322633081301395,
+          "total_d50": 0.01150338234358603,
+          "total_d95": 0.011271316249185337,
+          "total_unweighted": 0.011529278555045229
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_books_google_com",
+          "name": "books.google.com",
+          "own_pagerank": 0.011322633081301395,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011322633081301395,
+          "total_d50": 0.01150338234358603,
+          "total_d95": 0.011271316249185337,
+          "total_unweighted": 0.011529278555045229
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_ft_com",
+          "name": "ft.com",
+          "own_pagerank": 0.011322633081301395,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011322633081301395,
+          "total_d50": 0.01150338234358603,
+          "total_d95": 0.011271316249185337,
+          "total_unweighted": 0.011529278555045229
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_nature_com",
+          "name": "nature.com",
+          "own_pagerank": 0.011322633081301395,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011322633081301395,
+          "total_d50": 0.01150338234358603,
+          "total_d95": 0.011271316249185337,
+          "total_unweighted": 0.011529278555045229
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_papers_nips_cc",
+          "name": "papers.nips.cc",
+          "own_pagerank": 0.011322633081301395,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011322633081301395,
+          "total_d50": 0.01150338234358603,
+          "total_d95": 0.011271316249185337,
+          "total_unweighted": 0.011529278555045229
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_cv_foundation_org",
+          "name": "cv-foundation.org",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_escholarship_org",
+          "name": "escholarship.org",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_hdl_handle_net",
+          "name": "hdl.handle.net",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_link_springer_com",
+          "name": "link.springer.com",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_ora_ox_ac_uk",
+          "name": "ora.ox.ac.uk",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_oxfordscholarship_com",
+          "name": "oxfordscholarship.com",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_stanford_edu",
+          "name": "stanford.edu",
+          "own_pagerank": 0.01129868058707808,
+          "ranked": 81,
+          "region": null,
+          "total": 0.01129868058707808,
+          "total_d50": 0.011489145557264708,
+          "total_d95": 0.01124462493078514,
+          "total_unweighted": 0.011577527828612294
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_aljazeera_com",
+          "name": "aljazeera.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_arstechnica_com",
+          "name": "arstechnica.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_bizjournals_com",
+          "name": "bizjournals.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_computer_org",
+          "name": "computer.org",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_designtaxi_com",
+          "name": "designtaxi.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_economist_com",
+          "name": "economist.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_euipo_europa_eu",
+          "name": "euipo.europa.eu",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_gizmodo_com",
+          "name": "gizmodo.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_infoq_com",
+          "name": "infoq.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_inside_it_ch",
+          "name": "inside-it.ch",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_linkinghub_elsevier_com",
+          "name": "linkinghub.elsevier.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_livemint_com",
+          "name": "livemint.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_openreview_net",
+          "name": "openreview.net",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_pub_towardsai_net",
+          "name": "pub.towardsai.net",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_scmp_com",
+          "name": "scmp.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_swissreg_ch",
+          "name": "swissreg.ch",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_techcrunch_com",
+          "name": "techcrunch.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_theregister_com",
+          "name": "theregister.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_time_com",
+          "name": "time.com",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_tsdr_uspto_gov",
+          "name": "tsdr.uspto.gov",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_weforum_org",
+          "name": "weforum.org",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_yaofu_notion_site",
+          "name": "yaofu.notion.site",
+          "own_pagerank": 0.0112612823504627,
+          "ranked": 81,
+          "region": null,
+          "total": 0.0112612823504627,
+          "total_d50": 0.011466964976553654,
+          "total_d95": 0.011202924791157354,
+          "total_unweighted": 0.011367194638185984
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_blog_vllm_ai",
+          "name": "blog.vllm.ai",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_isca_archive_org",
+          "name": "isca-archive.org",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_jmlr_org",
+          "name": "jmlr.org",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_keras_io",
+          "name": "keras.io",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_lmsys_org",
+          "name": "lmsys.org",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_sites_research_google",
+          "name": "sites.research.google",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        },
+        {
+          "documents": 0,
+          "documents_pagerank": 0.0,
+          "in_corpus": false,
+          "key": "site_usenix_org",
+          "name": "usenix.org",
+          "own_pagerank": 0.011247477072171129,
+          "ranked": 81,
+          "region": null,
+          "total": 0.011247477072171129,
+          "total_d50": 0.011458791940423822,
+          "total_d95": 0.011187523592726248,
+          "total_unweighted": 0.011449001547518066
+        }
+      ],
+      "sensitivity": {
+        "agreement": [
+          {
+            "level": "sources",
+            "n": 81,
+            "spearman": 1.0,
+            "variant": "d50"
+          },
+          {
+            "level": "documents",
+            "n": 5,
+            "spearman": 1.0,
+            "variant": "d50"
+          },
+          {
+            "level": "sources",
+            "n": 81,
+            "spearman": 1.0,
+            "variant": "d95"
+          },
+          {
+            "level": "documents",
+            "n": 5,
+            "spearman": 1.0,
+            "variant": "d95"
+          },
+          {
+            "level": "sources",
+            "n": 81,
+            "spearman": 0.823411931481305,
+            "variant": "unweighted"
+          },
+          {
+            "level": "documents",
+            "n": 5,
+            "spearman": 0.8,
+            "variant": "unweighted"
+          }
+        ],
+        "lowest": {
+          "documents": {
+            "n": 5,
+            "spearman": 0.8,
+            "variant": "unweighted"
+          },
+          "sources": {
+            "n": 81,
+            "spearman": 0.823411931481305,
+            "variant": "unweighted"
+          }
+        },
+        "params": {},
+        "query": "run_info",
+        "variants": {
+          "d50": {
+            "converged": true,
+            "damping": 0.5,
+            "final_delta": 1.970075318158404e-11,
+            "iterations": 5,
+            "weighted": true
+          },
+          "d95": {
+            "converged": true,
+            "damping": 0.95,
+            "final_delta": 1.0650036408321739e-11,
+            "iterations": 6,
+            "weighted": true
+          },
+          "main": {
+            "converged": true,
+            "damping": 0.85,
+            "final_delta": 5.4642991520470474e-12,
+            "iterations": 6,
+            "weighted": true
+          },
+          "unweighted": {
+            "converged": true,
+            "damping": 0.85,
+            "final_delta": 1.978673475067083e-11,
+            "iterations": 9,
+            "weighted": false
+          }
+        }
+      },
+      "title": "Which wikis the citation graph ranks highest"
+    },
+    "reach": {
+      "base": "others",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "reach",
+      "parts": {
+        "claim_reach": {
+          "base": null,
+          "params": {
+            "limit": 1000000000
+          },
+          "query": "claim_reach",
+          "rows": []
+        }
+      },
+      "query": "reach",
+      "rows": [
+        {
+          "copies": 0,
+          "date": "2023-12-04",
+          "direct": 4,
+          "headline": "Attention Is All You Need",
+          "id": "d-34c4c8ee90c46400",
+          "others": 4,
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "total": 4
+        },
+        {
+          "copies": 0,
+          "date": "2019-08-25",
+          "direct": 4,
+          "headline": "Transformer (deep learning)",
+          "id": "d-5642ba2e1e7d79b9",
+          "others": 4,
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "total": 4
+        },
+        {
+          "copies": 0,
+          "date": "2020-12-03",
+          "direct": 4,
+          "headline": "Attention (machine learning)",
+          "id": "d-87513bde3fb61151",
+          "others": 4,
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "total": 4
+        },
+        {
+          "copies": 0,
+          "date": "2019-10-10",
+          "direct": 4,
+          "headline": "BERT (language model)",
+          "id": "d-c90ebf9172b1d56e",
+          "others": 4,
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "total": 4
+        },
+        {
+          "copies": 0,
+          "date": "2023-02-07",
+          "direct": 4,
+          "headline": "Generative pre-trained transformer",
+          "id": "d-d4cb8d9a1246b5f7",
+          "others": 4,
+          "source": "wikipedia_en",
+          "source_name": "English Wikipedia",
+          "total": 4
+        }
+      ],
+      "title": "How many other articles reach each article along citations"
+    },
+    "sources": {
+      "base": "documents",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "source_table",
+      "parts": {},
+      "query": "source_table",
+      "rows": [
+        {
+          "citations_made": 150,
+          "citations_received": 20,
+          "documents": 5,
+          "key": "wikipedia_en",
+          "kind": "encyclopedia",
+          "listed": 5,
+          "name": "English Wikipedia",
+          "pagerank": 0.058075774260421584,
+          "read_full": 5,
+          "read_partial": 0,
+          "region": "global",
+          "unreadable": 0
+        }
+      ],
+      "title": "Coverage figures per wiki"
+    },
+    "timeline": {
+      "base": "documents",
+      "params": {
+        "limit": 1000000000
+      },
+      "part": "timeline_daily",
+      "parts": {},
+      "query": "timeline_daily",
+      "rows": [
+        {
+          "date": "2019-08-25",
+          "documents": 1,
+          "estimated": 0,
+          "source": "wikipedia_en"
+        },
+        {
+          "date": "2019-10-10",
+          "documents": 1,
+          "estimated": 0,
+          "source": "wikipedia_en"
+        },
+        {
+          "date": "2020-12-03",
+          "documents": 1,
+          "estimated": 0,
+          "source": "wikipedia_en"
+        },
+        {
+          "date": "2023-02-07",
+          "documents": 1,
+          "estimated": 0,
+          "source": "wikipedia_en"
+        },
+        {
+          "date": "2023-12-04",
+          "documents": 1,
+          "estimated": 0,
+          "source": "wikipedia_en"
+        }
+      ],
+      "title": "Articles per day"
+    }
+  }
+}

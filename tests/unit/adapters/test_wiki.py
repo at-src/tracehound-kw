@@ -21,7 +21,7 @@ def page(title: str, other: str, refs: list[str]) -> bytes:
     items = "".join(f'<li><a class="external text" href="{r}">source</a></li>' for r in refs)
     return f"""<html><body><h1 id="firstHeading">{title}</h1>
 <div class="mw-parser-output"><p>The Transformer is a model.<sup class="reference">[1]</sup> {filler}.</p>
-<p>See <a href="/wiki/{other}">{other}</a>.</p><ol class="references">{items}</ol></div>
+<p>See <a href="https://en.wikipedia.org/wiki/{other}">{other}</a>.</p><ol class="references">{items}</ol></div>
 <ul><li id="footer-info-lastmod"> This page was last edited on 3 November 2026, at 10:00</li></ul>
 </body></html>""".encode()
 

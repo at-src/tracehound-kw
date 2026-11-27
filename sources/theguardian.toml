@@ -1,0 +1,33 @@
+key = "theguardian"
+name = "The Guardian"
+adapter = "news"
+kind = "newspaper"
+region = "GB"
+domains = ["www.theguardian.com", "theguardian.com", "amp.theguardian.com"]
+aliases = ["The Guardian", "Guardian"]
+
+[discovery]
+news_sitemap = ["https://www.theguardian.com/sitemaps/news.xml"]
+rss = ["https://www.theguardian.com/world/rss"]
+topic_pages = ["https://www.theguardian.com/world"]
+article_url_pattern = "/\\d{4}/[a-z]{3}/\\d{2}/[a-z0-9-]+$"
+
+[types]
+liveblog = ["/live/"]
+video = ["/video/"]
+podcast = ["/audio/"]
+opinion = ["/commentisfree/"]
+
+[access]
+status = "open"
+note = """\
+robots.txt allows article pages, /sitemaps/news.xml and section RSS feeds for all user agents. \
+It disallows /search and /websearch, so the site's own search is not used. \
+No sitemap index was found: /sitemaps/index.xml and /sitemap.xml return 404. \
+robots.txt also lists /sitemaps/video.xml, a video sitemap that is not used here. \
+Date archive pages use month abbreviations (/2026/nov/27), which the {mm} archive template does not express, so none are listed. \
+A sampled article page gave headline, date and full body text with no paywall or sign-in gate. \
+The comment at the top of robots.txt states that Guardian content is made available under its terms and conditions, \
+and that uses for large language models, machine learning, artificial intelligence or commercial purposes are not permitted; \
+it names licensing@theguardian.com for enquiries."""
+min_interval_seconds = 2.0

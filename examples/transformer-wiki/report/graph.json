@@ -1,0 +1,3675 @@
+{
+  "nodes": [
+    {
+      "key": "d-34c4c8ee90c46400",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2023-12-04",
+        "date_estimated": false,
+        "external_ids": [],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Attention Is All You Need",
+        "headline_rebuilt": false,
+        "id": "d-34c4c8ee90c46400",
+        "pagerank": 0.0115842715886145,
+        "pagerank_d50": 0.0116580297583483,
+        "pagerank_d95": 0.011563334707344977,
+        "pagerank_unweighted": 0.01269523533362918,
+        "profile": "wikipedia_en",
+        "status": "ok",
+        "subject_mentions": 10,
+        "summary": "\"Attention Is All You Need\" is a 2017 research paper on machine learning authored by eight scientists and engineers working at Google.",
+        "text_status": "full",
+        "type": "article",
+        "url": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "word_count": 466
+      }
+    },
+    {
+      "key": "d-5642ba2e1e7d79b9",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2019-08-25",
+        "date_estimated": false,
+        "external_ids": [],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Transformer (deep learning)",
+        "headline_rebuilt": false,
+        "id": "d-5642ba2e1e7d79b9",
+        "pagerank": 0.011659427597744765,
+        "pagerank_d50": 0.01170262016151051,
+        "pagerank_d95": 0.011647127363804067,
+        "pagerank_unweighted": 0.012775512341156346,
+        "profile": "wikipedia_en",
+        "status": "ok",
+        "subject_mentions": 11,
+        "summary": "In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tokens, and each token is converted into a vector through an embedding layer.",
+        "text_status": "full",
+        "type": "article",
+        "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "word_count": 394
+      }
+    },
+    {
+      "key": "d-87513bde3fb61151",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2020-12-03",
+        "date_estimated": false,
+        "external_ids": [],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Attention (machine learning)",
+        "headline_rebuilt": false,
+        "id": "d-87513bde3fb61151",
+        "pagerank": 0.011608224082837815,
+        "pagerank_d50": 0.011672266544669622,
+        "pagerank_d95": 0.011590026025745175,
+        "pagerank_unweighted": 0.012646986060062114,
+        "profile": "wikipedia_en",
+        "status": "ok",
+        "subject_mentions": 1,
+        "summary": "In machine learning, attention is a method that determines the importance of, or \"attends to\", each component in a sequence relative to the other components in that sequence.",
+        "text_status": "full",
+        "type": "article",
+        "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "word_count": 407
+      }
+    },
+    {
+      "key": "d-c90ebf9172b1d56e",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2019-10-10",
+        "date_estimated": false,
+        "external_ids": [],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "BERT (language model)",
+        "headline_rebuilt": false,
+        "id": "d-c90ebf9172b1d56e",
+        "pagerank": 0.011578228671771306,
+        "pagerank_d50": 0.011654434190415855,
+        "pagerank_d95": 0.01155660284328452,
+        "pagerank_unweighted": 0.01253416135235032,
+        "profile": "wikipedia_en",
+        "status": "ok",
+        "subject_mentions": 8,
+        "summary": "Bidirectional encoder representations from transformers (BERT) is a language model introduced in October 2018 by researchers at Google.",
+        "text_status": "full",
+        "type": "article",
+        "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "word_count": 1200
+      }
+    },
+    {
+      "key": "d-d4cb8d9a1246b5f7",
+      "label": "Document",
+      "properties": {
+        "access": "direct",
+        "authors": [],
+        "canonical_url": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "copies": 0,
+        "copy_sources": [],
+        "copy_urls": [],
+        "counted": true,
+        "date": "2023-02-07",
+        "date_estimated": false,
+        "external_ids": [],
+        "found_by": "seed",
+        "generation": 1,
+        "headline": "Generative pre-trained transformer",
+        "headline_rebuilt": false,
+        "id": "d-d4cb8d9a1246b5f7",
+        "pagerank": 0.011645622319453194,
+        "pagerank_d50": 0.011694447125380678,
+        "pagerank_d95": 0.01163172616537296,
+        "pagerank_unweighted": 0.012857319250488424,
+        "profile": "wikipedia_en",
+        "status": "ok",
+        "subject_mentions": 16,
+        "summary": "A generative pre-trained transformer (GPT) is a type of large language model (LLM) that is widely used in generative artificial intelligence chatbots.",
+        "text_status": "full",
+        "type": "article",
+        "url": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "word_count": 1807
+      }
+    },
+    {
+      "key": "transformer-wiki-g0001",
+      "label": "Run",
+      "properties": {
+        "adapter": "wiki",
+        "aliases": [
+          "self-attention"
+        ],
+        "analyses_ran": [
+          "citations",
+          "claims",
+          "resolution",
+          "rank"
+        ],
+        "analyses_skipped": "{\"language\": \"language applies to files, news and posts; this run uses wiki\", \"tone\": \"tone applies to files, news and posts; this run uses wiki\"}",
+        "archive_fallback": false,
+        "claims_failed_batches": 0,
+        "claims_unnamed_groups": 40,
+        "config_sha256": "a31537cd89ce60e4d2dda188663fc7e9148c8806f8a529e74fd8f2ca82e29d8d",
+        "created_at": "2026-11-27T08:34:26.459351Z",
+        "credits_resolved": 0,
+        "credits_unresolved": 0,
+        "documents_archived": 0,
+        "domain": "wiki",
+        "generation": 1,
+        "id": "transformer-wiki-g0001",
+        "model_failed_batches": 0,
+        "model_failed_batches_total": 0,
+        "model_input_tokens": 0,
+        "model_input_tokens_total": 0,
+        "model_output_tokens": 0,
+        "model_output_tokens_total": 0,
+        "model_provider": "agent",
+        "model_requests": 0,
+        "model_requests_total": 0,
+        "model_tokens_estimated": false,
+        "name": "transformer-wiki",
+        "new_documents": 5,
+        "pagerank_agreement": "[{\"level\": \"sources\", \"n\": 81, \"spearman\": 1.0, \"variant\": \"d50\"}, {\"level\": \"documents\", \"n\": 5, \"spearman\": 1.0, \"variant\": \"d50\"}, {\"level\": \"sources\", \"n\": 81, \"spearman\": 1.0, \"variant\": \"d95\"}, {\"level\": \"documents\", \"n\": 5, \"spearman\": 1.0, \"variant\": \"d95\"}, {\"level\": \"sources\", \"n\": 81, \"spearman\": 0.823411931481305, \"variant\": \"unweighted\"}, {\"level\": \"documents\", \"n\": 5, \"spearman\": 0.8, \"variant\": \"unweighted\"}]",
+        "pagerank_converged": true,
+        "pagerank_final_delta": 5.4642991520470474e-12,
+        "pagerank_iterations": 6,
+        "pagerank_variants": "{\"d50\": {\"converged\": true, \"damping\": 0.5, \"final_delta\": 1.970075318158404e-11, \"iterations\": 5, \"weighted\": true}, \"d95\": {\"converged\": true, \"damping\": 0.95, \"final_delta\": 1.0650036408321739e-11, \"iterations\": 6, \"weighted\": true}, \"main\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 5.4642991520470474e-12, \"iterations\": 6, \"weighted\": true}, \"unweighted\": {\"converged\": true, \"damping\": 0.85, \"final_delta\": 1.978673475067083e-11, \"iterations\": 9, \"weighted\": false}}",
+        "relate_version": "1.3.0",
+        "seed_listed": 0,
+        "seed_read": 0,
+        "seed_unreadable": 0,
+        "seed_urls": [],
+        "subject": "Transformer",
+        "timezone": "UTC",
+        "tone_failed_batches": 0,
+        "tone_rated_by_three": 0,
+        "topic": "How Wikipedia's articles on the Transformer cite their sources",
+        "tracehound_version": "0.1.0",
+        "window_end": "2026-11-27",
+        "window_start": "2001-01-01"
+      }
+    },
+    {
+      "key": "site_aclanthology_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_aclanthology_org",
+        "kind": "site",
+        "name": "aclanthology.org",
+        "pagerank": 0.012143574410899216,
+        "pagerank_d50": 0.01198900227572404,
+        "pagerank_d95": 0.012187374756767098,
+        "pagerank_unweighted": 0.01240940516087988
+      }
+    },
+    {
+      "key": "site_aclweb_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_aclweb_org",
+        "kind": "site",
+        "name": "aclweb.org",
+        "pagerank": 0.011392204930568386,
+        "pagerank_d50": 0.01154448630947151,
+        "pagerank_d95": 0.011348976132448856,
+        "pagerank_unweighted": 0.012009740344838406
+      }
+    },
+    {
+      "key": "site_ai_googleblog_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_ai_googleblog_com",
+        "kind": "site",
+        "name": "ai.googleblog.com",
+        "pagerank": 0.01132867599814459,
+        "pagerank_d50": 0.011506977911518477,
+        "pagerank_d95": 0.011278048113245795,
+        "pagerank_unweighted": 0.011690352536324092
+      }
+    },
+    {
+      "key": "site_aljazeera_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_aljazeera_com",
+        "kind": "site",
+        "name": "aljazeera.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_analyticsindiamag_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_analyticsindiamag_com",
+        "kind": "site",
+        "name": "analyticsindiamag.com",
+        "pagerank": 0.011338616561178067,
+        "pagerank_d50": 0.01151264641063652,
+        "pagerank_d95": 0.011289254008791523,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_api_semanticscholar_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_api_semanticscholar_org",
+        "kind": "site",
+        "name": "api.semanticscholar.org",
+        "pagerank": 0.012446389169256581,
+        "pagerank_d50": 0.012168205153628549,
+        "pagerank_d95": 0.012525233857196809,
+        "pagerank_unweighted": 0.012375847525114869
+      }
+    },
+    {
+      "key": "site_arstechnica_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_arstechnica_com",
+        "kind": "site",
+        "name": "arstechnica.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_arxiv_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_arxiv_org",
+        "kind": "site",
+        "name": "arxiv.org",
+        "pagerank": 0.025055702487637055,
+        "pagerank_d50": 0.019625226277970014,
+        "pagerank_d95": 0.026596523281502714,
+        "pagerank_unweighted": 0.01309490014967066
+      }
+    },
+    {
+      "key": "site_bizjournals_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_bizjournals_com",
+        "kind": "site",
+        "name": "bizjournals.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_blog_google",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_blog_google",
+        "kind": "site",
+        "name": "blog.google",
+        "pagerank": 0.011473403856541846,
+        "pagerank_d50": 0.011592672280566166,
+        "pagerank_d95": 0.011439500652968405,
+        "pagerank_unweighted": 0.011690352536324092
+      }
+    },
+    {
+      "key": "site_blog_vllm_ai",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_blog_vllm_ai",
+        "kind": "site",
+        "name": "blog.vllm.ai",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_bloomberg_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_bloomberg_com",
+        "kind": "site",
+        "name": "bloomberg.com",
+        "pagerank": 0.011322633081301395,
+        "pagerank_d50": 0.01150338234358603,
+        "pagerank_d95": 0.011271316249185337,
+        "pagerank_unweighted": 0.011529278555045229
+      }
+    },
+    {
+      "key": "site_books_google_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_books_google_com",
+        "kind": "site",
+        "name": "books.google.com",
+        "pagerank": 0.011322633081301395,
+        "pagerank_d50": 0.01150338234358603,
+        "pagerank_d95": 0.011271316249185337,
+        "pagerank_unweighted": 0.011529278555045229
+      }
+    },
+    {
+      "key": "site_cdn_openai_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_cdn_openai_com",
+        "kind": "site",
+        "name": "cdn.openai.com",
+        "pagerank": 0.011338616561178067,
+        "pagerank_d50": 0.01151264641063652,
+        "pagerank_d95": 0.011289254008791523,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_computer_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_computer_org",
+        "kind": "site",
+        "name": "computer.org",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_crfm_stanford_edu",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_crfm_stanford_edu",
+        "kind": "site",
+        "name": "crfm.stanford.edu",
+        "pagerank": 0.011402145493601863,
+        "pagerank_d50": 0.011550154808589555,
+        "pagerank_d95": 0.011360182027994584,
+        "pagerank_unweighted": 0.011686582446700297
+      }
+    },
+    {
+      "key": "site_cv_foundation_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_cv_foundation_org",
+        "kind": "site",
+        "name": "cv-foundation.org",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_d2l_ai",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_d2l_ai",
+        "kind": "site",
+        "name": "d2l.ai",
+        "pagerank": 0.01132867599814459,
+        "pagerank_d50": 0.011506977911518477,
+        "pagerank_d95": 0.011278048113245795,
+        "pagerank_unweighted": 0.011690352536324092
+      }
+    },
+    {
+      "key": "site_designtaxi_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_designtaxi_com",
+        "kind": "site",
+        "name": "designtaxi.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_doi_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_doi_org",
+        "kind": "site",
+        "name": "doi.org",
+        "pagerank": 0.01819506628243757,
+        "pagerank_d50": 0.015567404270074437,
+        "pagerank_d95": 0.01894070986004203,
+        "pagerank_unweighted": 0.01309490014967066
+      }
+    },
+    {
+      "key": "site_dx_doi_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_dx_doi_org",
+        "kind": "site",
+        "name": "dx.doi.org",
+        "pagerank": 0.011413413034408827,
+        "pagerank_d50": 0.01155700757205863,
+        "pagerank_d95": 0.011372654288047093,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_economist_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_economist_com",
+        "kind": "site",
+        "name": "economist.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_escholarship_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_escholarship_org",
+        "kind": "site",
+        "name": "escholarship.org",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_euipo_europa_eu",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_euipo_europa_eu",
+        "kind": "site",
+        "name": "euipo.europa.eu",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_ft_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_ft_com",
+        "kind": "site",
+        "name": "ft.com",
+        "pagerank": 0.011322633081301395,
+        "pagerank_d50": 0.01150338234358603,
+        "pagerank_d95": 0.011271316249185337,
+        "pagerank_unweighted": 0.011529278555045229
+      }
+    },
+    {
+      "key": "site_github_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_github_com",
+        "kind": "site",
+        "name": "github.com",
+        "pagerank": 0.011796393094693646,
+        "pagerank_d50": 0.011783737062360813,
+        "pagerank_d95": 0.011799910569156026,
+        "pagerank_unweighted": 0.012457654434446947
+      }
+    },
+    {
+      "key": "site_gizmodo_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_gizmodo_com",
+        "kind": "site",
+        "name": "gizmodo.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_gleech_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_gleech_org",
+        "kind": "site",
+        "name": "gleech.org",
+        "pagerank": 0.01132867599814459,
+        "pagerank_d50": 0.011506977911518477,
+        "pagerank_d95": 0.011278048113245795,
+        "pagerank_unweighted": 0.011690352536324092
+      }
+    },
+    {
+      "key": "site_hai_stanford_edu",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_hai_stanford_edu",
+        "kind": "site",
+        "name": "hai.stanford.edu",
+        "pagerank": 0.011338616561178067,
+        "pagerank_d50": 0.01151264641063652,
+        "pagerank_d95": 0.011289254008791523,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_hdl_handle_net",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_hdl_handle_net",
+        "kind": "site",
+        "name": "hdl.handle.net",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_huggingface_co",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_huggingface_co",
+        "kind": "site",
+        "name": "huggingface.co",
+        "pagerank": 0.011600461721389439,
+        "pagerank_d50": 0.011667689076472237,
+        "pagerank_d95": 0.011581356691374525,
+        "pagerank_unweighted": 0.012009740344838406
+      }
+    },
+    {
+      "key": "site_infoq_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_infoq_com",
+        "kind": "site",
+        "name": "infoq.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_inside_it_ch",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_inside_it_ch",
+        "kind": "site",
+        "name": "inside-it.ch",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_isca_archive_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_isca_archive_org",
+        "kind": "site",
+        "name": "isca-archive.org",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_jmlr_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_jmlr_org",
+        "kind": "site",
+        "name": "jmlr.org",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_keras_io",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_keras_io",
+        "kind": "site",
+        "name": "keras.io",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_link_springer_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_link_springer_com",
+        "kind": "site",
+        "name": "link.springer.com",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_linkinghub_elsevier_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_linkinghub_elsevier_com",
+        "kind": "site",
+        "name": "linkinghub.elsevier.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_livemint_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_livemint_com",
+        "kind": "site",
+        "name": "livemint.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_lmsys_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_lmsys_org",
+        "kind": "site",
+        "name": "lmsys.org",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_marktechpost_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_marktechpost_com",
+        "kind": "site",
+        "name": "marktechpost.com",
+        "pagerank": 0.011338616561178067,
+        "pagerank_d50": 0.01151264641063652,
+        "pagerank_d95": 0.011289254008791523,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_nature_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_nature_com",
+        "kind": "site",
+        "name": "nature.com",
+        "pagerank": 0.011322633081301395,
+        "pagerank_d50": 0.01150338234358603,
+        "pagerank_d95": 0.011271316249185337,
+        "pagerank_unweighted": 0.011529278555045229
+      }
+    },
+    {
+      "key": "site_ncbi_nlm_nih_gov",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_ncbi_nlm_nih_gov",
+        "kind": "site",
+        "name": "ncbi.nlm.nih.gov",
+        "pagerank": 0.011527025156864353,
+        "pagerank_d50": 0.011624080573574967,
+        "pagerank_d95": 0.011499501505225626,
+        "pagerank_unweighted": 0.012086247262741774
+      }
+    },
+    {
+      "key": "site_newsroom_cisco_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_newsroom_cisco_com",
+        "kind": "site",
+        "name": "newsroom.cisco.com",
+        "pagerank": 0.01138616201372519,
+        "pagerank_d50": 0.011540890741539064,
+        "pagerank_d95": 0.011342244268388398,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_newyorker_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_newyorker_com",
+        "kind": "site",
+        "name": "newyorker.com",
+        "pagerank": 0.01138616201372519,
+        "pagerank_d50": 0.011540890741539064,
+        "pagerank_d95": 0.011342244268388398,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_nytimes_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_nytimes_com",
+        "kind": "site",
+        "name": "nytimes.com",
+        "pagerank": 0.01138616201372519,
+        "pagerank_d50": 0.011540890741539064,
+        "pagerank_d95": 0.011342244268388398,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_openaccess_thecvf_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_openaccess_thecvf_com",
+        "kind": "site",
+        "name": "openaccess.thecvf.com",
+        "pagerank": 0.01138616201372519,
+        "pagerank_d50": 0.011540890741539064,
+        "pagerank_d95": 0.011342244268388398,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_openai_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_openai_com",
+        "kind": "site",
+        "name": "openai.com",
+        "pagerank": 0.01169549885658666,
+        "pagerank_d50": 0.011723616477870534,
+        "pagerank_d95": 0.011687561138925072,
+        "pagerank_unweighted": 0.012086247262741774
+      }
+    },
+    {
+      "key": "site_openreview_net",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_openreview_net",
+        "kind": "site",
+        "name": "openreview.net",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_opg_optica_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_opg_optica_org",
+        "kind": "site",
+        "name": "opg.optica.org",
+        "pagerank": 0.011413413034408827,
+        "pagerank_d50": 0.01155700757205863,
+        "pagerank_d95": 0.011372654288047093,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_ora_ox_ac_uk",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_ora_ox_ac_uk",
+        "kind": "site",
+        "name": "ora.ox.ac.uk",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_oxfordscholarship_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_oxfordscholarship_com",
+        "kind": "site",
+        "name": "oxfordscholarship.com",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_papers_neurips_cc",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_papers_neurips_cc",
+        "kind": "site",
+        "name": "papers.neurips.cc",
+        "pagerank": 0.011324811282886496,
+        "pagerank_d50": 0.011504473374506687,
+        "pagerank_d95": 0.011273852810360415,
+        "pagerank_unweighted": 0.011686582446700297
+      }
+    },
+    {
+      "key": "site_papers_nips_cc",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_papers_nips_cc",
+        "kind": "site",
+        "name": "papers.nips.cc",
+        "pagerank": 0.011322633081301395,
+        "pagerank_d50": 0.01150338234358603,
+        "pagerank_d95": 0.011271316249185337,
+        "pagerank_unweighted": 0.011529278555045229
+      }
+    },
+    {
+      "key": "site_proceedings_mlr_press",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_proceedings_mlr_press",
+        "kind": "site",
+        "name": "proceedings.mlr.press",
+        "pagerank": 0.011732537557302533,
+        "pagerank_d50": 0.011745567816841489,
+        "pagerank_d95": 0.011728868901349334,
+        "pagerank_unweighted": 0.012134496536308841
+      }
+    },
+    {
+      "key": "site_proceedings_neurips_cc",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_proceedings_neurips_cc",
+        "kind": "site",
+        "name": "proceedings.neurips.cc",
+        "pagerank": 0.011895873333890286,
+        "pagerank_d50": 0.011841976180181027,
+        "pagerank_d95": 0.01191124293929982,
+        "pagerank_unweighted": 0.01253416135235032
+      }
+    },
+    {
+      "key": "site_pub_towardsai_net",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_pub_towardsai_net",
+        "kind": "site",
+        "name": "pub.towardsai.net",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_pubmed_ncbi_nlm_nih_gov",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_pubmed_ncbi_nlm_nih_gov",
+        "kind": "site",
+        "name": "pubmed.ncbi.nlm.nih.gov",
+        "pagerank": 0.012643800083027868,
+        "pagerank_d50": 0.012284703846796379,
+        "pagerank_d95": 0.012745666356927962,
+        "pagerank_unweighted": 0.01253416135235032
+      }
+    },
+    {
+      "key": "site_research_google",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_research_google",
+        "kind": "site",
+        "name": "research.google",
+        "pagerank": 0.01158837588770305,
+        "pagerank_d50": 0.011660497940607344,
+        "pagerank_d95": 0.011567892963253609,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_sciencedirect_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_sciencedirect_com",
+        "kind": "site",
+        "name": "sciencedirect.com",
+        "pagerank": 0.011413413034408827,
+        "pagerank_d50": 0.01155700757205863,
+        "pagerank_d95": 0.011372654288047093,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_scixplorer_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_scixplorer_org",
+        "kind": "site",
+        "name": "scixplorer.org",
+        "pagerank": 0.012100687393518092,
+        "pagerank_d50": 0.011963390647544574,
+        "pagerank_d95": 0.012139648291535389,
+        "pagerank_unweighted": 0.01253416135235032
+      }
+    },
+    {
+      "key": "site_scmp_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_scmp_com",
+        "kind": "site",
+        "name": "scmp.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_search_worldcat_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_search_worldcat_org",
+        "kind": "site",
+        "name": "search.worldcat.org",
+        "pagerank": 0.013163993902360336,
+        "pagerank_d50": 0.01259243961842384,
+        "pagerank_d95": 0.013326120443760662,
+        "pagerank_unweighted": 0.012775512341156346
+      }
+    },
+    {
+      "key": "site_searchenginejournal_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_searchenginejournal_com",
+        "kind": "site",
+        "name": "searchenginejournal.com",
+        "pagerank": 0.01132867599814459,
+        "pagerank_d50": 0.011506977911518477,
+        "pagerank_d95": 0.011278048113245795,
+        "pagerank_unweighted": 0.011690352536324092
+      }
+    },
+    {
+      "key": "site_searchengineland_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_searchengineland_com",
+        "kind": "site",
+        "name": "searchengineland.com",
+        "pagerank": 0.011675617730519703,
+        "pagerank_d50": 0.011712279479634446,
+        "pagerank_d95": 0.011665149347833614,
+        "pagerank_unweighted": 0.01240940516087988
+      }
+    },
+    {
+      "key": "site_sites_research_google",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_sites_research_google",
+        "kind": "site",
+        "name": "sites.research.google",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_stanford_edu",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_stanford_edu",
+        "kind": "site",
+        "name": "stanford.edu",
+        "pagerank": 0.01129868058707808,
+        "pagerank_d50": 0.011489145557264708,
+        "pagerank_d95": 0.01124462493078514,
+        "pagerank_unweighted": 0.011577527828612294
+      }
+    },
+    {
+      "key": "site_swissreg_ch",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_swissreg_ch",
+        "kind": "site",
+        "name": "swissreg.ch",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_techcrunch_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_techcrunch_com",
+        "kind": "site",
+        "name": "techcrunch.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_technologyreview_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_technologyreview_com",
+        "kind": "site",
+        "name": "technologyreview.com",
+        "pagerank": 0.01138616201372519,
+        "pagerank_d50": 0.011540890741539064,
+        "pagerank_d95": 0.011342244268388398,
+        "pagerank_unweighted": 0.011848666363559543
+      }
+    },
+    {
+      "key": "site_theregister_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_theregister_com",
+        "kind": "site",
+        "name": "theregister.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_theverge_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_theverge_com",
+        "kind": "site",
+        "name": "theverge.com",
+        "pagerank": 0.011415950771893434,
+        "pagerank_d50": 0.011558327844719387,
+        "pagerank_d95": 0.01137558322642569,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_time_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_time_com",
+        "kind": "site",
+        "name": "time.com",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_tsdr_uspto_gov",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_tsdr_uspto_gov",
+        "kind": "site",
+        "name": "tsdr.uspto.gov",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_unite_ai",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_unite_ai",
+        "kind": "site",
+        "name": "unite.ai",
+        "pagerank": 0.011453349008508815,
+        "pagerank_d50": 0.01158050842543044,
+        "pagerank_d95": 0.011417283366053476,
+        "pagerank_unweighted": 0.011815108727794529
+      }
+    },
+    {
+      "key": "site_usenix_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_usenix_org",
+        "kind": "site",
+        "name": "usenix.org",
+        "pagerank": 0.011247477072171129,
+        "pagerank_d50": 0.011458791940423822,
+        "pagerank_d95": 0.011187523592726248,
+        "pagerank_unweighted": 0.011449001547518066
+      }
+    },
+    {
+      "key": "site_web_archive_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_web_archive_org",
+        "kind": "site",
+        "name": "web.archive.org",
+        "pagerank": 0.018635832751759986,
+        "pagerank_d50": 0.015825831470560152,
+        "pagerank_d95": 0.019433782060188934,
+        "pagerank_unweighted": 0.012646986060062114
+      }
+    },
+    {
+      "key": "site_weforum_org",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_weforum_org",
+        "kind": "site",
+        "name": "weforum.org",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "site_wired_com",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_wired_com",
+        "kind": "site",
+        "name": "wired.com",
+        "pagerank": 0.011540830435155925,
+        "pagerank_d50": 0.0116322536097048,
+        "pagerank_d95": 0.011514902703656734,
+        "pagerank_unweighted": 0.012086247262741774
+      }
+    },
+    {
+      "key": "site_yaofu_notion_site",
+      "label": "Source",
+      "properties": {
+        "in_corpus": false,
+        "key": "site_yaofu_notion_site",
+        "kind": "site",
+        "name": "yaofu.notion.site",
+        "pagerank": 0.0112612823504627,
+        "pagerank_d50": 0.011466964976553654,
+        "pagerank_d95": 0.011202924791157354,
+        "pagerank_unweighted": 0.011367194638185984
+      }
+    },
+    {
+      "key": "wikipedia_en",
+      "label": "Source",
+      "properties": {
+        "access_note": "Articles are read from their /wiki/ pages. The date is the last-edited date shown on the page.",
+        "access_status": "open",
+        "archive_fallback": false,
+        "archive_missed": 0,
+        "attempted": 5,
+        "copies": 0,
+        "discovery": "[{\"candidates_added\": 5, \"entries_seen\": 5, \"listings_failed\": 0, \"listings_tried\": 1, \"method\": \"seeds\", \"notes\": []}]",
+        "estimated_dates": 0,
+        "extracted": 5,
+        "found_by_counts": "{\"seed\": 5}",
+        "in_corpus": true,
+        "key": "wikipedia_en",
+        "kind": "encyclopedia",
+        "listed": 5,
+        "name": "English Wikipedia",
+        "not_relevant": 0,
+        "read_archived": 0,
+        "read_full": 5,
+        "read_partial": 0,
+        "region": "global",
+        "skipped_cap": 0,
+        "skipped_known": 0,
+        "skipped_prefilter": 0,
+        "skipped_window": 0,
+        "skipped_window_after_extraction": 0,
+        "undated": 0,
+        "unreadable": 0,
+        "unreadable_reasons": "{}"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-5642ba2e1e7d79b9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-87513bde3fb61151",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c90ebf9172b1d56e",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d4cb8d9a1246b5f7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 3,
+        "evidence": "https://aclanthology.org/D14-1179",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aclanthology_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 14,
+        "evidence": "https://arxiv.org/abs/1706.03762",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arxiv_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.bloomberg.com/opinion/features/2023-07-13/ex-google-scientists-kickstarted-the-generative-ai-era-of-chatgpt-midjourney",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_bloomberg_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://books.google.com/books?id=tqUIEQAAQBAJ&pg=PA75",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_books_google_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 8,
+        "evidence": "https://doi.org/10.1038%2Fd41586-025-01125-9",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.ft.com/content/37bb01af-ee46-4483-982f-ef3921436a50",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ft_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.nature.com/articles/d41586-025-01125-9",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_nature_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7861254",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2024/m12/how-chatgpt-changed-well-almost-everything.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_newsroom_cisco_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.newyorker.com/science/annals-of-artificial-intelligence/was-linguistic-ai-created-by-accident",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_newyorker_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.nytimes.com/2016/12/14/magazine/the-great-ai-awakening.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_nytimes_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://openaccess.thecvf.com/content/CVPR2022/html/Liu_A_ConvNet_for_the_2020s_CVPR_2022_paper.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openaccess_thecvf_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://openai.com/index/chatgpt/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openai_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://papers.nips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_papers_nips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://proceedings.neurips.cc/paper/2014/hash/a14ac55a4f27472c5d894ec1c3c743d2-Abstract.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 4,
+        "evidence": "https://pubmed.ncbi.nlm.nih.gov/40234577",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_pubmed_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://research.google/blog/accelerating-deep-learning-research-with-the-tensor2tensor-library/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_research_google",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://scixplorer.org/abs/2025Natur.640..588P",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_scixplorer_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 3,
+        "evidence": "https://search.worldcat.org/issn/0028-792X",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_search_worldcat_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://searchengineland.com/google-bert-used-on-almost-every-english-query-342193",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_searchengineland_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.technologyreview.com/2023/03/03/1069311/inside-story-oral-history-how-chatgpt-built-openai/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_technologyreview_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 17,
+        "evidence": "https://web.archive.org/web/20240819175101/https://books.google.com/books?id=tqUIEQAAQBAJ&pg=PA75",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_web_archive_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-34c4c8ee90c46400",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.wired.com/story/eight-google-employees-invented-modern-ai-transformers-paper/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_wired_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-34c4c8ee90c46400",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-87513bde3fb61151",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c90ebf9172b1d56e",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d4cb8d9a1246b5f7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 4,
+        "evidence": "https://aclanthology.org/D14-1179",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aclanthology_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.aclweb.org/anthology/W19-4828",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aclweb_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 58,
+        "evidence": "https://arxiv.org/abs/1706.03762",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arxiv_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://blog.vllm.ai/2023/06/20/vllm.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_blog_vllm_ai",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://crfm.stanford.edu/2023/07/17/flash2.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_crfm_stanford_edu",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 23,
+        "evidence": "https://doi.org/10.1162%2Fneco.1997.9.8.1735",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://github.com/vllm-project/vllm",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_github_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://huggingface.co/docs/transformers/tasks/language_modeling",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_huggingface_co",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.isca-archive.org/interspeech_2022/ristea22_interspeech.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_isca_archive_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.jmlr.org/papers/v21/20-074.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_jmlr_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://keras.io/api/keras_nlp/models/gpt2/gpt2_backbone/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_keras_io",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://lmsys.org/blog/2023-03-30-vicuna",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_lmsys_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7861254",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2024/m12/how-chatgpt-changed-well-almost-everything.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_newsroom_cisco_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.newyorker.com/science/annals-of-artificial-intelligence/was-linguistic-ai-created-by-accident",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_newyorker_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.nytimes.com/2016/12/14/magazine/the-great-ai-awakening.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_nytimes_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://openaccess.thecvf.com/content/CVPR2022/html/Liu_A_ConvNet_for_the_2020s_CVPR_2022_paper.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openaccess_thecvf_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://openai.com/index/chatgpt/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openai_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://papers.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_papers_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://proceedings.mlr.press/v119/parisotto20a.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_mlr_press",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 6,
+        "evidence": "https://proceedings.neurips.cc/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 4,
+        "evidence": "https://pubmed.ncbi.nlm.nih.gov/9377276",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_pubmed_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://research.google/blog/accelerating-deep-learning-research-with-the-tensor2tensor-library/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_research_google",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://scixplorer.org/abs/2023IRAL....8..576M",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_scixplorer_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://searchengineland.com/google-bert-used-on-almost-every-english-query-342193",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_searchengineland_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://sites.research.google/parti/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_sites_research_google",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.technologyreview.com/2023/03/03/1069311/inside-story-oral-history-how-chatgpt-built-openai/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_technologyreview_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.usenix.org/conference/osdi22/presentation/yu",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_usenix_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 28,
+        "evidence": "https://web.archive.org/web/20240221141113/https://proceedings.neurips.cc/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_web_archive_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-5642ba2e1e7d79b9",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.wired.com/story/eight-google-employees-invented-modern-ai-transformers-paper/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_wired_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-34c4c8ee90c46400",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-5642ba2e1e7d79b9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c90ebf9172b1d56e",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d4cb8d9a1246b5f7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://api.semanticscholar.org/CorpusID:16683347",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_api_semanticscholar_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 24,
+        "evidence": "https://arxiv.org/abs/2204.13154",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arxiv_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.cv-foundation.org/openaccess/content_cvpr_2015/html/Vinyals_Show_and_Tell_2015_CVPR_paper.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_cv_foundation_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 18,
+        "evidence": "https://doi.org/10.1016%2Fj.neucom.2021.03.091",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://dx.doi.org/10.1016/0042-6989%2894%2900279-U",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_dx_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://escholarship.org/uc/item/0570j1dp",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_escholarship_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://github.com/jacobgil/pytorch-grad-cam",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_github_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://hdl.handle.net/11858%2F00-001M-0000-002A-F750-3",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_hdl_handle_net",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://link.springer.com/10.1007/s00521-022-07366-3",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_link_springer_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://opg.optica.org/abstract.cfm?URI=ao-26-23-4985",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_opg_optica_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://ora.ox.ac.uk/objects/uuid:dd8473bd-2d70-424d-881b-86d9c9c66b51",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ora_ox_ac_uk",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "http://www.oxfordscholarship.com/view/10.1093/acprof:oso/9780195305722.001.0001/acprof-9780195305722",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_oxfordscholarship_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 3,
+        "evidence": "https://proceedings.mlr.press/v37/xuc15.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_mlr_press",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://proceedings.neurips.cc/paper_files/paper/2017/hash/bf8229696f7a3bb4700cfddef19fa23f-Abstract.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 5,
+        "evidence": "https://pubmed.ncbi.nlm.nih.gov/7660596",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_pubmed_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.sciencedirect.com/science/article/pii/S092523122100477X",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_sciencedirect_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 5,
+        "evidence": "https://scixplorer.org/abs/1953ASAJ...25..975C",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_scixplorer_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 9,
+        "evidence": "https://search.worldcat.org/issn/0925-2312",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_search_worldcat_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://stanford.edu/~jlmcc/papers/PDP/Chapter2.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_stanford_edu",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-87513bde3fb61151",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.unite.ai/flash-attention-revolutionizing-transformer-efficiency/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_unite_ai",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-34c4c8ee90c46400",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-5642ba2e1e7d79b9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-87513bde3fb61151",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Generative_pre-trained_transformer",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-d4cb8d9a1246b5f7",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://aclanthology.org/2020.tacl-1.54",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aclanthology_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.aclweb.org/anthology/D19-1445",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aclweb_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "http://ai.googleblog.com/2018/11/open-sourcing-bert-state-of-art-pre.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ai_googleblog_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 5,
+        "evidence": "https://api.semanticscholar.org/CorpusID:211532403",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_api_semanticscholar_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 31,
+        "evidence": "https://arxiv.org/abs/1810.04805v2",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arxiv_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.blog.google/products/search/search-language-understanding-bert/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_blog_google",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://d2l.ai/chapter_attention-mechanisms-and-transformers/large-pretraining-transformers.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_d2l_ai",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 10,
+        "evidence": "https://doi.org/10.1162%2Ftacl_a_00349",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 3,
+        "evidence": "https://github.com/google-research/bert/commit/fe354751d7de010f60d362ae8d9343849ec39456",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_github_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.gleech.org/tplus",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_gleech_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://huggingface.co/transformers/v3.4.0/model_summary.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_huggingface_co",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://search.worldcat.org/issn/1573-7462",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_search_worldcat_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.searchenginejournal.com/google-bert-rolls-out-worldwide/339359/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_searchenginejournal_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://searchengineland.com/a-deep-dive-into-bert-how-bert-launched-a-rocket-into-natural-language-understanding-324522",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_searchengineland_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-c90ebf9172b1d56e",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://web.archive.org/web/20260526095500/https://github.com/google-research/bert/commit/fe354751d7de010f60d362ae8d9343849ec39456",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_web_archive_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_Is_All_You_Need",
+        "kind": "link",
+        "later": true,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-34c4c8ee90c46400",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-5642ba2e1e7d79b9",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/Attention_(machine_learning)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-87513bde3fb61151",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+        "kind": "link",
+        "later": false,
+        "resolution": "url",
+        "sentence_indexes": []
+      },
+      "to_key": "d-c90ebf9172b1d56e",
+      "to_label": "Document",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.aljazeera.com/news/2023/3/15/how-do-ai-models-like-gpt-4-work-and-how-can-you-start-using-it",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_aljazeera_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://analyticsindiamag.com/open-ai-gpt-3-language-model/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_analyticsindiamag_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 4,
+        "evidence": "https://api.semanticscholar.org/CorpusID:280847496",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_api_semanticscholar_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://arstechnica.com/information-technology/2023/03/openai-announces-gpt-4-its-next-generation-ai-language-model/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arstechnica_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 13,
+        "evidence": "https://arxiv.org/abs/2005.14165",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_arxiv_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.bizjournals.com/sanfrancisco/inno/stories/news/2023/05/10/openai-startups-gpt.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_bizjournals_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_cdn_openai_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.computer.org/csdl/magazine/co/2022/10/09903869/1H0G6xvtREk",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_computer_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://crfm.stanford.edu/2022/11/17/helm.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_crfm_stanford_edu",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://designtaxi.com/news/423211/OpenAI-Unsuccessful-At-Speeding-Up-Its-Attempt-To-Trademark-GPT/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_designtaxi_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 12,
+        "evidence": "https://doi.org/10.1007%2Fs41870-025-02688-6",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_doi_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.economist.com/technology-quarterly/2020/06/11/an-understanding-of-ais-limitations-is-starting-to-sink-in",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_economist_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://euipo.europa.eu/eSearch/#details/trademarks/018836652",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_euipo_europa_eu",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://gizmodo.com/openai-gpt-trademark-denied-us-patent-office-ai-1851263772",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_gizmodo_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://hai.stanford.edu/news/introducing-center-research-foundation-models-crfm",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_hai_stanford_edu",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.infoq.com/news/2021/07/eleutherai-gpt-j/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_infoq_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.inside-it.ch/openai-sichert-sich-in-der-schweiz-gpt-als-markenname-20240220,%20https://www.inside-it.ch/openai-sichert-sich-in-der-schweiz-gpt-als-markenname-20240220",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_inside_it_ch",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://linkinghub.elsevier.com/retrieve/pii/S266734522300024X",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_linkinghub_elsevier_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.livemint.com/technology/tech-news/gpt4-takes-the-world-by-storm-list-of-companies-that-integrated-the-chatbot-11679293885004.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_livemint_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.marktechpost.com/2023/03/27/multimodal-language-models-the-future-of-artificial-intelligence-ai/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_marktechpost_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11530614",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 4,
+        "evidence": "https://openai.com/research/language-unsupervised",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openai_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://openreview.net/forum?id=rkgNKkHtvB",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_openreview_net",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://papers.neurips.cc/paper/7181-attention-is-all-you-need",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_papers_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://proceedings.mlr.press/v9/erhan10a.html",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_mlr_press",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://proceedings.neurips.cc/paper/2020/file/c8512d142a2d849725f31a9a7a361ab9-Paper.pdf",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_proceedings_neurips_cc",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://pub.towardsai.net/generative-ai-and-future-c3b1695876f2",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_pub_towardsai_net",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://pubmed.ncbi.nlm.nih.gov/39487230",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_pubmed_ncbi_nlm_nih_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://scixplorer.org/abs/2024NatSR..1426310R",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_scixplorer_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.scmp.com/tech/big-tech/article/3321589/china-rejects-openais-gpt-5-trademark-application-blow-us-firms-branding-efforts",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_scmp_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 5,
+        "evidence": "https://search.worldcat.org/issn/0013-0613",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_search_worldcat_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.swissreg.ch/database-client/register/detail/trademark/1207210904",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_swissreg_ch",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://techcrunch.com/2024/02/15/no-gpt-trademark-for-openai/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_techcrunch_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.theregister.com/2024/05/13/openai_gpt4o/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_theregister_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 3,
+        "evidence": "https://www.theverge.com/2019/2/14/18224704/ai-machine-learning-language-models-read-write-openai-gpt2",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_theverge_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://time.com/6271657/a-to-z-of-artificial-intelligence/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_time_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://tsdr.uspto.gov/documentviewer?caseId=sn97733259&docId=NFIN20230525093517#docIndex=4&page=1",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_tsdr_uspto_gov",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.unite.ai/how-openais-o3-grok-3-deepseek-r1-gemini-2-0-and-claude-3-7-differ-in-their-reasoning-approaches/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_unite_ai",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 41,
+        "evidence": "https://web.archive.org/web/20230705224641/https://www.aljazeera.com/news/2023/3/15/how-do-ai-models-like-gpt-4-work-and-how-can-you-start-using-it",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_web_archive_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://www.weforum.org/agenda/2023/01/davos23-generative-ai-a-game-changer-industries-and-society-code-developers/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_weforum_org",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 2,
+        "evidence": "https://www.wired.com/story/eight-google-employees-invented-modern-ai-transformers-paper/",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_wired_com",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "d-d4cb8d9a1246b5f7",
+      "from_label": "Document",
+      "properties": {
+        "count": 1,
+        "evidence": "https://yaofu.notion.site/How-does-GPT-Obtain-its-Ability-Tracing-Emergent-Abilities-of-Language-Models-to-their-Sources-b9a57ac0fcf74f30a1ab9e3e36fa1dc1",
+        "kind": "link",
+        "later": false,
+        "resolution": "host",
+        "sentence_indexes": []
+      },
+      "to_key": "site_yaofu_notion_site",
+      "to_label": "Source",
+      "type": "CITES"
+    },
+    {
+      "from_key": "wikipedia_en",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-34c4c8ee90c46400",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "wikipedia_en",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-5642ba2e1e7d79b9",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "wikipedia_en",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-87513bde3fb61151",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "wikipedia_en",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-c90ebf9172b1d56e",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    },
+    {
+      "from_key": "wikipedia_en",
+      "from_label": "Source",
+      "properties": {},
+      "to_key": "d-d4cb8d9a1246b5f7",
+      "to_label": "Document",
+      "type": "PUBLISHED"
+    }
+  ],
+  "run": "transformer-wiki-g0001",
+  "schema_version": 3
+}
