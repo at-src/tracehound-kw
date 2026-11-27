@@ -111,7 +111,7 @@ def test_reader_pages(report, tmp_path):
     texts = {"a1": "One.\n\n" + HOSTILE + "\r\nThree.", "a2": "Line one\nLine two", "b1": "never shown"}
     built = build.build_site(report, texts, out)
     assert built.readers == ("articles/a1.html", "articles/a2.html", "articles/c1.html")
-    assert sorted(p.name for p in (out / "articles").iterdir()) == ["a1.html", "a2.html", "c1.html"]
+    assert sorted(p.name for p in (out / "articles").iterdir()) == ["a1.html", "a2.html", "c1.html", "present.js"]
     first = (out / "articles" / "a1.html").read_bytes()
     for name in ("a1", "a2", "c1"):
         page = (out / "articles" / f"{name}.html").read_text(encoding="utf-8")
