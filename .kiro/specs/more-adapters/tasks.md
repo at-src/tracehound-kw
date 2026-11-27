@@ -103,7 +103,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 5, "tasks": ["6.2", "6.5"] },
     { "id": 6, "tasks": ["7.1", "8.1", "9.1"] },
     { "id": 7, "tasks": ["7.2", "8.2", "9.2"] },
-    { "id": 8, "tasks": ["9.3"] }
+    { "id": 8, "tasks": ["9.3"] },
+    { "id": 9, "tasks": ["10"] }
   ]
 }
 ```
