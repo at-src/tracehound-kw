@@ -266,3 +266,21 @@ def test_findings_name_sources_by_name(store):
     top = max(reach_rows, key=lambda r: (r["total"], r["direct"]))
     assert f'from {top["source_name"]} is reached' in reach[0]["details"][0]
     assert f'from {top["source"]} is reached' not in reach[0]["details"][0]
+
+
+def test_related_documents_reach_report_and_site_data(store):
+    """report.json holds the related documents of each counted document, and the site data gives each story its
+    rs and rc lists in story ids (Requirements 8.1, 8.2, 8.3)."""
+    from tracehound.report.site_data import site_payload  # noqa: PLC0415
+
+    full_graph(store, cites=[*CITES, ("c1", "a1")])
+    report = report_of(store)
+    related = report["related"]
+    assert related["queries"] == ["shared_references", "co_cited"] and related["params"] == {"limit": 5}
+    assert related["documents"]["a2"]["shared_references"] == [
+        {"id": "b1", "shared": 1, "items": ["a1"]}, {"id": "c1", "shared": 1, "items": ["a1"]}]
+    assert related["documents"]["a1"] == {"shared_references": [],
+                                          "co_cited": [{"id": "b1", "together": 1, "citing": ["c1"]}]}
+    stories = {s["id"]: s for s in site_payload(report, export.build_graph(store, "demo-g0001"))["graph"]["stories"]}
+    assert stories[0]["rc"] == [[2, 1, ["c1"]]] and "rs" not in stories[0]
+    assert stories[1]["rs"] == [[2, 1, ["a1"]], [3, 1, ["a1"]]]

@@ -16,7 +16,10 @@ from it through saved queries only, with the store opened read-only.
 - ``graph_view``: the precomputed graph view (``None`` until a layout is
   added through ``build_graph_view``);
 - ``limits``: every limit entry, each with a ``status`` of measured, not
-  measured, did not apply or none recorded, so no entry is left out.
+  measured, did not apply or none recorded, so no entry is left out;
+- ``related``: per counted document, the counted documents citing the same
+  documents or sources (``shared_references``) and the documents cited
+  together with it (``co_cited``), five of each at most.
 
 ``graph.json`` holds every node and relationship from ``graph_nodes`` and
 ``graph_relationships``, which leave out ``Text`` and ``Sentence`` nodes, so
@@ -568,8 +571,24 @@ def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, rul
     seed = sections.get("citation_graph", {}).get("seed")
     report = {"schema_version": SCHEMA_VERSION, "run": block, "findings": _normal(chosen),
               "section_order": order, "sections": sections, "graph_view": build_graph_view(store, seed) if "citation_graph" in sections else None,
-              "limits": limits}
+              "limits": limits, "related": build_related(store)}
     return report, ran
+
+
+RELATED_QUERIES = ("shared_references", "co_cited")
+RELATED_LIMIT = 5
+
+
+def build_related(store: GraphStore, limit: int = RELATED_LIMIT) -> dict[str, Any]:
+    """Related documents for every counted document (Requirements 8.1, 8.2, 8.3): the counted documents that cite
+    the same documents or sources, and the documents cited together with it, at most ``limit`` of each.
+    Documents with neither are left out."""
+    documents: dict[str, Any] = {}
+    for row in store.read("counted_documents"):
+        entry = {name: store.read(name, {"id": row["id"], "limit": limit}) for name in RELATED_QUERIES}
+        if any(entry.values()):
+            documents[row["id"]] = entry
+    return _normal({"queries": list(RELATED_QUERIES), "params": {"limit": limit}, "documents": documents})
 
 
 def build_graph(store: GraphStore, run_id: str | None) -> dict[str, Any]:
@@ -756,8 +775,9 @@ register(Command(name="export", help="export the run's graph to report.json and 
 
 
 __all__ = [
-    "EXPORT_ANALYSES", "REPORT_SECTIONS", "SCHEMA_VERSION", "Exported", "PartSpec", "SectionSpec", "build_graph",
-    "build_graph_view", "build_limits", "build_report", "build_sections", "check_excerpts", "document_rows",
+    "EXPORT_ANALYSES", "RELATED_QUERIES", "REPORT_SECTIONS", "SCHEMA_VERSION", "Exported", "PartSpec", "SectionSpec",
+    "build_graph", "build_graph_view", "build_limits", "build_related", "build_report", "build_sections",
+    "check_excerpts", "document_rows",
     "dumps", "effective_analyses", "excerpt_graph", "excerpt_report", "export_run", "file_sha256", "read_part",
     "read_report", "run_block", "section_parts", "sensitivity", "write_json",
 ]

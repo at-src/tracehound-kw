@@ -363,6 +363,24 @@
     }
     edgeList(p, panelId, "Cites", arr(OUT[id]), "out");
     edgeList(p, panelId, "Cited by", arr(IN[id]), "in");
+    relatedList(p, panelId, "Cites the same sources", arr(s.rs), function (r) {
+      return fmtInt(r[1]) + " shared: " + arr(r[2]).slice(0, 3).map(nm).join(", ");
+    });
+    relatedList(p, panelId, "Cited together with", arr(s.rc), function (r) {
+      return plural(r[1], ND[0], ND[1]) + " cite both";
+    });
+  }
+  function relatedList(p, panelId, title, rows, sub) {
+    rows = rows.filter(function (r) { return ST[r[0]]; });
+    if (!rows.length) return;
+    p.appendChild(el("h4", null, title));
+    var ul = el("ul", { class: "plist" });
+    rows.forEach(function (r) {
+      var li = el("li");
+      li.appendChild(itemButton(panelId, { type: "story", id: r[0] }, ST[r[0]].h, sub(r)));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
   }
   function clusterPanel(p, panelId, item) {
     p.appendChild(el("p", { class: "p-kicker" }, "Same " + NS[0] + ", same day"));

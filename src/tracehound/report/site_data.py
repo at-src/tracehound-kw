@@ -97,18 +97,27 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
         return "US" if region == region_a else "Europe"
 
     doc_rows = {r["id"]: r for r in (sections.get("documents") or {}).get("rows") or []}
+    related = (report.get("related") or {}).get("documents") or {}
     stories = []
     for d in order:
         p = docs[d]
         carried = carries.get(d, [])
         tone = p.get("tone")
-        stories.append({"id": sid[d], "d": p.get("date"), "o": publisher.get(d), "h": p.get("headline") or "",
-                        "u": p.get("url"), "s": int(tone) if isinstance(tone, (int, float)) else None,
-                        "c": sorted({cidx[k] for k, _ in carried if k in cidx}),
-                        "p": sorted({cidx[k] for k, idx in carried if k in cidx and 0 in idx}),
-                        "t": TEXT.get(p.get("text_status"), "n"),
-                        "pr": round(float(p.get("pagerank") or 0) * 10000, 3),
-                        "r": (doc_rows.get(d) or {}).get("reader")})
+        story = {"id": sid[d], "d": p.get("date"), "o": publisher.get(d), "h": p.get("headline") or "",
+                 "u": p.get("url"), "s": int(tone) if isinstance(tone, (int, float)) else None,
+                 "c": sorted({cidx[k] for k, _ in carried if k in cidx}),
+                 "p": sorted({cidx[k] for k, idx in carried if k in cidx and 0 in idx}),
+                 "t": TEXT.get(p.get("text_status"), "n"),
+                 "pr": round(float(p.get("pagerank") or 0) * 10000, 3),
+                 "r": (doc_rows.get(d) or {}).get("reader")}
+        entry = related.get(d) or {}
+        rs = [[sid[r["id"]], r["shared"], r["items"]] for r in entry.get("shared_references") or [] if r["id"] in sid]
+        rc = [[sid[r["id"]], r["together"], r["citing"]] for r in entry.get("co_cited") or [] if r["id"] in sid]
+        if rs:
+            story["rs"] = rs
+        if rc:
+            story["rc"] = rc
+        stories.append(story)
 
     # Citations between documents, and to sources.
     carried_by = {d: {k for k, _ in carries.get(d, [])} for d in docs}
