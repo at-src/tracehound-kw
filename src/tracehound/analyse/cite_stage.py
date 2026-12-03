@@ -4,8 +4,10 @@
 ``tracehound cite <run>`` reads the extracted documents from
 ``collect/extracted.jsonl`` for the documents the graph holds with status
 ``ok``, asks the adapter for their citations and resolves them with the
-citation core (``tracehound.analyse.citations``). No model is used and
-nothing is fetched.
+citation core (``tracehound.analyse.citations``). No model is used. Nothing is
+fetched, except by an adapter that defines the optional ``citation_details``
+hook (the papers adapter's citation purposes), through the shared fetcher over
+the run's cache; ``--offline`` reads only from that cache.
 
 The documents' outgoing CITES edges are removed and written again in one
 transaction, so running ``cite`` again over the same graph leaves it
@@ -111,8 +113,9 @@ def _edge_rows(batch: CitationBatch) -> tuple[list[dict[str, Any]], list[dict[st
 
 
 def cite(config: Any, adapter: Any, store: GraphStore, run_dir: Path, profiles: Mapping[str, Any],
-         generation: int) -> dict[str, Any]:
-    """Find, resolve and write the citations of every kept document; returns the stage result."""
+         generation: int, fetcher: Any = None) -> dict[str, Any]:
+    """Find, resolve and write the citations of every kept document; returns the stage result. ``fetcher`` is
+    used only by an adapter's optional ``citation_details`` hook (built over the run's cache when not given)."""
     from tracehound.collect.run import write_jsonl  # noqa: PLC0415
 
     targets = store.read("citation_targets")
@@ -163,7 +166,7 @@ def cite(config: Any, adapter: Any, store: GraphStore, run_dir: Path, profiles: 
         store.write("upsert_cites_source", to_sources)
 
     write_jsonl(Path(run_dir) / ANALYSE_DIR / CITATIONS_FILE, [c.as_row() for c in batch.citations])
-    return {
+    result = {
         "documents": len(docs),
         "citations": len(batch.citations),
         "by_kind": dict(sorted(Counter(c.kind for c in batch.citations).items())),
@@ -171,6 +174,42 @@ def cite(config: Any, adapter: Any, store: GraphStore, run_dir: Path, profiles: 
         "new_sources": sorted(k for k in source_rows if k not in known_sources),
         "primary_documents": sorted(created),
     }
+    hook = getattr(adapter, "citation_details", None)
+    if callable(hook):
+        result |= _citation_purposes(hook, config, adapter, store, run_dir, docs, batch, targets, profiles,
+                                     generation, fetcher)
+    return result
+
+
+def _citation_purposes(hook: Any, config: Any, adapter: Any, store: GraphStore, run_dir: Path,
+                       docs: Sequence[ExtractedDocument], batch: CitationBatch, targets: Sequence[Mapping[str, Any]],
+                       profiles: Mapping[str, Any], generation: int, fetcher: Any) -> dict[str, int]:
+    """Reference citations labelled through the adapter's optional ``citation_details`` hook; returns the counts
+    ``purpose_found`` and ``purpose_unknown`` (reference citations to documents without a purpose)."""
+    pairs = sorted({(c.from_id, c.to_document) for c in batch.citations
+                    if c.kind == "reference" and c.to_document is not None})
+    counted = {t.name for t in adapter.document_types if t.counted}
+    external = {r["id"]: tuple(r.get("external_ids") or ()) for r in targets}
+    refs: dict[str, dict[str, tuple[str, ...]]] = {}
+    for from_id, to_id in pairs:
+        refs.setdefault(from_id, {})[to_id] = external.get(to_id, ())
+    papers = [{"id": d.id, "external_ids": tuple(d.external_ids), "references": refs[d.id]}
+              for d in docs if d.type in counted and d.id in refs]
+    details = []
+    if papers:
+        if fetcher is None:
+            from tracehound.collect.fetch import Fetcher  # noqa: PLC0415
+            from tracehound.collect.run import CACHE_DIR  # noqa: PLC0415
+            fetcher = Fetcher(config.collect, Path(run_dir) / CACHE_DIR, generation)
+        wanted = set(pairs)
+        details = [d for d in hook(papers, fetcher, config.adapter_settings, profiles) if (d.from_id, d.to_id) in wanted]
+    rows = [{"from_id": d.from_id, "to_id": d.to_id, "purpose": list(d.purpose), "influential": bool(d.influential),
+             "contexts": list(d.contexts)} for d in details]
+    if rows:
+        with store.transaction():
+            store.write("set_cites_purpose", rows)
+    found = len({(d.from_id, d.to_id) for d in details if d.purpose})
+    return {"purpose_found": found, "purpose_unknown": len(pairs) - found}
 
 
 def _cite_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
@@ -187,7 +226,13 @@ def _cite_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 
     def body(sctx: Any) -> Any:
         profiles = {k: p for k, p in load_profiles(sctx.sources_dir).items() if p.adapter == config.adapter}
-        return StageOutcome(result=cite(config, sctx.adapter, sctx.store, run_dir, profiles, sctx.generation))
+        fetcher = None
+        if getattr(args, "offline", False):
+            from tracehound.collect.fetch import Fetcher  # noqa: PLC0415
+            from tracehound.collect.run import CACHE_DIR  # noqa: PLC0415
+            fetcher = Fetcher(config.collect, run_dir / CACHE_DIR, sctx.generation, offline=True)
+        return StageOutcome(result=cite(config, sctx.adapter, sctx.store, run_dir, profiles, sctx.generation,
+                                        fetcher))
 
     outcome = run_stage("cite", run_dir, adapter, body, reads_profiles=True)
     if outcome.text is None and "citations" in outcome.result:
@@ -200,6 +245,8 @@ def _cite_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 
 def _configure_cite(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("run", help="run name")
+    parser.add_argument("--offline", action="store_true", default=False,
+                        help="adapter lookups made while citing read only from the run's cache")
 
 
 register(Command(name="cite", help="find and resolve the citations of every collected document",

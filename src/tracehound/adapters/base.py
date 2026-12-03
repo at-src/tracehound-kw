@@ -58,8 +58,24 @@ Operations an adapter provides
     Metadata, as ``CitedDocument`` values, for cited documents that are not
     collected. May return an empty list.
 
+Optional operations
+-------------------
+
+The core calls these only when the adapter defines them (``getattr``); the
+registration checks do not require them.
+
+``citation_details(documents, fetcher, settings, profiles=None) -> list[CitationDetail]``
+    Called by the ``cite`` stage after reference citations are written.
+    ``documents`` holds one mapping per counted document that has reference
+    citations: ``id``, ``external_ids`` and ``references`` (target document
+    id -> the target's external ids). ``settings`` is the run's ``[adapter]``
+    table and ``profiles`` the source profiles of the run's adapter, by key.
+    Returns a ``CitationDetail`` (purpose, influence flag, citation contexts)
+    for each reference citation the adapter could label; it never raises for
+    a failed request, and a citation without a detail is left as it is.
+
 Every network read goes through the shared fetcher passed to ``discover``,
-``read`` and ``cited_documents``; an adapter never opens connections itself.
+``read``, ``cited_documents`` and ``citation_details``; an adapter never opens connections itself.
 
 Registration
 ------------
@@ -233,6 +249,21 @@ class CitedDocument:
     type: str                          # "primary" or an adapter document type
     status: Literal["reference"]       # metadata only, outside the corpus
     source_hint: str | None            # how to name its source (host, author id)
+
+
+@dataclass(frozen=True)
+class CitationDetail:
+    """What one reference citation is for, from an adapter's ``citation_details`` hook.
+
+    ``purpose`` holds sorted, unique labels (``background``, ``methodology``, ``result``); ``contexts`` holds
+    short quoted passages of the citing document around the citation, kept as data only.
+    """
+
+    from_id: str
+    to_id: str
+    purpose: tuple[str, ...]
+    influential: bool
+    contexts: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -598,7 +629,7 @@ register(Command(name="adapters",
 
 __all__ = [
     "ANALYSIS_REGISTRY_MODULE", "CITATION_KINDS", "ENTRY_POINT_GROUP", "OPERATIONS", "PRIMARY_TYPE",
-    "AdapterFactory", "AdapterRegistry", "CitationContext", "CitedDocument", "DocumentType", "Domain", "Nouns",
+    "AdapterFactory", "AdapterRegistry", "CitationContext", "CitationDetail", "CitedDocument", "DocumentType", "Domain", "Nouns",
     "RejectedAdapter", "SourceAdapter", "UnknownAdapter", "Unreadable", "adapter_names", "adapter_summary",
     "adapters_command", "check_adapter", "current_registry", "get_adapter", "load_registry",
     "registered_analyses", "reset_registry",

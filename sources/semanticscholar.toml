@@ -1,0 +1,20 @@
+key = "semanticscholar"
+name = "Semantic Scholar"
+adapter = "papers"
+kind = "index"
+region = "global"
+domains = ["api.semanticscholar.org"]
+aliases = []
+
+# A helper profile: the papers adapter reads citation purposes for reference citations from this API in the
+# cite stage. It is not a document source and is collected only when sources.include names it.
+[api]
+base_url = "https://api.semanticscholar.org/graph/v1"
+# The name of the environment variable that may hold the user's own key; without it requests are sent unkeyed.
+key_env = "SEMANTIC_SCHOLAR_API_KEY"
+# Rate limits depend on whether the user has a key. Read this page and set them in the run's [adapter] table.
+terms_url = "https://www.semanticscholar.org/product/api"
+
+[access]
+status = "open"
+note = "Citation intents, influence flags and citation contexts for references; used only to label reference citations of collected papers."

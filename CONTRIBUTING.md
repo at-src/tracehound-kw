@@ -33,6 +33,8 @@ Every adapter provides eight operations:
 | `find_citations(doc, ctx)` | The citations from one document, given a `CitationContext`. |
 | `cited_documents(citations, fetcher)` | Metadata, as `CitedDocument` values, for cited documents that are not collected. May be an empty list. |
 
+One operation is optional, and the core calls it only when the adapter defines it: `citation_details(documents, fetcher, settings, profiles=None)` returns `CitationDetail` values (purpose, influence flag, up to three citation contexts) for reference citations, and the `cite` stage writes them onto the matching `CITES` relationships.
+
 Problems returned by `check_profile` use the form `"field: message"`, for example `"discovery.sitemaps: must be a list of URLs"`. The profile checker turns the `field` prefix into the field that `tracehound sources --check` reports; a problem without the prefix is reported against the file as a whole.
 
 Every network read goes through the shared fetcher passed to `discover`, `read` and `cited_documents`. An adapter never opens connections itself.

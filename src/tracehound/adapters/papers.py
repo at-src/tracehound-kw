@@ -41,6 +41,15 @@ an abstract is read in part and still traced through its references. Each
 reference becomes a ``reference`` citation resolved by external id. A
 reference to a work that was not collected is not written: the graph holds
 the papers collected and the references among them.
+
+In the ``cite`` stage, with ``citation_purpose = true`` (default) and the
+``semanticscholar`` helper profile in the profiles folder, each paper's
+references are also read from Semantic Scholar's API (by DOI, else arXiv id)
+and matched to its reference citations by external id; each match gets its
+purpose (``background``, ``methodology``, ``result``), influence flag and up
+to three citation contexts of at most 300 characters. The user's key, when
+the profile's ``key_env`` variable is set, goes only in the ``x-api-key``
+header. See :meth:`PapersAdapter.citation_details`.
 """
 
 from __future__ import annotations
@@ -48,14 +57,15 @@ from __future__ import annotations
 import datetime
 import json
 import math
+import os
 import re
 import urllib.parse
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tracehound.adapters.base import (ApiLimits, CitationContext, CitedDocument, DocumentType, Nouns, Unreadable,
-                                      api_limits, check_api_limits)
+from tracehound.adapters.base import (ApiLimits, CitationContext, CitationDetail, CitedDocument, DocumentType, Nouns,
+                                      Unreadable, api_limits, check_api_limits)
 from tracehound.analyse.citations import Citation
 from tracehound.analyse.sentences import split_sentences
 from tracehound.collect.records import Candidate, DiscoveryResult, ExtractedDocument, MethodReport, Reference, doc_id
@@ -85,10 +95,18 @@ RANKS = ("cocitation", "cited_by")
 CITING_POOL = 3
 SETTINGS_KEYS = frozenset({"seeds", "search", "follow_citations", "follow_references", "source_by", "max_results",
                            "max_citing", "max_references", "same_field", "rank", "max_rank_queries",
-                           *ApiLimits.LIMIT_KEYS})
+                           "citation_purpose", *ApiLimits.LIMIT_KEYS})
 DEFAULTS: dict[str, Any] = {"seeds": [], "search": False, "follow_citations": 1, "follow_references": 1,
                             "source_by": "first_author", "max_results": 25, "max_citing": 15, "max_references": 15,
-                            "same_field": True, "rank": "cocitation", "max_rank_queries": 200}
+                            "same_field": True, "rank": "cocitation", "max_rank_queries": 200,
+                            "citation_purpose": True}
+PURPOSE_PROFILE = "semanticscholar"
+PURPOSE_BASE = "https://api.semanticscholar.org/graph/v1"
+PURPOSE_KEY_ENV = "SEMANTIC_SCHOLAR_API_KEY"
+PURPOSE_FIELDS = "contexts,intents,isInfluential,externalIds"
+PURPOSES = frozenset({"background", "methodology", "result"})
+MAX_CONTEXTS = 3
+MAX_CONTEXT_CHARS = 300
 PROFILE_TABLES = frozenset({"api", "filters"})
 _SEED = re.compile(r"^(doi:10\.\d{4,9}/\S+|openalex:W\d+|arxiv:\d{4}\.\d{4,5}(v\d+)?)$", re.IGNORECASE)
 _FILTER_IDS = {"venues": re.compile(r"^S\d+$"), "institutions": re.compile(r"^I\d+$")}
@@ -96,6 +114,7 @@ _WORK_TYPES = frozenset({"article", "conference-paper", "preprint", "review", "d
                          "report", "other"})
 _WORK_ID = re.compile(r"^W\d{1,12}$")
 _CREDENTIAL = re.compile(r"key|token|secret|password|mailto|email", re.IGNORECASE)
+_ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]{2,63}$")
 
 
 # ---------------------------------------------------------------------------
@@ -366,7 +385,10 @@ class PapersAdapter:
         for key in sorted(k for k in raw if k not in shared | PROFILE_TABLES):
             problems.append(f"{key}: not a papers profile field")
         problems += [f"{where}: credential-like keys are not allowed in a profile"
-                     for where in _credential_keys(raw)]
+                     for where in _credential_keys(raw) if where != "api.key_env"]
+        key_env = (raw.get("api") or {}).get("key_env") if isinstance(raw.get("api"), Mapping) else None
+        if key_env is not None and (not isinstance(key_env, str) or not _ENV_NAME.match(key_env)):
+            problems.append("api.key_env: must be the name of an environment variable, such as SEMANTIC_SCHOLAR_API_KEY")
         api = raw.get("api", {})
         if not isinstance(api, Mapping):
             return [*problems, "api: must be a table"]
@@ -410,6 +432,8 @@ class PapersAdapter:
             problems.append("adapter.search: must be true or false")
         if not isinstance(raw.get("same_field", True), bool):
             problems.append("adapter.same_field: must be true or false")
+        if not isinstance(raw.get("citation_purpose", True), bool):
+            problems.append("adapter.citation_purpose: must be true or false")
         for key in ("follow_citations", "follow_references"):
             value = raw.get(key, DEFAULTS[key])
             if not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= 2:
@@ -656,6 +680,97 @@ class PapersAdapter:
 
     def cited_documents(self, citations: Sequence[Any], fetcher: Fetcher) -> list[CitedDocument]:  # noqa: ARG002
         return []
+
+    # -- citation purposes (optional hook) ------------------------------------
+
+    def citation_details(self, documents: Sequence[Mapping[str, Any]], fetcher: Fetcher,
+                         settings: Mapping[str, Any],
+                         profiles: Mapping[str, SourceProfile] | None = None) -> list[CitationDetail]:
+        """Purpose, influence flag and contexts of reference citations, from Semantic Scholar's references of each
+        paper (looked up by DOI, else arXiv id). Nothing is requested with ``citation_purpose = false`` or without
+        the ``semanticscholar`` profile; a failed request or an unreadable answer gives nothing for that paper.
+        The key, when its environment variable is set, is sent in ``x-api-key`` and nowhere else."""
+        s = settings_of(settings)
+        profile = (profiles or {}).get(PURPOSE_PROFILE)
+        if not s["citation_purpose"] or profile is None:
+            return []
+        api = profile.adapter_section.get("api", {}) or {}
+        base = str(api.get("base_url", PURPOSE_BASE)).rstrip("/")
+        key = os.environ.get(str(api.get("key_env") or PURPOSE_KEY_ENV)) or None
+        limits = api_limits(profile, s)
+        sent = 0
+        out: list[CitationDetail] = []
+        for doc in documents:
+            paper = _lookup_id(doc.get("external_ids") or ())
+            targets = _target_index(doc.get("references") or {})
+            if paper is None or not targets:
+                continue
+            if limits.max_per_run is not None and sent >= limits.max_per_run:
+                break
+            url = (f"{base}/paper/{urllib.parse.quote(paper, safe=':/')}/references?"
+                   f"fields={PURPOSE_FIELDS}&limit=1000")
+            result = fetcher.fetch(url, kind="api", host_interval=limits.min_interval_seconds, api_key=key)
+            sent += 0 if result.from_cache else 1
+            if result.outcome == "budget" or result.status == 429:
+                break
+            if result.outcome != "ok" or result.body is None:
+                continue
+            try:
+                data = json.loads(result.body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            out += _details(str(doc.get("id")), data, targets)
+        return out
+
+
+def _lookup_id(external_ids: Iterable[str]) -> str | None:
+    """``DOI:<doi>`` from a ``doi:`` external id, else ``ARXIV:<id>`` from an ``arxiv:`` one."""
+    ids = [str(x) for x in external_ids]
+    for scheme, prefix in (("doi:", "DOI:"), ("arxiv:", "ARXIV:")):
+        for ident in ids:
+            if ident.lower().startswith(scheme) and ident[len(scheme):].strip():
+                return prefix + ident[len(scheme):].strip()
+    return None
+
+
+def _target_index(references: Mapping[str, Iterable[str]]) -> dict[str, str]:
+    """Lowercased external id -> target document id, for one paper's reference citations."""
+    index: dict[str, str] = {}
+    for to_id in sorted(references):
+        for ext in references[to_id] or ():
+            index.setdefault(str(ext).lower(), to_id)
+    return index
+
+
+def _details(from_id: str, data: Any, targets: Mapping[str, str]) -> list[CitationDetail]:
+    """One detail per matched reference of a Semantic Scholar references answer; the rest is left out."""
+    items = data.get("data") if isinstance(data, Mapping) else None
+    out: dict[str, CitationDetail] = {}
+    for item in items if isinstance(items, list) else ():
+        if not isinstance(item, Mapping):
+            continue
+        cited = item.get("citedPaper")
+        ext = cited.get("externalIds") if isinstance(cited, Mapping) else None
+        if not isinstance(ext, Mapping):
+            continue
+        keys = []
+        if isinstance(ext.get("DOI"), str):
+            keys.append("doi:" + ext["DOI"].strip().lower())
+        if isinstance(ext.get("ArXiv"), str):
+            arxiv = ext["ArXiv"].strip().lower()
+            keys += [f"doi:10.48550/arxiv.{arxiv}", f"arxiv:{arxiv}"]
+        to_id = next((targets[k] for k in keys if k in targets), None)
+        if to_id is None or to_id in out:
+            continue
+        intents = item.get("intents")
+        purpose = tuple(sorted({i for i in intents if isinstance(i, str) and i in PURPOSES})) \
+            if isinstance(intents, list) else ()
+        contexts = item.get("contexts")
+        texts = tuple(c[:MAX_CONTEXT_CHARS] for c in contexts if isinstance(c, str))[:MAX_CONTEXTS] \
+            if isinstance(contexts, list) else ()
+        out[to_id] = CitationDetail(from_id=from_id, to_id=to_id, purpose=purpose,
+                                    influential=item.get("isInfluential") is True, contexts=texts)
+    return [out[k] for k in sorted(out)]
 
 
 def _credential_keys(table: Any, prefix: str = "") -> Iterable[str]:

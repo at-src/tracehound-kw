@@ -839,6 +839,8 @@ def stage_argv(stage: str, args: argparse.Namespace) -> list[str]:
             argv.append("--archive-fallback")
         for key in getattr(args, "source", None) or []:
             argv += ["--source", key]
+    elif stage == "cite" and args.offline:
+        argv.append("--offline")
     elif stage in ("claims", "tone") and args.approve_model_calls:
         argv.append("--approve-model-calls")
     return argv
@@ -892,7 +894,7 @@ def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     Each stage that runs goes through its own subcommand handler, and so through
     ``run_stage``, with the options given here that it takes: ``--offline``,
     ``--seed``, ``--link-list`` and ``--archive-fallback`` for ``collect``,
-    ``--approve-model-calls`` for ``claims`` and ``tone``. A skipped stage
+    ``--offline`` for ``cite``, ``--approve-model-calls`` for ``claims`` and ``tone``. A skipped stage
     (exit OK, ``"skipped": true``) and a PARTIAL stage are followed by the
     next stage. Any other exit code stops the run at that stage and is
     returned: AWAITING_MODEL when the agent provider wrote requests that need
@@ -972,7 +974,7 @@ def _run_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 def _configure_run(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("run", help="run name")
     parser.add_argument("--offline", action="store_true", default=False,
-                        help="collect reads only from the run's cache; nothing is requested")
+                        help="collect, and cite's adapter lookups, read only from the run's cache; nothing is requested")
     parser.add_argument("--approve-model-calls", action="store_true", default=False,
                         help="approve the planned model calls of claims and tone")
     parser.add_argument("--seed", action="append", default=[], metavar="URL",

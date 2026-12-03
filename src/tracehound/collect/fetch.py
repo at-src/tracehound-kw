@@ -155,7 +155,7 @@ class _CountingRedirectHandler(urllib.request.HTTPRedirectHandler):
         if new is not None and (old.scheme, old.hostname, old.port) != (moved.scheme, moved.hostname, moved.port):
             # A credential sent to an API host never follows a redirect to another host.
             for name in list(new.headers):
-                if name.lower() == "authorization":
+                if name.lower() in ("authorization", "x-api-key"):
                     del new.headers[name]
         return new
 
@@ -271,9 +271,11 @@ class Fetcher:
 
     def fetch(self, url: str, *, kind: Kind, host_interval: float | None = None,
               markers: AccessMarkers | None = None, authorization: str | None = None,
-              api_terms: bool = False) -> FetchResult:
+              api_terms: bool = False, api_key: str | None = None) -> FetchResult:
         """Fetch ``url``. ``authorization`` is an ``Authorization`` header value for an ``api`` request to a
         service the user holds a token for; it is sent only to that URL's host and never cached or logged.
+        ``api_key`` is the same for services that take the user's key in an ``x-api-key`` header; it never
+        changes whether robots.txt applies.
         ``api_terms`` is set only by an adapter whose source profile declares that its API is governed by the
         API's own terms (``[api] access_rule = "api_terms"``); then, and only for an ``api`` request carrying the
         user's token, robots.txt is not consulted. Every other request follows robots.txt."""
@@ -320,7 +322,7 @@ class Fetcher:
                        host_interval if host_interval is not None else self.settings.default_min_interval_seconds,
                        crawl_delay)
         result = self._request(url, host, kind, interval, markers,
-                               authorization if kind == "api" else None)
+                               authorization if kind == "api" else None, api_key if kind == "api" else None)
         if result.outcome not in ("budget", "offline_miss"):
             self._write_cache(key, result)
         self._remember_blocked(result)
@@ -369,11 +371,14 @@ class Fetcher:
     # -- request ------------------------------------------------------------
 
     def _request(self, url: str, host: str, kind: Kind, interval: float,
-                 markers: AccessMarkers | None, authorization: str | None = None) -> FetchResult:
+                 markers: AccessMarkers | None, authorization: str | None = None,
+                 api_key: str | None = None) -> FetchResult:
         max_bytes = self.settings.max_listing_bytes if kind in ("listing", "api") else self.settings.max_response_bytes
         headers = {"User-Agent": self.user_agent}
         if authorization:
             headers["Authorization"] = authorization
+        if api_key:
+            headers["x-api-key"] = api_key
         attempt = 0
         while True:
             self._limiter.wait(host, interval)
