@@ -71,8 +71,8 @@
         "report": {
           "analyses": [],
           "exit_code": 0,
-          "finished_at": "2026-11-27T12:47:10.583469Z",
-          "started_at": "2026-11-27T12:47:03.698845Z",
+          "finished_at": "2026-12-03T21:58:28.999448Z",
+          "started_at": "2026-12-03T21:58:22.849544Z",
           "status": "ok"
         },
         "resolve": {

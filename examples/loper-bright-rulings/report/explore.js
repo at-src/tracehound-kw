@@ -73,6 +73,22 @@
     return map[n] || n;
   }
   function listMore(names, n) { n = n || 3; return names.length <= n ? names.join(", ") : names.slice(0, n).join(", ") + " and " + (names.length - n) + " more"; }
+  function cut(t, n) { t = String(t || ""); return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+$/, "") + "\u2026"; }
+  // A shared item: a story id shows the story's short headline, a source key the source's name.
+  function itemName(x) { return typeof x === "number" ? (ST[x] ? cut(ST[x].h, 60) : String(x)) : cut(nm(x), 60); }
+  var PURPOSE = { background: "background", methodology: "method", result: "results" };
+  function purposeWords(pu) { return arr(pu).map(function (x) { return PURPOSE[x] || x; }).join(", "); }
+  // Reach and upstream along all citations and along citations for method or results: rl = [direct, total,
+  // others, upstream, reliance_direct, reliance_total, reliance_upstream], from report.json "reliance".
+  function relianceLines(rl) {
+    if (!Array.isArray(rl)) return [];
+    var out = [];
+    if (rl[1]) out.push("Reached along citations by " + fmtInt(rl[1]) + " of " + plural(rl[2], "other " + ND[0], "other " + ND[1]) + "; " + fmtInt(rl[5]) + " of them for method or results.");
+    if (rl[3]) out.push("Reaches " + plural(rl[3], "node", "nodes") + " upstream along citations; " + fmtInt(rl[6]) + " of them for method or results.");
+    var pc = G.purpose;
+    if (out.length && pc && pc.unknown > 0) out.push("Purpose unknown for " + fmtInt(pc.unknown) + " of " + plural(pc.base, "reference citation", "reference citations") + " in the run.");
+    return out;
+  }
   function textStatus(t) { return t === "f" ? "full text read" : t === "p" ? "partial text" : "no text"; }
   function kindLabel(k, r) {
     if (k === "first_credit") return "credited as first";
@@ -272,12 +288,14 @@
     edges.slice().sort(function (a, b) { return d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : 0; }).forEach(function (e) {
       var other = dir === "out" ? e.t : e.f, li = el("li");
       var inClaim = TREE && TREE.inc[other];
+      var why = e.pu && e.pu.length ? " · " + purposeWords(e.pu) : "";
       if (typeof other === "number" && ST[other]) {
         var s = ST[other];
-        li.appendChild(itemButton(panelId, { type: "story", id: other }, s.h, fmtDate(s.d) + " · " + shortName(s.o) + " · " + kindLabel(e.k, e.r) + (panelId === "panel-claim" && !inClaim ? " · other claim" : "")));
+        li.appendChild(itemButton(panelId, { type: "story", id: other }, s.h, fmtDate(s.d) + " · " + shortName(s.o) + " · " + kindLabel(e.k, e.r) + why + (panelId === "panel-claim" && !inClaim ? " · other claim" : "")));
       } else {
-        li.appendChild(itemButton(panelId, { type: "source", id: other }, nm(other), (SRC[other] ? SRC[other].kind.replace("_", " ") : "") + " · " + kindLabel(e.k, e.r)));
+        li.appendChild(itemButton(panelId, { type: "source", id: other }, nm(other), (SRC[other] ? SRC[other].kind.replace("_", " ") : "") + " · " + kindLabel(e.k, e.r) + why));
       }
+      if (e.cx) li.appendChild(el("p", { class: "muted small" }, cut(e.cx, 300)));
       ul.appendChild(li);
     });
     p.appendChild(ul);
@@ -339,6 +357,7 @@
     row.appendChild(el("span", { class: "score-pill " + scoreClass(s.s), title: "Median tone toward the subject, -2 to +2" }, s.s > 0 ? "+" + s.s : s.s < 0 ? "−" + (-s.s) : "0"));
     row.appendChild(el("span", { class: "mono small" }, "PageRank " + (s.pr / 10000).toFixed(4) + " · #" + SRANK[id] + " of " + arr(G.stories).length));
     p.appendChild(row);
+    relianceLines(s.rl).forEach(function (t) { p.appendChild(el("p", { class: "muted small" }, t)); });
     var p0t = OUT.person0 && OUT.person0[0] && OUT.person0[0].t;
     if (id === p0t && SRC.person0) p.appendChild(el("p", { class: "p0-note" }, SRC.person0.site_label));
     if (panelId === "panel-claim") {
@@ -363,6 +382,24 @@
     }
     edgeList(p, panelId, "Cites", arr(OUT[id]), "out");
     edgeList(p, panelId, "Cited by", arr(IN[id]), "in");
+    relatedList(p, panelId, "Cites the same sources", arr(s.rs), function (r) {
+      return fmtInt(r[1]) + " shared: " + arr(r[2]).slice(0, 3).map(itemName).join(", ");
+    });
+    relatedList(p, panelId, "Cited together with", arr(s.rc), function (r) {
+      return plural(r[1], ND[0], ND[1]) + " cite both";
+    });
+  }
+  function relatedList(p, panelId, title, rows, sub) {
+    rows = rows.filter(function (r) { return ST[r[0]]; });
+    if (!rows.length) return;
+    p.appendChild(el("h4", null, title));
+    var ul = el("ul", { class: "plist" });
+    rows.forEach(function (r) {
+      var li = el("li");
+      li.appendChild(itemButton(panelId, { type: "story", id: r[0] }, ST[r[0]].h, sub(r)));
+      ul.appendChild(li);
+    });
+    p.appendChild(ul);
   }
   function clusterPanel(p, panelId, item) {
     p.appendChild(el("p", { class: "p-kicker" }, "Same " + NS[0] + ", same day"));
@@ -568,6 +605,8 @@
     add("Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other " + NS[1] + "' readable " + ND[1] + " cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
     add("Tone", fmtScore(c.mean_score) + " mean score, " + c.pct_negative + "% negative");
     if (c.root === "person0" && c.anon_sourcing) add("Unnamed sources", c.anon_sourcing + " " + ND[1] + " describe unnamed sources near the claim; " + c.anon_sourcing_no_nyt_credit + " of them do not cite NYT");
+    var rel = relianceLines(c.rl);
+    if (rel.length) add("Method or results", rel.join(" "));
     box.appendChild(dl);
     adoptionTable(c);
   }
