@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import shutil
 import urllib.parse
@@ -9,11 +10,16 @@ from pathlib import Path
 
 import pytest
 
+from tests.fakes.transport import FakeClock
 from tracehound.adapters.papers import PapersAdapter, rebuild_abstract
 from tracehound.cli import main
 from tracehound.collect import fetch
+from tracehound.collect.fetch import Fetcher
+from tracehound.collect.records import KnownDocuments
+from tracehound.config import CollectSettings, RelevanceSettings, Subject, Window
 from tracehound.errors import ExitCode
 from tracehound.graph.interface import open_store
+from tracehound.profiles import load_profiles
 from tracehound.runs import graph_path
 
 PROFILE = Path(__file__).resolve().parents[3] / "sources" / "openalex.toml"
@@ -122,3 +128,88 @@ def test_papers_run_end_to_end(tmp_path, monkeypatch, capsys):
     assert all(d.get("tone") is None for d in docs.values())
     names = {dict(n["properties"])["name"] for n in nodes if n["label"] == "Source"}
     assert {"Ann Lee", "Ed Fox"} <= names
+
+
+# Seed W10 cites W11, W12 and W13. W11 is highly cited but shares nothing else with the seed; W12 is less cited,
+# cites W13 (another of the seed's references) and is cited together with the seed by seven works.
+RANKED = {10: work(10, 2020, [11, 12, 13], "A seed paper.", "Ann Lee"),
+          11: work(11, 2012, [], "Unrelated.", "Bo Chan") | {"cited_by_count": 5000},
+          12: work(12, 2016, [13], "Close.", "Cy Dee") | {"cited_by_count": 10},
+          13: work(13, 2014, [], "Shared.", "Di Eng") | {"cited_by_count": 100}}
+COCITED = {("W12", "W10"): 7}
+
+
+class RankingOpenAlex:
+    def __init__(self) -> None:
+        self.urls: list[str] = []
+
+    def get(self, url, *, headers, max_bytes, max_redirects, timeout):  # noqa: ANN001, ANN201, ARG002
+        self.urls.append(url)
+        parts = urllib.parse.urlsplit(url)
+        flt = dict(urllib.parse.parse_qsl(parts.query)).get("filter", "")
+        if parts.path == "/robots.txt":
+            return fetch.TransportResponse(404, {}, b"", url, False, 0)
+        if parts.path.startswith("/works/"):
+            body = RANKED[int(parts.path.rsplit("/W", 1)[1])]
+        elif flt.startswith("openalex_id:"):
+            rows = [RANKED[int(i[1:])] for i in flt.removeprefix("openalex_id:").split("|") if int(i[1:]) in RANKED]
+            body = {"meta": {"count": len(rows)}, "results": rows}
+        else:
+            a, b = (p.removeprefix("cites:") for p in flt.split(",")[:2])
+            body = {"meta": {"count": COCITED.get((a, b), 0)}, "results": []}
+        return fetch.TransportResponse(200, {"content-type": "application/json"}, json.dumps(body).encode(), url,
+                                       False, 0)
+
+
+def _discover(tmp_path, transport, adapter_settings):
+    sources = tmp_path / "sources"
+    sources.mkdir(parents=True, exist_ok=True)
+    shutil.copy(PROFILE, sources / "openalex.toml")
+    profile = load_profiles(sources)["openalex"]
+    fetcher = Fetcher(CollectSettings(), tmp_path / "cache", 1, clock=FakeClock(), transport=transport)
+    window = Window(datetime.date(2010, 1, 1), datetime.date(2020, 12, 31))
+    return PapersAdapter().discover(profile, window, Subject("Transformer", ()), CollectSettings(),
+                                    RelevanceSettings(), adapter_settings, fetcher, KnownDocuments())
+
+
+def _pairs(urls: list[str]) -> list[str]:
+    return [u for u in urls if ",cites:" in urllib.parse.unquote(u)]
+
+
+@pytest.mark.parametrize(("raw", "problem"), [
+    ({"rank": "pagerank"}, 'adapter.rank: must be "cocitation" or "cited_by"'),
+    ({"max_rank_queries": -1}, "adapter.max_rank_queries"),
+    ({"max_rank_queries": True}, "adapter.max_rank_queries"),
+    ({"max_rank_queries": 1.5}, "adapter.max_rank_queries"),
+])
+def test_rank_settings_are_checked(raw, problem):
+    """Requirements 9.1, 9.4: rank is cocitation or cited_by; max_rank_queries is a whole number of 0 or more."""
+    adapter = PapersAdapter()
+    assert adapter.check_settings({"seeds": ["openalex:W1"], "rank": "cited_by", "max_rank_queries": 0}) == []
+    problems = adapter.check_settings({"seeds": ["openalex:W1"], **raw})
+    assert len(problems) == 1 and problems[0].startswith(problem)
+
+
+def test_cocitation_ranks_a_closely_linked_reference_first(tmp_path):
+    """Requirements 9.2, 9.3: co-citation keeps the less cited, closely linked reference; cited_by keeps the most
+    cited one."""
+    base = {"seeds": ["openalex:W10"], "max_references": 1, "follow_citations": 0}
+    fake = RankingOpenAlex()
+    found = _discover(tmp_path / "a", fake, base)
+    assert [c.canonical_url for c in found.candidates] == ["https://openalex.org/W10", "https://openalex.org/W12"]
+    assert len(_pairs(fake.urls)) == 3
+    plain = RankingOpenAlex()
+    found = _discover(tmp_path / "b", plain, base | {"rank": "cited_by"})
+    assert [c.canonical_url for c in found.candidates] == ["https://openalex.org/W10", "https://openalex.org/W11"]
+    assert _pairs(plain.urls) == []
+
+
+def test_max_rank_queries_zero_sends_no_count_request(tmp_path):
+    """Requirement 9.5: with max_rank_queries = 0 no co-citation count is requested and the report says so."""
+    fake = FakeOpenAlex()
+    found = _discover(tmp_path, fake, {"seeds": ["openalex:W1"], "max_rank_queries": 0})
+    assert _pairs(fake.urls) == []
+    notes = {m.method: m.notes for m in found.methods}
+    assert notes["references"] == ["2 candidates ranked without co-citation counts (max_rank_queries reached)"]
+    assert notes["citing"] == ["2 candidates ranked without co-citation counts (max_rank_queries reached)"]
+    assert len(found.candidates) == 5

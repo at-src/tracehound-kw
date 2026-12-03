@@ -19,8 +19,15 @@ Discovery, for the one ``openalex`` profile:
    papers found so far cite, at most ``max_references`` per paper, are read in
    batches of up to 100 ids, for ``n`` hops upstream.
 4. **Citing papers** (``follow_citations = n``, default 1): the works that cite
-   each seed or search result, at most ``max_citing`` per paper (most cited
-   first), for ``n`` hops downstream.
+   each seed or search result, at most ``max_citing`` per paper, for ``n`` hops
+   downstream.
+
+Which references and citing papers are kept is set by ``rank``:
+``"cited_by"`` keeps the most cited; ``"cocitation"`` (default) ranks them by
+their links to the seed and search records (direct citation, shared
+references, and works citing both, from at most ``max_rank_queries`` count
+requests per collection, default 200), with citing papers drawn from a pool
+of up to three times ``max_citing``. See :func:`rank_candidates`.
 
 Every listing response holds full work records; each is cached as
 ``<cache>/openalex/<id>.json`` and handed on in ``Candidate.payload_path``, so
@@ -40,6 +47,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import math
 import re
 import urllib.parse
 from collections.abc import Iterable, Mapping, Sequence
@@ -73,11 +81,14 @@ DOCUMENT_TYPES = (
 )
 TYPE_MAP = {"preprint": "preprint", "review": "review", "dataset": "primary"}
 SOURCE_BY = ("first_author", "last_author", "first_institution")
+RANKS = ("cocitation", "cited_by")
+CITING_POOL = 3
 SETTINGS_KEYS = frozenset({"seeds", "search", "follow_citations", "follow_references", "source_by", "max_results",
-                           "max_citing", "max_references", "same_field", *ApiLimits.LIMIT_KEYS})
+                           "max_citing", "max_references", "same_field", "rank", "max_rank_queries",
+                           *ApiLimits.LIMIT_KEYS})
 DEFAULTS: dict[str, Any] = {"seeds": [], "search": False, "follow_citations": 1, "follow_references": 1,
                             "source_by": "first_author", "max_results": 25, "max_citing": 15, "max_references": 15,
-                            "same_field": True}
+                            "same_field": True, "rank": "cocitation", "max_rank_queries": 200}
 PROFILE_TABLES = frozenset({"api", "filters"})
 _SEED = re.compile(r"^(doi:10\.\d{4,9}/\S+|openalex:W\d+|arxiv:\d{4}\.\d{4,5}(v\d+)?)$", re.IGNORECASE)
 _FILTER_IDS = {"venues": re.compile(r"^S\d+$"), "institutions": re.compile(r"^I\d+$")}
@@ -152,6 +163,59 @@ def _count(value: Any) -> int:
 
 def settings_of(raw: Mapping[str, Any]) -> dict[str, Any]:
     return DEFAULTS | {k: v for k, v in raw.items() if k in SETTINGS_KEYS}
+
+
+def _refs(record: Mapping[str, Any]) -> set[str]:
+    return {short_id(r) for r in record.get("referenced_works") or [] if isinstance(r, str)}
+
+
+def recency_weight(publication_year: Any, window_end_year: int) -> float:
+    """``1 + ln(1 + 4 / t)`` with ``t = max(1, window_end_year - publication_year)``; a work without a year
+    counts as published in the window's end year."""
+    year = publication_year if isinstance(publication_year, int) and not isinstance(publication_year, bool) \
+        else window_end_year
+    t = max(1, window_end_year - year)
+    return 1.0 + math.log(1.0 + 4.0 / t)
+
+
+def rank_candidates(candidates: Sequence[Mapping[str, Any]], roots: Sequence[Mapping[str, Any]], *, kind: str,
+                    rank: str, cocited: Mapping[str, int] | None = None,
+                    window_end_year: int) -> list[Mapping[str, Any]]:
+    """The candidates in rank order, each once (Requirements 9.1-9.3).
+
+    ``rank = "cited_by"`` sorts by ``(-cited_by_count, work id)``. ``rank = "cocitation"`` scores each candidate
+    against the roots (seed and search records) and sorts by ``(-score, -cited_by_count, work id)``:
+
+    - ``kind = "references"``: ``cited + coupling + cocited``, where ``cited`` is the number of roots whose
+      reference lists hold the candidate;
+    - ``kind = "citing"``: ``citing + coupling + cocited * w``, where ``citing`` is the number of roots in the
+      candidate's reference list and ``w`` is :func:`recency_weight`.
+
+    ``coupling`` is the number of the candidate's references that are also references of a root, and ``cocited``
+    (from ``cocited``, by short work id, 0 when absent) the number of works citing both the candidate and a root,
+    summed over the roots.
+    """
+    def ident(record: Mapping[str, Any]) -> str:
+        return short_id(record.get("id"))
+
+    if rank != "cocitation":
+        return sorted(candidates, key=lambda r: (-_count(r.get("cited_by_count")), ident(r)))
+    root_ids = [ident(r) for r in roots]
+    root_refs = [_refs(r) for r in roots]
+    shared = set().union(*root_refs)
+    counts = cocited or {}
+
+    def score(record: Mapping[str, Any]) -> float:
+        work, refs = ident(record), _refs(record)
+        coupling = len(refs & shared)
+        together = _count(counts.get(work, 0))
+        if kind == "citing":
+            direct = sum(1 for root in root_ids if root in refs)
+            return direct + coupling + together * recency_weight(record.get("publication_year"), window_end_year)
+        direct = sum(1 for refs_of_root in root_refs if work in refs_of_root)
+        return float(direct + coupling + together)
+
+    return sorted(candidates, key=lambda r: (-score(r), -_count(r.get("cited_by_count")), ident(r)))
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +317,13 @@ class OpenAlexClient:
         return self.listing({"filter": f"cites:{work_id}," + self.window_filter(window) + filters,
                              "sort": "cited_by_count:desc"}, want)
 
+    def cocitation_count(self, a: str, b: str) -> int:
+        """The number of works that cite both ``a`` and ``b`` (OpenAlex ``meta.count``; 0 when missing)."""
+        data = self._get("/works", {"filter": f"cites:{a},cites:{b}", "per_page": 1})
+        meta = data.get("meta") if isinstance(data, dict) else None
+        count = meta.get("count") if isinstance(meta, dict) else None
+        return count if isinstance(count, int) and not isinstance(count, bool) and count >= 0 else 0
+
 
 def _filters(profile: SourceProfile) -> str:
     table = profile.adapter_section.get("filters", {}) or {}
@@ -350,6 +421,11 @@ class PapersAdapter:
         problems += check_api_limits({k: v for k, v in raw.items() if k in ApiLimits.LIMIT_KEYS}, "adapter")
         if raw.get("source_by", DEFAULTS["source_by"]) not in SOURCE_BY:
             problems.append("adapter.source_by: must be one of " + ", ".join(SOURCE_BY))
+        if raw.get("rank", DEFAULTS["rank"]) not in RANKS:
+            problems.append('adapter.rank: must be "cocitation" or "cited_by"')
+        queries = raw.get("max_rank_queries", DEFAULTS["max_rank_queries"])
+        if not isinstance(queries, int) or isinstance(queries, bool) or queries < 0:
+            problems.append("adapter.max_rank_queries: must be a whole number of 0 or more")
         if not seeds and search is not True:
             problems.append("adapter.seeds: set seeds, or search = true, or both")
         return problems
@@ -398,6 +474,34 @@ class PapersAdapter:
             return True
 
         roots: list[Mapping[str, Any]] = []
+        cocitation = s["rank"] == "cocitation"
+        end_year = window.end.year
+        queries_used = 0
+        uncounted = {"references": 0, "citing": 0}
+
+        def cocited_counts(found: Sequence[Mapping[str, Any]], method: str) -> dict[str, int]:
+            """Co-citation counts against the roots, most cited candidates first, within ``max_rank_queries``."""
+            nonlocal queries_used
+            counts: dict[str, int] = {}
+            root_ids = list(dict.fromkeys(short_id(r.get("id")) for r in roots))
+            capped = False
+            for record in sorted(found, key=lambda r: (-_count(r.get("cited_by_count")), short_id(r.get("id")))):
+                work = short_id(record.get("id"))
+                pairs = [root for root in root_ids if root != work]
+                if not pairs:
+                    continue
+                if capped or queries_used + len(pairs) > s["max_rank_queries"]:
+                    capped = True
+                    uncounted[method] += 1
+                    continue
+                queries_used += len(pairs)
+                counts[work] = sum(client.cocitation_count(work, root) for root in pairs)
+            return counts
+
+        def ranked(found: Sequence[Mapping[str, Any]], kind: str) -> list[Mapping[str, Any]]:
+            counts = cocited_counts(found, kind) if cocitation else None
+            return rank_candidates(found, roots, kind=kind, rank=s["rank"], cocited=counts, window_end_year=end_year)
+
         try:
             for ident in s["seeds"]:
                 reports["seeds"].listings_tried += 1
@@ -428,7 +532,7 @@ class PapersAdapter:
                     # The most cited references first; with same_field, only references in the citing work's field
                     # (reference lists matched by OpenAlex can hold works from unrelated fields).
                     found = [r for r in client.works(ids) if not s["same_field"] or related(record, r)]
-                    found.sort(key=lambda r: (-_count(r.get("cited_by_count")), short_id(r.get("id"))))
+                    found = ranked(found, "references")
                     result.skipped_cap += max(0, len(ids) - s["max_references"])
                     nxt += [r for r in found[: s["max_references"]] if add(r, "citation", "references")]
                 frontier = nxt
@@ -437,8 +541,16 @@ class PapersAdapter:
                 nxt = []
                 for record in frontier:
                     reports["citing"].listings_tried += 1
-                    found, left = client.citing(short_id(record.get("id")), window, filters, s["max_citing"])
+                    want = s["max_citing"] * (CITING_POOL if cocitation else 1)
+                    found, left = client.citing(short_id(record.get("id")), window, filters, want)
                     result.skipped_cap += left
+                    if cocitation:
+                        # A pool of up to three times max_citing, ranked; works already found take no place.
+                        pool = [r for r in found if (not s["same_field"] or related(record, r))
+                                and short_id(r.get("id")) not in seen]
+                        pool = ranked(pool, "citing")
+                        result.skipped_cap += max(0, len(pool) - s["max_citing"])
+                        found = pool[: s["max_citing"]]
                     nxt += [r for r in found if (not s["same_field"] or related(record, r))
                             and add(r, "citation", "citing")]
                 frontier = nxt
@@ -450,6 +562,10 @@ class PapersAdapter:
                     report.notes.append(note)
             if exc.reason == "budget":
                 fetcher.exhausted_hosts.add(urllib.parse.urlsplit(client.base).hostname or "")
+        for method, missed in uncounted.items():
+            if missed:
+                reports[method].notes.append(
+                    f"{missed} candidates ranked without co-citation counts (max_rank_queries reached)")
         result.methods = [reports[m] for m in ("seeds", "search", "references", "citing") if reports[m].listings_tried]
         return result
 
