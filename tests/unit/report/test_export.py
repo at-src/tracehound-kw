@@ -283,4 +283,60 @@ def test_related_documents_reach_report_and_site_data(store):
                                           "co_cited": [{"id": "b1", "together": 1, "citing": ["c1"]}]}
     stories = {s["id"]: s for s in site_payload(report, export.build_graph(store, "demo-g0001"))["graph"]["stories"]}
     assert stories[0]["rc"] == [[2, 1, ["c1"]]] and "rs" not in stories[0]
-    assert stories[1]["rs"] == [[2, 1, ["a1"]], [3, 1, ["a1"]]]
+    assert stories[1]["rs"] == [[2, 1, [0]], [3, 1, [0]]]
+
+
+# --- Citation purpose ---------------------------------------------------------------
+
+REFERENCE = ("UNWIND $rows AS r MATCH (:Document {id: r.f})-[c:CITES]->(:Document {id: r.t}) "
+             "SET c.kind = 'reference'")
+
+
+def purpose_graph(store, purposes):
+    """The full graph with every citation a reference, and ``purposes`` {(from, to): purpose} set on some."""
+    full_graph(store)
+    store._committed(REFERENCE, {"rows": [{"f": f, "t": t} for f, t in CITES]}, "test")  # noqa: SLF001
+    if purposes:
+        store.write("set_cites_purpose", [{"from_id": f, "to_id": t, "purpose": p, "influential": False,
+                                           "contexts": ["They used the method of a1."]}
+                                          for (f, t), p in sorted(purposes.items())])
+
+
+def test_purpose_counts_and_reliance_export(store):
+    """purpose_counts counts reference citations by purpose; the export adds citation_purpose to the limits and
+    a reliance block, and the site data passes them on with the purpose words of each edge (Requirements 10.4,
+    10.5, 10.6)."""
+    from tracehound.report.site_data import site_payload  # noqa: PLC0415
+
+    purpose_graph(store, {("a2", "a1"): ["methodology"], ("b1", "a1"): []})
+    assert store.read("purpose_counts") == [{"with_purpose": 1, "unknown": 2, "reliance": 1, "base": 3,
+                                             "labelled": 2}]
+    report = report_of(store)
+    assert report["limits"]["citation_purpose"] == {"status": "measured", "query": "purpose_counts", "params": {},
+                                                    "with_purpose": 1, "unknown": 2, "reliance": 1, "base": 3}
+    docs = report["reliance"]["documents"]
+    assert report["reliance"]["queries"]["reliance_reach"] == "reliance_reach"
+    assert docs["a1"] == {"direct": 2, "total": 3, "others": 3, "upstream": 0, "reliance_direct": 1,
+                          "reliance_total": 1, "reliance_upstream": 0}
+    assert docs["c1"]["upstream"] == 2 and docs["c1"]["reliance_upstream"] == 0
+    payload = site_payload(report, export.build_graph(store, "demo-g0001"))["graph"]
+    assert payload["purpose"] == {"with_purpose": 1, "unknown": 2, "reliance": 1, "base": 3}
+    stories = {s["id"]: s for s in payload["stories"]}
+    assert stories[0]["rl"] == [2, 3, 3, 0, 1, 1, 0]
+    edge = next(e for e in payload["edges"] if e["f"] == 1)
+    assert edge["pu"] == ["methodology"] and edge["cx"] == "They used the method of a1."
+
+
+def test_no_purpose_data_adds_nothing(store, tmp_path):
+    """Without any reference citation looked up for a purpose, the export has no citation_purpose and no
+    reliance block, and the site data no purpose fields (Requirement 10.5)."""
+    from tracehound.report.site_data import site_payload  # noqa: PLC0415
+
+    purpose_graph(store, {})
+    assert store.read("purpose_counts")[0]["labelled"] == 0
+    export.export_run(store, tmp_path / "out", settings=SETTINGS, nouns=NOUNS)
+    report = json.loads((tmp_path / "out" / "report.json").read_text(encoding="utf-8"))
+    assert "citation_purpose" not in report["limits"] and "reliance" not in report
+    payload = site_payload(report, export.build_graph(store, "demo-g0001"))["graph"]
+    assert "purpose" not in payload and not any("rl" in s for s in payload["stories"])
+    assert not any("pu" in e or "cx" in e for e in payload["edges"])

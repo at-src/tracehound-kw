@@ -98,6 +98,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
 
     doc_rows = {r["id"]: r for r in (sections.get("documents") or {}).get("rows") or []}
     related = (report.get("related") or {}).get("documents") or {}
+    reliance = (report.get("reliance") or {}).get("documents") or {}
     stories = []
     for d in order:
         p = docs[d]
@@ -111,12 +112,16 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
                  "pr": round(float(p.get("pagerank") or 0) * 10000, 3),
                  "r": (doc_rows.get(d) or {}).get("reader")}
         entry = related.get(d) or {}
-        rs = [[sid[r["id"]], r["shared"], r["items"]] for r in entry.get("shared_references") or [] if r["id"] in sid]
+        rs = [[sid[r["id"]], r["shared"], [_item(x, sid, nodes["Document"]) for x in r["items"]]]
+              for r in entry.get("shared_references") or [] if r["id"] in sid]
         rc = [[sid[r["id"]], r["together"], r["citing"]] for r in entry.get("co_cited") or [] if r["id"] in sid]
         if rs:
             story["rs"] = rs
         if rc:
             story["rc"] = rc
+        rel = reliance.get(d)
+        if rel:
+            story["rl"] = [rel[k] for k in RELIANCE_FIELDS]
         stories.append(story)
 
     # Citations between documents, and to sources.
@@ -133,9 +138,14 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
         kind = KIND.get(str(p.get("kind")), "link")
         shared = carried_by.get(f, set()) & carried_by.get(t, set()) if label == "Document" else carried_by.get(f, set())
         target_source = publisher.get(t) if label == "Document" else t
-        edges.append({"f": sid[f], "t": sid[t] if label == "Document" else t, "k": kind,
-                      "w": int(p.get("count") or 1), "c": sorted(cidx[k] for k in shared if k in cidx),
-                      "r": RESOLUTION.get(str(p.get("resolution")), "url")})
+        edge = {"f": sid[f], "t": sid[t] if label == "Document" else t, "k": kind,
+                "w": int(p.get("count") or 1), "c": sorted(cidx[k] for k in shared if k in cidx),
+                "r": RESOLUTION.get(str(p.get("resolution")), "url")}
+        if p.get("purpose"):
+            edge["pu"] = sorted(str(x) for x in p["purpose"])
+        if p.get("contexts"):
+            edge["cx"] = str(p["contexts"][0])
+        edges.append(edge)
         src = publisher.get(f)
         if src and target_source and target_source != src:
             pair_w[(src, target_source)][kind] += 1
@@ -223,6 +233,9 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             "credit_origin": len(credit_origin), "credit_origin_on_claim": len(credit_origin),
             "pct_credit_of_text": _pct(len(credit_origin), len(others_text)),
             "mean_score": _mean(tones), "pct_negative": _pct(sum(t < 0 for t in tones), len(tones))})
+        root = reliance.get(key[len("doc-"):]) if c.get("traced") else None
+        if root:
+            claims_out[-1]["rl"] = [root[k] for k in RELIANCE_FIELDS]
 
     source_rows = []
     for k in keys:
@@ -269,6 +282,9 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
         "network_layout": {"method": "tracehound force layout", "w": 1, "h": 1},
         "nouns": nouns,
     }
+    purpose = (report.get("limits") or {}).get("citation_purpose")
+    if purpose:
+        graph_out["purpose"] = {k: purpose.get(k) for k in ("with_purpose", "unknown", "reliance", "base")}
 
     # The overview data.
     window = run.get("window") or {}
@@ -397,6 +413,17 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
 
 
 TRACED = 8
+# The order of a story's "rl" list: reach and upstream along all citations, then along reliance citations only.
+RELIANCE_FIELDS = ("direct", "total", "others", "upstream", "reliance_direct", "reliance_total", "reliance_upstream")
+
+
+def _item(x: str, sid: Mapping[str, int], documents: Mapping[str, Mapping[str, Any]]) -> int | str:
+    """A shared item of ``shared_references``: the story id of a counted document, the headline of any other
+    document, or the source key unchanged."""
+    if x in sid:
+        return sid[x]
+    doc = documents.get(x)
+    return str(doc.get("headline") or x) if doc is not None else x
 
 
 def _trace_documents(docs, cites, carries, nodes, sections) -> None:

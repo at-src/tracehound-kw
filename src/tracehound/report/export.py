@@ -19,7 +19,12 @@ from it through saved queries only, with the store opened read-only.
   measured, did not apply or none recorded, so no entry is left out;
 - ``related``: per counted document, the counted documents citing the same
   documents or sources (``shared_references``) and the documents cited
-  together with it (``co_cited``), five of each at most.
+  together with it (``co_cited``), five of each at most;
+- ``reliance``, only when reference citations were looked up for a purpose:
+  per counted document, its reach and upstream along all citations and along
+  reliance citations only (purpose methodology or result), from ``reach``,
+  ``reliance_reach``, ``upstream`` and ``reliance_upstream``; the limits then
+  also hold ``citation_purpose`` from ``purpose_counts``.
 
 ``graph.json`` holds every node and relationship from ``graph_nodes`` and
 ``graph_relationships``, which leave out ``Text`` and ``Sentence`` nodes, so
@@ -445,7 +450,11 @@ def build_limits(store: GraphStore, run: Mapping[str, Any], ran: Sequence[str], 
                                          "note": str(note)})
     archive_on = bool(run.get("archive_fallback"))
     tone_status = _status("tone", ran, skipped, m)
-    return {
+    purpose = purpose_counts(store)
+    extra = {} if purpose is None else {"citation_purpose": {
+        "status": m["measured"], "query": "purpose_counts", "params": {},
+        **{k: purpose[k] for k in ("with_purpose", "unknown", "reliance", "base")}}}
+    return extra | {
         "completeness": {"status": m["measured"] if recorded else m["not_measured"], "query": "completeness",
                          "params": {"limit": NO_LIMIT}, "rows": completeness, "totals": totals},
         "partial_text": {"status": m["measured"], "query": "access_breakdown", "params": {},
@@ -572,7 +581,44 @@ def build_report(store: GraphStore, *, settings: ReportSettings, nouns: Any, rul
     report = {"schema_version": SCHEMA_VERSION, "run": block, "findings": _normal(chosen),
               "section_order": order, "sections": sections, "graph_view": build_graph_view(store, seed) if "citation_graph" in sections else None,
               "limits": limits, "related": build_related(store)}
+    reliance = build_reliance(store)
+    if reliance is not None:
+        report["reliance"] = reliance
     return report, ran
+
+
+def purpose_counts(store: GraphStore) -> Row | None:
+    """The ``purpose_counts`` row when any reference citation was looked up for a purpose (``purpose_from``
+    set), else ``None`` (Requirement 10.5)."""
+    row = (store.read("purpose_counts") or [{}])[0]
+    return {k: int(row.get(k) or 0) for k in ("with_purpose", "unknown", "reliance", "base")} \
+        if int(row.get("labelled") or 0) > 0 else None
+
+
+RELIANCE_QUERIES = {"reach": "reach", "reliance_reach": "reliance_reach", "upstream": "upstream",
+                    "reliance_upstream": "reliance_upstream"}
+
+
+def build_reliance(store: GraphStore) -> dict[str, Any] | None:
+    """Per counted document, reach and upstream along all citations and along reliance citations only, for
+    runs whose reference citations were looked up for a purpose; ``None`` otherwise (Requirements 10.4, 10.5).
+    Documents with no citation either way are left out."""
+    if purpose_counts(store) is None:
+        return None
+    every = {r["id"]: r for r in store.read("reach", {"limit": NO_LIMIT})}
+    relied = {r["id"]: r for r in store.read("reliance_reach", {"limit": NO_LIMIT})}
+    documents: dict[str, Any] = {}
+    for doc in sorted(every):
+        a, b = every[doc], relied.get(doc) or {}
+        up = len(store.read("upstream", {"id": doc, "limit": NO_LIMIT}))
+        up_r = len(store.read("reliance_upstream", {"id": doc, "limit": NO_LIMIT}))
+        entry = {"direct": int(a.get("direct") or 0), "total": int(a.get("total") or 0),
+                 "others": int(a.get("others") or 0), "upstream": up,
+                 "reliance_direct": int(b.get("direct") or 0), "reliance_total": int(b.get("total") or 0),
+                 "reliance_upstream": up_r}
+        if entry["total"] or entry["upstream"]:
+            documents[doc] = entry
+    return _normal({"queries": dict(RELIANCE_QUERIES), "params": {"limit": NO_LIMIT}, "documents": documents})
 
 
 RELATED_QUERIES = ("shared_references", "co_cited")
@@ -775,9 +821,11 @@ register(Command(name="export", help="export the run's graph to report.json and 
 
 
 __all__ = [
-    "EXPORT_ANALYSES", "RELATED_QUERIES", "REPORT_SECTIONS", "SCHEMA_VERSION", "Exported", "PartSpec", "SectionSpec",
-    "build_graph", "build_graph_view", "build_limits", "build_related", "build_report", "build_sections",
-    "check_excerpts", "document_rows",
-    "dumps", "effective_analyses", "excerpt_graph", "excerpt_report", "export_run", "file_sha256", "read_part",
+    "EXPORT_ANALYSES", "RELATED_QUERIES", "RELIANCE_QUERIES", "REPORT_SECTIONS", "SCHEMA_VERSION", "Exported",
+    "PartSpec", "SectionSpec",
+    "build_graph", "build_graph_view", "build_limits", "build_related", "build_reliance", "build_report",
+    "build_sections", "check_excerpts", "document_rows",
+    "dumps", "effective_analyses", "excerpt_graph", "excerpt_report", "export_run", "file_sha256", "purpose_counts",
+    "read_part",
     "read_report", "run_block", "section_parts", "sensitivity", "write_json",
 ]
