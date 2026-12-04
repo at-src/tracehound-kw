@@ -98,6 +98,11 @@ Three adapters on the existing adapter interface, each with its source profile a
 
 - [x] 12. Checkpoint
   - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
+- [ ] 13. Fixes from the first live news run
+  - [~] 13.1 Treat linked government and investor-relations domains as primary sources, not outlets
+    - _Requirements: 11.3_
+  - [~] 13.2 Repair the registry profiles that list nothing (USA Today, the Washington Post, ABC News)
+    - _Requirements: 11.6_
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -121,7 +126,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 10, "tasks": ["11.1"] },
     { "id": 11, "tasks": ["11.2", "11.3"] },
     { "id": 12, "tasks": ["11.4"] },
-    { "id": 13, "tasks": ["12"] }
+    { "id": 13, "tasks": ["12"] },
+    { "id": 14, "tasks": ["13.1", "13.2"] }
   ]
 }
 ```
