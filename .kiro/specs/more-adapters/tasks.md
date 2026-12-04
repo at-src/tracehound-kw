@@ -112,6 +112,13 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 16. Merging claims that state the same thing
   - [x] 16.1 Add the merge request, its prompt and answer check, and the merge of CARRIES into the kept claim
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
+- [ ] 17. Property-based tests for the correctness properties
+  - [ ] 17.1 Run every property test with the full example count and fix any failure
+    - **Property 7: Related-document counts match the graph**
+    - **Property 8: Ranking is deterministic and complete**
+    - **Property 9: Reliance is a subset of all citations**
+    - **Property 10: Automatic profiles respect access rules**
+    - **Validates: Requirements 8.4, 9.1, 9.2, 9.3, 10.4, 11.4, 11.5**
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -139,7 +146,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 14, "tasks": ["13.1", "13.2"] },
     { "id": 15, "tasks": ["14.1"] },
     { "id": 16, "tasks": ["15.1"] },
-    { "id": 17, "tasks": ["16.1"] }
+    { "id": 17, "tasks": ["16.1"] },
+    { "id": 18, "tasks": ["17.1"] }
   ]
 }
 ```
