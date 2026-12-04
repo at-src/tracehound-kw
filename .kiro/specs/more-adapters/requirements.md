@@ -133,6 +133,7 @@ This document is an outline. Each adapter will be specified in detail, with its 
 5. IF an outlet's robots.txt disallows the homepage, the outlet states that its content may not be used for AI or machine learning in a `robots.txt` comment or an `ai.txt` or `tdmrep.json` file, or no listing is found, THEN THE news adapter SHALL record the outlet as missing with that reason in the Completeness_Record and SHALL fetch nothing else from it.
 6. THE Outlet_Registry SHALL hold at least 20 profiles, each passing `tracehound sources --check`, and THE Completeness_Record SHALL state that outlets neither in the Outlet_Registry nor linked from collected documents are not searched.
 7. IF the page at `<url>` cannot be read or has no date, THEN THE Trace_Command SHALL exit with USAGE naming the reason, unless `--start` is given, in which case an undated seed is accepted.
+8. THE Trace_Command SHALL accept `--keyword` (repeatable), written to `relevance.keywords_any`, and `--prefilter` / `--no-prefilter`, written to `relevance.listing_prefilter` (default on), and SHALL print in its `--json` result how many listed entries the headline prefilter skipped per source.
 ### Requirement 4: Further domains
 
 **User Story:** As a maintainer, I want a list of further domains to assess, so that each can be specified when its data access is settled.

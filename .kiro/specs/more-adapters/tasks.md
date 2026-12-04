@@ -103,6 +103,9 @@ Three adapters on the existing adapter interface, each with its source profile a
     - _Requirements: 11.3_
   - [x] 13.2 Repair the registry profiles that list nothing (USA Today, the Washington Post, ABC News)
     - _Requirements: 11.6_
+- [ ] 14. Relevance options on trace
+  - [ ] 14.1 Add `--keyword` and `--prefilter` / `--no-prefilter` to `trace`, report prefilter skips, and add subject and alias guidance to the agent skill
+    - _Requirements: 11.1, 11.8_
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -127,7 +130,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 11, "tasks": ["11.2", "11.3"] },
     { "id": 12, "tasks": ["11.4"] },
     { "id": 13, "tasks": ["12"] },
-    { "id": 14, "tasks": ["13.1", "13.2"] }
+    { "id": 14, "tasks": ["13.1", "13.2"] },
+    { "id": 15, "tasks": ["14.1"] }
   ]
 }
 ```
