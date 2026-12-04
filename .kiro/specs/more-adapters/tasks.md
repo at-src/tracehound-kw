@@ -109,8 +109,8 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 15. Link citations from the article body only
   - [x] 15.1 Take news link citations only from links in the extracted article body, and drop app, share, shortener and search links
     - _Requirements: 11.3_
-- [ ] 16. Merging claims that state the same thing
-  - [ ] 16.1 Add the merge request, its prompt and answer check, and the merge of CARRIES into the kept claim
+- [x] 16. Merging claims that state the same thing
+  - [x] 16.1 Add the merge request, its prompt and answer check, and the merge of CARRIES into the kept claim
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 ## Notes
 
