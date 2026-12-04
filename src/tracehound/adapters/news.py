@@ -147,6 +147,66 @@ def media_rule(doc: ExtractedDocument, kept: Mapping[str, ExtractedDocument]) ->
     return None
 
 
+# ---------------------------------------------------------------------------
+# Links that are never citations
+# ---------------------------------------------------------------------------
+
+# Link targets that are page furniture, not citations: app-store and app
+# download links, share and intent URLs, bare search pages and link
+# shorteners (no shortener is resolved to its target, so all are dropped).
+# Each entry is (host, path rule, subdomains included). A path rule of None
+# matches any path, "/" matches only the root page, and any other value is a
+# path prefix that ends at "/", "." or the end of the path (case-insensitive).
+# Posts such as x.com/<user>/status/<id> are kept: a post can be where a claim
+# started.
+NON_CITATION_LINKS: tuple[tuple[str, str | None, bool], ...] = (
+    # app download and app store links
+    ("onelink.me", None, True), ("onelink.to", None, False), ("apps.apple.com", None, False),
+    ("itunes.apple.com", None, False), ("play.google.com", None, False),
+    # share and intent URLs
+    ("twitter.com", "/intent", False), ("x.com", "/intent", False), ("twitter.com", "/share", False),
+    ("facebook.com", "/sharer", False), ("facebook.com", "/dialog", False),
+    ("linkedin.com", "/shareArticle", False), ("linkedin.com", "/sharing", False),
+    ("reddit.com", "/submit", False), ("wa.me", None, False), ("api.whatsapp.com", "/send", False),
+    ("pinterest.com", "/pin/create", False),
+    # bare search pages
+    ("google.com", "/search", False), ("google.com", "/", False), ("bing.com", "/search", False),
+    ("news.google.com", "/", False), ("news.google.com", "/topics", False), ("news.google.com", "/search", False),
+    ("news.google.com", "/home", False),
+    # link shorteners
+    ("t.co", None, False), ("bit.ly", None, False), ("ow.ly", None, False), ("buff.ly", None, False),
+)
+NON_CITATION_SCHEMES = frozenset({"mailto"})
+
+
+def _path_matches(path: str, rule: str | None) -> bool:
+    if rule is None:
+        return True
+    if rule == "/":
+        return path in ("", "/")
+    return re.match(re.escape(rule.lower()) + r"(?:[/.]|$)", path.lower()) is not None
+
+
+def is_non_citation(href: str) -> bool:
+    """True when ``href`` is in ``NON_CITATION_LINKS`` or uses a scheme in ``NON_CITATION_SCHEMES``."""
+    try:
+        parts = urlsplit(href.strip())
+        host = (parts.hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    if parts.scheme.lower() in NON_CITATION_SCHEMES:
+        return True
+    for prefix in ("www.", "m.", "mobile."):
+        if host.startswith(prefix) and "." in host[len(prefix):]:
+            host = host[len(prefix):]
+            break
+    for rule_host, path_rule, subdomains in NON_CITATION_LINKS:
+        if host == rule_host or (subdomains and host.endswith("." + rule_host)):
+            if _path_matches(parts.path, path_rule):
+                return True
+    return False
+
+
 def _host_variants(domain: str) -> set[str]:
     host = domain.strip().lower().rstrip(".")
     out = {host}
@@ -429,7 +489,7 @@ class NewsAdapter:
         summary = page.description or (text_sentences[0] if text_sentences else "")
         links = tuple(Link(link.href, link.anchor_text,
                            None if link.sentence_index is None else link.sentence_index + 1)
-                      for link in page.links)
+                      for link in page.links if not is_non_citation(link.href))
         partial = len(page.text) < min_full_text_chars or profile.access.status == "partial"
         return ExtractedDocument(
             id=doc_id(canonical), source=profile.key, profile=profile.key, url=candidate.url,
@@ -464,6 +524,8 @@ class NewsAdapter:
         for link in doc.links:
             href = link.href if isinstance(link, Link) else str(link)
             index = link.sentence_index if isinstance(link, Link) else None
+            if is_non_citation(href):
+                continue
             out.append(Citation(from_id=doc.id, to_document=None, to_source=None, kind="link", resolution="url",
                                 evidence=href, sentence_indexes=() if index is None else (index,), href=href,
                                 sentence_index=index))

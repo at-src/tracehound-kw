@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import datetime
+from pathlib import Path
+
 import pytest
 
 from tracehound.adapters.base import CitationContext
-from tracehound.adapters.news import NewsAdapter
+from tracehound.adapters.news import NewsAdapter, is_non_citation
 from tracehound.analyse.citations import SourceNameMatcher, find_all_citations
-from tracehound.collect.records import ExtractedDocument, Link
-from tracehound.config import CitedSourceName, PrimarySettings
+from tracehound.collect.extract_html import extract_html
+from tracehound.collect.fetch import FetchResult
+from tracehound.collect.records import Candidate, ExtractedDocument, Link
+from tracehound.config import CitedSourceName, PrimarySettings, Window
 from tracehound.profiles import AccessNotes, SourceProfile
 
 NEWS = NewsAdapter()
@@ -79,3 +84,49 @@ def test_links_are_raw_link_citations_with_url_evidence():
     batch = find_all_citations([story("Headline", "One.", "Two.", links=links)], NEWS, ctx())
     assert [(c.to_source, c.resolution) for c in batch.citations] == [("examplewire", "domain"), ("reuters", "domain")]
     assert NEWS.cited_documents(batch.citations, None) == []
+
+
+FURNITURE = Path(__file__).resolve().parents[2] / "fixtures" / "news" / "article-furniture.html"
+
+
+def test_only_body_links_are_kept_and_furniture_is_dropped():
+    """Links come from the article body only; nav, footer and share links are not citations; an X post is kept
+    (Requirement 17.1)."""
+    url = "https://exampledaily.test/news/2025/03/02/ferry"
+    fetched = FetchResult(url=url, final_url=url, status=200, content_type="text/html",
+                          body=FURNITURE.read_bytes(), from_cache=False, outcome="ok", reason="HTTP 200")
+    page = extract_html(fetched, Window(datetime.date(2025, 3, 1), datetime.date(2025, 3, 7)), [])
+    candidate = Candidate(source="dailytest", url=url, canonical_url=url, listed_date=None, listed_title=None,
+                          method="news_sitemap", listing_url=None, payload_path=None, found_by="listing")
+    doc = NewsAdapter._document(candidate, PROFILES["dailytest"], page, 100)
+    hrefs = [c.href for c in NEWS.find_citations(doc, ctx()) if c.kind == "link"]
+    assert hrefs == ["https://records.test/minutes/2025-03-02", "https://x.com/orlofenwick/status/1234567890"]
+
+
+@pytest.mark.parametrize("href", [
+    "https://foxnews.onelink.me/xLDS?pid=AppArticleLink", "https://onelink.to/abc",
+    "https://apps.apple.com/us/app/x/id1", "https://itunes.apple.com/app/id1",
+    "https://play.google.com/store/apps/details?id=x",
+    "https://twitter.com/intent/tweet?text=x", "https://x.com/intent/post?url=x", "https://twitter.com/share?url=x",
+    "https://www.facebook.com/sharer/sharer.php?u=x", "https://www.facebook.com/sharer.php?u=x",
+    "https://www.facebook.com/dialog/share?href=x", "https://www.linkedin.com/shareArticle?url=x",
+    "https://www.linkedin.com/sharing/share-offsite/?url=x", "https://www.reddit.com/submit?url=x",
+    "https://wa.me/?text=x", "https://api.whatsapp.com/send?text=x", "https://www.pinterest.com/pin/create/button/",
+    "mailto:desk@example.test", "https://www.google.com/search?q=x", "https://www.google.com/",
+    "https://google.com", "https://www.bing.com/search?q=x", "https://news.google.com/topics/abc",
+    "https://news.google.com/", "https://t.co/abc", "https://bit.ly/abc", "https://ow.ly/abc",
+    "https://buff.ly/abc",
+])
+def test_non_citation_targets_are_dropped(href):
+    """App, share, search and shortener links are never link citations (Requirement 17.1)."""
+    assert is_non_citation(href)
+    assert NEWS.find_citations(story("Headline", "One.", links=(Link(href, "x", 1),)), ctx()) == []
+
+
+@pytest.mark.parametrize("href", [
+    "https://x.com/someone/status/1", "https://twitter.com/someone/status/2", "https://www.google.com/about/x",
+    "https://www.facebook.com/someone/posts/3", "https://examplewire.test/intent", "https://www.reuters.com/",
+])
+def test_real_targets_are_kept(href):
+    """Posts and ordinary pages stay link citations (Requirement 17.1)."""
+    assert not is_non_citation(href)
