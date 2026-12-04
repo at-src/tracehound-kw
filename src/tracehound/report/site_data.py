@@ -134,7 +134,11 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
     pair_w: dict[tuple[str, str], collections.Counter] = collections.defaultdict(collections.Counter)
     for f, t, label, p in cites:
         if label == "Document" and t not in docs:
-            continue
+            # A linked document outside the run (a post, a press release, an official page) is drawn as its
+            # publishing source, so a story that links to it still shows the tie.
+            if not publisher.get(t) or f not in docs:
+                continue
+            t, label = publisher[t], "Source"
         kind = KIND.get(str(p.get("kind")), "link")
         shared = carried_by.get(f, set()) & carried_by.get(t, set()) if label == "Document" else carried_by.get(f, set())
         target_source = publisher.get(t) if label == "Document" else t
@@ -175,6 +179,7 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
                           key=lambda d: (str(docs[d].get("date") or ""), d))
         if not carriers:
             continue
+        carriers_set = set(carriers)
         fr = first_rows.get(key) or {}
         firsts = [x["id"] for x in fr.get("first") or [] if x.get("id") in docs]
         seed = firsts[0] if firsts else carriers[0]
@@ -200,6 +205,20 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
                     for s, n in credits.most_common(6)]
         eligible = [x for x in credited if x["eligible"]]
         origin, basis = (eligible[0]["src"], "credited") if eligible else (seed_src, "first")
+        if basis == "first":
+            # No source is credited: when several of the claim's documents link to the same outside source
+            # (a post, an announcement, an official page), the claim is traced from that source.
+            linked: collections.Counter = collections.Counter()
+            run_sources = set(publisher.get(d) for d in docs)
+            for f, t, label, p in cites:
+                if f not in carriers_set:
+                    continue
+                target = publisher.get(t) if label == "Document" and t not in docs else (t if label != "Document" else None)
+                if target and target not in run_sources:
+                    linked[target] += 1
+            top = [(n, k) for k, n in linked.items() if n >= 2]
+            if top:
+                origin, basis = sorted(top, key=lambda x: (-x[0], x[1]))[0][1], "linked"
         # When the credited origin carried the claim on the first day, its earliest document is the seed: on a tie
         # of first-day carriers the one the others credit is the one the claim is traced from.
         if basis == "credited" and origin != seed_src:

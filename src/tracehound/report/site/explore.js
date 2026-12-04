@@ -176,7 +176,7 @@
   function buildTree(key) {
     var c = CL[key], inc = {}, depth = {}, parent = {}, pedge = {}, levels = [], frontier;
     CS[key].forEach(function (s) { inc[s.id] = 1; });
-    var o = c.origin, kind = c.root === "person0" ? "p0" : (SRC[o] && SRC[o].kind === "document") ? "doc" : "outlet";
+    var o = c.origin, kind = c.root === "person0" ? "p0" : (SRC[o] && (SRC[o].kind === "document" || c.origin_basis === "linked")) ? "doc" : "outlet";
     if (kind === "p0") {
       var pe = arr(OUT.person0)[0];
       depth.person0 = 0; levels.push(["person0"]);
@@ -487,13 +487,13 @@
     var list = clear($("cb-list"));
     var known = {}, groups = PHASES.map(function (ph) { return { label: ph.label, claims: ph.claims.filter(function (k) { if (CL[k]) { known[k] = 1; return true; } return false; }) }; });
     var rest = arr(G.claims).map(function (c) { return c.key; }).filter(function (k) { return !known[k]; });
-    if (rest.length) groups.push({ label: groups.length ? "Other" : "Claims, most carried first", claims: rest });
+    if (rest.length) groups.push({ label: groups.length ? "Other" : "Claims, most carried first", claims: rest, byCount: !groups.length });
     var max = 1, counts = {};
     arr(G.claims).forEach(function (c) { counts[c.key] = perDay(c.key); counts[c.key].forEach(function (n) { if (n > max) max = n; }); });
     cbItems = [];
     groups.forEach(function (g, gi) {
       if (!g.claims.length) return;
-      g.claims.sort(function (a, b) { if (!!CL[a].seed_doc !== !!CL[b].seed_doc) return CL[a].seed_doc ? -1 : 1; return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
+      g.claims.sort(function (a, b) { if (!!CL[a].seed_doc !== !!CL[b].seed_doc) return CL[a].seed_doc ? -1 : 1; if (g.byCount && CL[b].stories !== CL[a].stories) return CL[b].stories - CL[a].stories; return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
       var grp = el("div", { role: "group", class: "cb-group", "aria-labelledby": "cbg-" + gi });
       grp.style.setProperty("--n", g.claims.length);
       var head = el("div", { class: "cb-phase", id: "cbg-" + gi });
