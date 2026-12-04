@@ -41,7 +41,7 @@ max_auto_profiles = 20
 min_mentions = 1
 headline_counts_double = true
 keywords_any = ["children", "kids", "child", "Trump Account"]
-listing_prefilter = false
+listing_prefilter = true
 
 [primary]
 domains = []

@@ -1,6 +1,6 @@
 {
   "adapter": "news",
-  "generation": 1,
+  "generation": 2,
   "generations": {
     "1": {
       "created_at": "2026-12-04T10:44:11.651547Z",
@@ -92,15 +92,101 @@
           "status": "ok"
         }
       }
+    },
+    "2": {
+      "created_at": "2026-12-04T17:48:45.619335Z",
+      "fetch_policy": {
+        "archive_fallback": false
+      },
+      "stages": {
+        "cite": {
+          "analyses": [
+            "citations"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:33:55.098139Z",
+          "started_at": "2026-12-04T18:33:53.492345Z",
+          "status": "ok"
+        },
+        "claims": {
+          "analyses": [
+            "claims"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:38:36.941697Z",
+          "started_at": "2026-12-04T18:38:32.807279Z",
+          "status": "ok"
+        },
+        "collect": {
+          "analyses": [],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:33:53.302737Z",
+          "started_at": "2026-12-04T17:48:46.213415Z",
+          "status": "ok"
+        },
+        "export": {
+          "analyses": [
+            "timeline",
+            "findings"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:40:27.741328Z",
+          "started_at": "2026-12-04T18:40:20.889439Z",
+          "status": "ok"
+        },
+        "language": {
+          "analyses": [
+            "language"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:39:22.728376Z",
+          "started_at": "2026-12-04T18:39:19.514281Z",
+          "status": "ok"
+        },
+        "rank": {
+          "analyses": [
+            "rank"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:39:35.178944Z",
+          "started_at": "2026-12-04T18:39:24.471852Z",
+          "status": "ok"
+        },
+        "report": {
+          "analyses": [],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:40:29.117047Z",
+          "started_at": "2026-12-04T18:40:28.413660Z",
+          "status": "ok"
+        },
+        "resolve": {
+          "analyses": [
+            "resolution"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:38:38.275253Z",
+          "started_at": "2026-12-04T18:38:37.997316Z",
+          "status": "ok"
+        },
+        "tone": {
+          "analyses": [
+            "tone"
+          ],
+          "exit_code": 0,
+          "finished_at": "2026-12-04T18:39:18.404576Z",
+          "started_at": "2026-12-04T18:39:18.031116Z",
+          "status": "ok"
+        }
+      }
     }
   },
   "run": "musk-trump-accounts-full",
   "usage": {
     "cumulative": {
       "failed_batches": 0,
-      "input_tokens": 17805,
-      "output_tokens": 2319,
-      "requests": 7,
+      "input_tokens": 29659,
+      "output_tokens": 3808,
+      "requests": 12,
       "tokens_estimated": true
     },
     "generations": {
@@ -128,6 +214,33 @@
           "input_tokens": 17805,
           "output_tokens": 2319,
           "requests": 7,
+          "tokens_estimated": true
+        }
+      },
+      "2": {
+        "model_name": null,
+        "model_provider": "agent",
+        "stages": {
+          "claims": {
+            "failed_batches": 0,
+            "input_tokens": 3235,
+            "output_tokens": 499,
+            "requests": 2,
+            "tokens_estimated": true
+          },
+          "tone": {
+            "failed_batches": 0,
+            "input_tokens": 8619,
+            "output_tokens": 990,
+            "requests": 3,
+            "tokens_estimated": true
+          }
+        },
+        "totals": {
+          "failed_batches": 0,
+          "input_tokens": 11854,
+          "output_tokens": 1489,
+          "requests": 5,
           "tokens_estimated": true
         }
       }
