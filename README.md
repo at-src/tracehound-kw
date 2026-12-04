@@ -8,13 +8,13 @@ A claim in forty outlets can rest on one report. A paper can build on a result t
 
 It runs from the command line or through the user's own coding agent, packaged as a Kiro Power in [`power/`](power/). The agent runs the commands and answers the few model steps with its own model, so there is no API key and no account.
 
-| | |
-|---|---|
-| ![The claim timeline: one claim followed through 824 stories, with the selected story ringed, the stories it cites above and the stories that cite it below](docs/images/claim-timeline.png) | ![The source network of the Trump Accounts run: outlets that cite many sources, sources outside the run, and outlets that neither cite nor are cited](docs/images/source-network.png) |
-| A claim followed through 824 stories from 40 outlets. | The source network of a live news run, from one Yahoo Finance link. |
-| ![The ReAct paper traced from itself: the papers it relied on and the papers that built on it](docs/images/arxiv-react.png) | ![A spread tree that starts at irs.gov and fans out to the stories that link to it](docs/images/spread-tree.png) |
-| The ReAct paper on arXiv: what it relied on, who built on it, and for what. | A claim traced from the official page its stories link to. |
+![The claim timeline: one claim followed through 824 stories from 40 outlets, with the selected story ringed, what it cites above and the stories that cite it below](docs/images/claim-timeline.png)
 
+*Who carried a claim first: one claim followed through 824 stories from 40 outlets.*
+
+![The ReAct paper on arXiv traced from itself: the papers it relied on and the papers that reached it, with one citing paper selected](docs/images/arxiv-react-hover.png)
+
+*A paper traced from itself: ReAct (arXiv 2210.03629), reached by 30 of 62 papers, 8 of them through citations for method or results.*
 ## What it answers
 
 | Question | Where the report shows it |
