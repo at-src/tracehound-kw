@@ -216,7 +216,7 @@ def _cite_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound cite <run>`` (Requirements 4.3, 4.8, 9.11, 13.3, 17.1-17.10)."""
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
     from tracehound.config import load_run_config  # noqa: PLC0415
-    from tracehound.profiles import load_profiles  # noqa: PLC0415
+    from tracehound.profiles import load_run_profiles  # noqa: PLC0415
     from tracehound.runs import CONFIG_NAME, StageOutcome, check_run_name, read_manifest, run_stage  # noqa: PLC0415
 
     run_dir = Path(ctx.runs_dir) / check_run_name(args.run)
@@ -225,7 +225,8 @@ def _cite_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     adapter = get_adapter(config.adapter)
 
     def body(sctx: Any) -> Any:
-        profiles = {k: p for k, p in load_profiles(sctx.sources_dir).items() if p.adapter == config.adapter}
+        profiles = {k: p for k, p in load_run_profiles(sctx.sources_dir, run_dir).items()
+                    if p.adapter == config.adapter}
         fetcher = None
         if getattr(args, "offline", False):
             from tracehound.collect.fetch import Fetcher  # noqa: PLC0415

@@ -37,6 +37,8 @@ from typing import Any
 from tracehound.adapters.base import Unreadable
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.collect import link_list as ll
+from tracehound.collect.autoprofile import AUTO_KIND, AutoProfileResult, build_profile, linked_domains, \
+    profile_key, profile_toml
 from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_rows, load_records, merge_records, \
     method_dict, save_records
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
@@ -64,6 +66,7 @@ LINK_LIST_SCOPE = "link_list"
 SeedReader = Callable[..., "tuple[list[Any], list[dict[str, Any]], bool]"]
 SEEDS_PROFILE_KEY = "seeds"
 SITE_KIND = "site"
+DOMAIN_NEWS = "news"   # automatic profiles are built only for runs of the adapter with this domain
 
 
 @dataclass(frozen=True)
@@ -79,6 +82,8 @@ class ChangeSet:
     recall: tuple[ll.Recall, ...] = ()
     seed_counts: Mapping[str, int] = field(default_factory=dict)
     primary: tuple[str, ...] = ()
+    auto_profiles: tuple[str, ...] = ()               # keys of automatic profiles built in this call
+    refused_profiles: Mapping[str, str] = field(default_factory=dict)   # key -> refusal reason
 
 
 # ---------------------------------------------------------------------------
@@ -236,13 +241,26 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     ``add_missing`` reads the entries not found. With a ``seed_reader`` (see
     ``SeedReader``) those entries are read by the same seed walk, so no URL is
     requested twice. ``seed_urls`` replaces the Run node's list of seeds.
+
+    In a news run (and when ``only_sources`` is not given), seed outlets and
+    outlets that the first pass's documents link to get automatic profiles in
+    ``<run>/sources/`` (at most ``collect.max_auto_profiles``), which are
+    collected in the same call; outlets refused one get a completeness record
+    with the reason. Automatic profiles in ``profiles`` from earlier calls are
+    collected as included sources.
     """
+    from tracehound.profiles import auto_profile_keys  # noqa: PLC0415  (profiles imports the CLI)
     run_dir = Path(run_dir)
     collect_dir = run_dir / COLLECT_DIR
     fetcher.archive_budgets = BudgetBook()   # archive budgets belong to this collect call alone (Req 48.9)
     generation = int(generation if generation is not None else fetcher.generation)
     known = known or KnownDocuments()
+    profiles = dict(profiles)
+    news = getattr(adapter, "domain", None) == DOMAIN_NEWS
     include = tuple(config.sources.include)
+    if news:   # automatic profiles from earlier collect calls belong to the run's sources (Requirement 11.4)
+        include += tuple(k for k in auto_profile_keys(profiles, run_dir)
+                         if k not in include and profiles[k].adapter == config.adapter)
     keys = sorted(set(only_sources)) if only_sources else sorted(include)
     for key in keys:
         if key not in include:
@@ -252,13 +270,16 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
                              field="source")
     settings = config.collect if max_pages is None else dataclasses.replace(config.collect,
                                                                             max_pages_per_source=max_pages)
-    scopes = set(keys) | {SEED_SCOPE, LINK_LIST_SCOPE}
+    auto = _AutoProfiles(profiles, run_dir, fetcher,
+                         settings.max_auto_profiles if news and not only_sources else 0,
+                         skip=tuple(config.primary.domains))
 
-    old_candidates = [r for r in read_jsonl(collect_dir / "candidates.jsonl") if not _replaced(r, generation, scopes)]
-    old_extracted = [r for r in read_jsonl(collect_dir / "extracted.jsonl") if not _replaced(r, generation, scopes)]
-    old_signatures = [r for r in read_jsonl(collect_dir / "signatures.jsonl") if not _replaced(r, generation, scopes)]
-    old_copies = [r for r in read_jsonl(collect_dir / "copies.jsonl") if not _replaced(r, generation, scopes)]
-    records_before = load_records(collect_dir)
+    # -- seed outlets without a profile get an automatic one before discovery (Requirement 11.5) ------
+    seeds = list(seed_urls) if seed_urls is not None else list(getattr(seed_reader, "urls", ()) or ())
+    if seed_reader is not None and seeds:
+        built = auto.build([("", seeds)])
+        keys, include = sorted({*keys, *built}), (*include, *built)
+    config = dataclasses.replace(config, sources=dataclasses.replace(config.sources, include=include))
 
     candidates: list[dict[str, Any]] = []
     unreadable_rows: list[dict[str, Any]] = []
@@ -284,10 +305,39 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
         return found, [(c, adapter.read(c, profile, config.window, fetcher)) for c in found.candidates]
 
     results: dict[str, tuple[Any, list[tuple[Any, Any]]]] = {}
-    if keys:
-        with ThreadPoolExecutor(max_workers=max(1, min(settings.max_hosts_in_parallel, len(keys)))) as pool:
-            futures = {key: pool.submit(work, key) for key in keys}
-            results = {key: futures[key].result() for key in keys}
+
+    def run_all(run_keys: Sequence[str]) -> None:
+        if run_keys:
+            with ThreadPoolExecutor(max_workers=max(1, min(settings.max_hosts_in_parallel, len(run_keys)))) as pool:
+                futures = {key: pool.submit(work, key) for key in run_keys}
+                results.update({key: futures[key].result() for key in run_keys})
+
+    run_all(keys)
+
+    # -- outlets the documents link to get automatic profiles, read in this generation (Requirement 11.4) --
+    if auto.left > 0:
+        linking = [(i.doc.canonical_url, _hrefs(i.doc)) for i in seed_items]
+        for key in keys:
+            for _, result in results[key][1]:
+                if isinstance(result, Unreadable):
+                    continue
+                day = _day(result.date)
+                if (day is None or config.window.contains(day)) and relevance(result, config.subject,
+                                                                              config.relevance).relevant:
+                    linking.append((result.canonical_url, _hrefs(result)))
+        built = auto.build(linking)
+        if built:
+            include = (*include, *built)
+            config = dataclasses.replace(config, sources=dataclasses.replace(config.sources, include=include))
+            run_all(built)
+            keys = sorted({*keys, *built})
+
+    scopes = set(keys) | {SEED_SCOPE, LINK_LIST_SCOPE}
+    old_candidates = [r for r in read_jsonl(collect_dir / "candidates.jsonl") if not _replaced(r, generation, scopes)]
+    old_extracted = [r for r in read_jsonl(collect_dir / "extracted.jsonl") if not _replaced(r, generation, scopes)]
+    old_signatures = [r for r in read_jsonl(collect_dir / "signatures.jsonl") if not _replaced(r, generation, scopes)]
+    old_copies = [r for r in read_jsonl(collect_dir / "copies.jsonl") if not _replaced(r, generation, scopes)]
+    records_before = load_records(collect_dir)
 
     # -- per profile: unreadable, window and relevance -------------------------
     completeness: dict[str, Completeness] = {}
@@ -335,6 +385,8 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
                 left_out.append(_Item(key, key, doc, record, judged.mentions, outcome="not_relevant"))
                 continue
             items.append(_Item(key, key, doc, record, judged.mentions))
+    for key, refusal in sorted(auto.refused.items()):   # outlets no automatic profile was built for
+        completeness[key] = _refused_record(refusal, config)
 
     # -- copy collapse across every profile ------------------------------------
     existing = [_signature(r) for r in sorted(old_signatures, key=lambda r: (r["id"], r["generation"]))]
@@ -436,6 +488,10 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
                                            "kind": profile.kind, "in_corpus": True,
                                            "access_status": profile.access.status,
                                            "access_note": profile.access.note})
+    for key, refusal in sorted(auto.refused.items()):
+        source_rows[key] = source_row({"key": key, "name": refusal.domain, "region": None, "kind": AUTO_KIND,
+                                       "in_corpus": True, "access_status": REFUSED_STATUS,
+                                       "access_note": _refused_note(refusal)})
     for did in sorted(kept_items):
         doc = kept_items[did].doc
         if kept_items[did].scope in (SEED_SCOPE, LINK_LIST_SCOPE) and kept_items[did].profile is None:
@@ -506,7 +562,80 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
 
     return ChangeSet(generation=generation, new_ids=new_ids, upgraded_ids=upgraded, copy_updates=copy_updates,
                      partial=partial, completeness=completeness, recall=tuple(recall_rows), seed_counts=seed_counts,
-                     primary=tuple(p.id for p in primary_docs))
+                     primary=tuple(p.id for p in primary_docs), auto_profiles=tuple(auto.built),
+                     refused_profiles={k: str(r.reason) for k, r in sorted(auto.refused.items())})
+
+
+def _hrefs(doc: Any) -> list[str]:
+    return [link.href if hasattr(link, "href") else str(link) for link in getattr(doc, "links", ()) or ()]
+
+
+REFUSED_STATUS = "blocked"
+
+
+def _refused_note(refusal: AutoProfileResult) -> str:
+    return f"No source profile was built for {refusal.domain}: {refusal.reason}. {refusal.detail}".strip()
+
+
+def _refused_record(refusal: AutoProfileResult, config: RunConfig) -> Completeness:
+    """The completeness record of an outlet no automatic profile was built for: nothing listed, and why."""
+    return Completeness(source=refusal.key,
+                        methods=[MethodReport(method="auto_profile", notes=[f"refused: {refusal.reason}",
+                                                                            refusal.detail])],
+                        access_status=REFUSED_STATUS, access_note=_refused_note(refusal),
+                        archive_fallback=bool(config.collect.archive_fallback))
+
+
+class _AutoProfiles:
+    """Builds automatic news profiles into ``<run>/sources/`` and adds them to ``profiles`` (Requirements
+    11.3-11.5). At most ``limit`` domains are tried in one collect call; a refused domain is kept in
+    ``refused`` by key."""
+
+    def __init__(self, profiles: dict[str, Any], run_dir: Path, fetcher: Any, limit: int, *,
+                 skip: Sequence[str] = ()) -> None:
+        from tracehound.profiles import AUTO_PROFILES_DIR  # noqa: PLC0415
+
+        self.profiles = profiles
+        self.folder = Path(run_dir) / AUTO_PROFILES_DIR
+        self.fetcher = fetcher
+        self.left = max(0, int(limit))
+        self.skip = tuple(skip)
+        self.built: list[str] = []
+        self.refused: dict[str, AutoProfileResult] = {}
+
+    def build(self, documents: Sequence[tuple[str, Sequence[str]]]) -> list[str]:
+        """Keys of the profiles built for the domains ``documents`` link to, most linked first."""
+        from tracehound.profiles import check_profiles  # noqa: PLC0415
+
+        new: list[str] = []
+        if self.left <= 0:
+            return new
+        domains = [d for p in self.profiles.values() for d in p.domains]
+        for domain, _ in linked_domains(documents, domains, self.skip):
+            if self.left <= 0:
+                break
+            key = profile_key(domain)
+            if key in self.profiles or key in self.refused:
+                continue
+            self.left -= 1
+            result = build_profile(domain, self.fetcher)
+            if not result.accepted:
+                self.refused[key] = result
+                continue
+            self.folder.mkdir(parents=True, exist_ok=True)
+            path = self.folder / f"{key}.toml"
+            path.write_text(profile_toml(result.profile or {}), encoding="utf-8", newline="\n")
+            check = check_profiles(self.folder).get(key)
+            if check is None or check.profile is None:
+                problems = "; ".join(str(p) for p in check.problems) if check is not None else "not read back"
+                path.unlink(missing_ok=True)
+                self.refused[key] = dataclasses.replace(result, profile=None, reason="invalid_profile",
+                                                        detail=problems)
+                continue
+            self.profiles[key] = check.profile
+            self.built.append(key)
+            new.append(key)
+        return new
 
 
 def _decide(items: Sequence[_Item], rules: Sequence[Any], existing: Sequence[StoredSignature]) -> None:
@@ -787,7 +916,7 @@ def known_from_graph(store: Any) -> KnownDocuments:
 def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound collect <run>`` (Requirements 8.1-8.10, 12.1-12.8, 43.1-43.7)."""
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
-    from tracehound.profiles import load_profiles  # noqa: PLC0415
+    from tracehound.profiles import AUTO_PROFILES_DIR, load_run_profiles  # noqa: PLC0415
     from tracehound.runs import CONFIG_NAME, StageOutcome, check_run_name, generation_entry, read_manifest, \
         run_stage, write_manifest  # noqa: PLC0415
 
@@ -799,7 +928,7 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         raise UsageError("--max-pages must be a whole number of at least 0", code="usage.arguments",
                          field="max_pages")
     for key in args.source:
-        if key not in config.sources.include:
+        if key not in config.sources.include and not (run_dir / AUTO_PROFILES_DIR / f"{key}.toml").is_file():
             raise UsageError(f"--source: {key!r} is not in sources.include", code="usage.source", field="source")
     path = Path(args.link_list).resolve() if args.link_list is not None else config.link_list.path
     add_missing = bool(args.add_missing or config.link_list.add_missing)
@@ -811,7 +940,7 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 
     def body(sctx: Any) -> Any:
         nonlocal config
-        profiles = load_profiles(sctx.sources_dir)
+        profiles = load_run_profiles(sctx.sources_dir, run_dir)
         included = {k: profiles[k] for k in config.sources.include if k in profiles}
         entries = (ll.read_link_list(path, included, config.window, max_bytes=config.collect.max_listing_bytes)
                    if path is not None else None)
@@ -834,6 +963,7 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             "totals": _totals(change.completeness),
             "new_documents": len(change.new_ids), "primary_documents": len(change.primary),
             "partial": change.partial, "archive_fallback": config.collect.archive_fallback,
+            "auto_profiles": list(change.auto_profiles), "refused_profiles": dict(change.refused_profiles),
             **change.seed_counts,
         }
         if entries is not None:

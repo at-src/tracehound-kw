@@ -89,7 +89,7 @@ def test_completeness_funnel_holds_for_every_source(tmp_path, fallback):
     for key in KEYS:
         (sources / f"{key}.toml").write_text(PROFILE_TOML.format(key=key), encoding="utf-8")
     profiles = load_profiles(sources)
-    settings = CollectSettings(archive_fallback=fallback, max_retries=0)
+    settings = CollectSettings(archive_fallback=fallback, max_retries=0, max_auto_profiles=0)
     config = RunConfig(name="demo", adapter="news", topic="t", subject=Subject("Harbour Board"), window=WINDOW,
                        sources=SourcesSettings(KEYS, sources), collect=settings)
     run_dir = tmp_path / "demo"

@@ -37,12 +37,13 @@ DEFAULT_LIMIT = 200
 
 
 def run_profiles(run_dir: Path) -> dict[str, Any]:
-    """The profiles of the run's recorded profiles folder, or none when that folder cannot be read."""
-    from tracehound.profiles import load_profiles  # noqa: PLC0415
+    """The profiles of the run's recorded profiles folder and its automatic profiles, or none when that folder
+    cannot be read."""
+    from tracehound.profiles import load_run_profiles  # noqa: PLC0415
     from tracehound.runs import run_sources_dir  # noqa: PLC0415
 
     try:
-        return dict(load_profiles(run_sources_dir(run_dir)))
+        return dict(load_run_profiles(run_sources_dir(run_dir), run_dir))
     except UsageError:
         return {}
 

@@ -32,6 +32,7 @@ tracehound/
 │   │   ├── link_list.py    # recall against a link list
 │   │   ├── listings.py     # news sitemaps, sitemap indexes, RSS, HTML listings, site search
 │   │   ├── extract_html.py # article text and metadata through trafilatura
+│   │   ├── autoprofile.py  # automatic news profiles for linked and seed outlets (robots.txt, homepage feeds, AI reservations)
 │   │   └── wayback.py      # opt-in archive fallback (Wayback CDX and availability API)
 │   ├── analyse/            # registry.py, citations, resolve, claims, tone, language rules, stats
 │   │   ├── sentences.py    # rule-based sentence splitting

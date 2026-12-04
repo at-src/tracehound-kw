@@ -118,6 +118,8 @@ class CollectSettings:
     # The longest wait tracehound accepts when a server asks it to slow down (429 or 503 with Retry-After).
     # A longer wait stops the source and records the rest as not read, so the user decides whether to go on.
     max_wait_seconds: float = 300.0
+    # News runs: the most outlets that collect builds automatic source profiles for in one generation.
+    max_auto_profiles: int = 20
 
 
 @dataclass(frozen=True)
@@ -492,7 +494,7 @@ _COLLECT_INTS = {
     "max_pages_per_source": 0, "max_listing_pages_per_source": 0, "max_response_bytes": 1,
     "max_listing_bytes": 1, "max_redirects": 0, "max_sitemap_depth": 0, "max_retries": 0,
     "max_hosts_in_parallel": 1, "min_full_text_chars": 0, "max_search_pages_per_source": 0,
-    "max_archive_requests_per_source": 1,
+    "max_archive_requests_per_source": 1, "max_auto_profiles": 0,
 }
 
 

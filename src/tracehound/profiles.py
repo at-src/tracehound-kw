@@ -318,6 +318,33 @@ def load_profiles(directory: Path = DEFAULT_SOURCES_DIR, *,
             if check.profile is not None}
 
 
+AUTO_PROFILES_DIR = "sources"   # automatic news profiles, inside the run folder
+
+
+def load_run_profiles(directory: Path, run_dir: Path | None, *,
+                      adapters: AdapterLookup | None = None) -> dict[str, SourceProfile]:
+    """The valid profiles in ``directory``, plus the run's automatic profiles in ``<run_dir>/sources/``.
+
+    An automatic profile whose key or one of whose domains a profile in
+    ``directory`` already uses is left out.
+    """
+    out = dict(load_profiles(directory, adapters=adapters))
+    if run_dir is None:
+        return out
+    taken = {_normal_domain(d) for p in out.values() for d in p.domains}
+    for key, profile in load_profiles(Path(run_dir) / AUTO_PROFILES_DIR, adapters=adapters).items():
+        if key not in out and not {_normal_domain(d) for d in profile.domains} & taken:
+            out[key] = profile
+    return out
+
+
+def auto_profile_keys(profiles: Mapping[str, SourceProfile], run_dir: Path) -> list[str]:
+    """Keys of the profiles read from ``<run_dir>/sources/``, in name order."""
+    folder = (Path(run_dir) / AUTO_PROFILES_DIR).resolve()
+    return sorted(k for k, p in profiles.items()
+                  if p.path is not None and Path(p.path).resolve().parent == folder)
+
+
 def check_included(include: Iterable[str], run_adapter: str, checks: Mapping[str, ProfileCheck], *,
                    directory: Path = DEFAULT_SOURCES_DIR) -> None:
     """Check the keys in ``sources.include`` against checked profiles (Requirements 2.6, 2.14).
