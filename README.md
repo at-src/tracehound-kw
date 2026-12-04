@@ -1,10 +1,12 @@
 # tracehound
 
-When you read a news story, a research paper or a court ruling, the most important question is often the one it does not answer: where did this come from? A claim that appears in forty outlets may rest on one report. A paper may build on a result that was only mentioned in passing. A ruling may lean on a line of cases that started somewhere else. Finding that trail by hand means opening every document, following every link and reading every "according to". It is a large part of what journalists, fact-checkers, researchers and clerks do.
+tracehound is for finding where a claim came from. Give it one link to a news story, a research paper or a court ruling, and it walks upstream to the source the claim started from and downstream to everyone who repeated it: who carried it first, who credited whom, how far it spread, and how each document worded it.
 
-tracehound does it for them. Give it one link, and it walks **upstream** to where a claim came from and **downstream** to everyone who repeated it. It reports who carried each claim first, the path back to its origin, which sources the coverage leans on, and how each document worded it. Every number comes from a saved query over one graph file, so the same graph always gives the same answer.
+It's for anyone whose work starts with "where did this come from?": journalists and editors checking a story before they repeat it, fact-checkers and OSINT researchers following a statement from a post or a press release through the coverage, researchers tracing which earlier work a paper relied on and who built on it, legal researchers following a ruling through the cases it cites and the ones that cite it, and readers who want to see the trail behind what they read.
 
-tracehound measures. It does not call coverage a campaign or a claim false, and it does not decide who is right.
+A claim in forty outlets can rest on one report. A paper can build on a result that was only mentioned in passing. Following that trail by hand means opening every document, every link and every "according to". tracehound does it in one run, writes everything to one Relate graph file, and builds a report that opens offline. Every number in the report comes from a saved query over that graph, so the same graph always gives the same answer. tracehound measures: it does not call coverage a campaign or a claim false, and it does not decide who is right.
+
+It runs from the command line or through the user's own coding agent, packaged as a Kiro Power in [`power/`](power/). The agent runs the commands and answers the few model steps with its own model, so there is no API key and no account.
 
 | | |
 |---|---|
@@ -13,14 +15,17 @@ tracehound measures. It does not call coverage a campaign or a claim false, and 
 | ![The ReAct paper traced from itself: the papers it relied on and the papers that built on it](docs/images/arxiv-react.png) | ![A spread tree that starts at irs.gov and fans out to the stories that link to it](docs/images/spread-tree.png) |
 | The ReAct paper on arXiv: what it relied on, who built on it, and for what. | A claim traced from the official page its stories link to. |
 
-## Who it is for
+## What it answers
 
-- **Journalists and editors**: before you repeat a figure, see which outlet reported it first and whether the others credit it or just restate it.
-- **Fact-checkers and OSINT researchers**: map how a statement moved from a post or a press release through the coverage, with every link and credit shown.
-- **Researchers**: see which earlier work a paper relied on for its method or results, and which later papers took it up.
-- **Legal researchers**: trace a ruling to the rulings it cites and the ones that cite it.
-- **Readers**: open one report and see the trail behind a story.
-
+| Question | Where the report shows it |
+|---|---|
+| Where did this claim come from? | The spread tree, from the credited origin or the source the stories link to |
+| Who reported it first, and who the same day? | The claim timeline and its seed story |
+| How far did it spread? | Direct and total reach of each document |
+| Which sources does the coverage lean on? | The source network and PageRank, with "cited by" beside every score |
+| Did a paper rely on this work, or only mention it? | Reach and upstream counted through method and result citations |
+| How was it covered? | Tone with rater agreement, stated as fact or attributed, loaded words, unnamed sources |
+| What could not be read? | The limits section, per source, with the reason |
 ## The model
 
 Every domain is the same shape:
