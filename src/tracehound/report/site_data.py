@@ -301,7 +301,12 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             days.append(day.isoformat())
             day += datetime.timedelta(days=1)
     dated = sorted(str(d.get("date")) for d in docs.values() if d.get("date"))
-    yearly = bool(dated) and (_day(dated[-1]) - _day(dated[0])).days > 366
+    # The run's window sets the unit, so a few old documents (cited pages, archive dates) do not turn a
+    # two-week story into year columns; runs without a window fall back to the span of their dates.
+    if first_day and last_day:
+        yearly = (last_day - first_day).days > 366
+    else:
+        yearly = bool(dated) and (_day(dated[-1]) - _day(dated[0])).days > 366
     if yearly:
         # Runs that span more than a year are counted by year: one bucket per year, dated 1 January.
         days = [f"{y:04d}-01-01" for y in range(int(dated[0][:4]), int(dated[-1][:4]) + 1)]
