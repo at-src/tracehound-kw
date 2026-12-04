@@ -106,6 +106,9 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 14. Relevance options on trace
   - [x] 14.1 Add `--keyword` and `--prefilter` / `--no-prefilter` to `trace`, report prefilter skips, and add subject and alias guidance to the agent skill
     - _Requirements: 11.1, 11.8_
+- [ ] 15. Link citations from the article body only
+  - [ ] 15.1 Take news link citations only from links in the extracted article body, and drop app, share, shortener and search links
+    - _Requirements: 11.3_
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -131,7 +134,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 12, "tasks": ["11.4"] },
     { "id": 13, "tasks": ["12"] },
     { "id": 14, "tasks": ["13.1", "13.2"] },
-    { "id": 15, "tasks": ["14.1"] }
+    { "id": 15, "tasks": ["14.1"] },
+    { "id": 16, "tasks": ["15.1"] }
   ]
 }
 ```
