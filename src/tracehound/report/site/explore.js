@@ -502,7 +502,7 @@
       grp.appendChild(head);
       g.claims.forEach(function (k) {
         var c = CL[k];
-        var credit = c.pct_credit_of_text == null ? "no credit data" : c.pct_credit_of_text + "% credit";
+        var credit = c.pct_credit_of_text == null ? "no credit data" : c.pct_credit_of_text + (c.origin_basis === "linked" ? "% link to" : "% credit");
         var opt = el("div", { role: "option", id: "cbo-" + k.replace(/_/g, "-"), class: "cb-item", tabindex: "-1", "aria-selected": "false",
           "aria-label": c.label + ". First seen " + fmtDate(c.first_date) + ", seed " + shortName(c.seed.o) + ", " + plural(c.stories, ND[0], ND[1]) + ", " + credit + " the origin." });
         opt.__key = k;
@@ -593,7 +593,7 @@
     var others = arr(c.same_day_outlets).filter(function (o) { return o !== c.seed.o; }).map(shortName);
     if (others.length) line.appendChild(el("span", { class: "muted same-day" }, " Same day: " + listMore(others) + "."));
     var chips = clear($("claim-chips"));
-    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", "credit " + shortName(c.root === "person0" ? c.origin : c.origin)], [fmtScore(c.mean_score), "mean tone"]].filter(function (t) { return !(t[1] === "mean tone" && c.mean_score == null); }).forEach(function (t) {
+    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", (c.origin_basis === "linked" ? "link to " : "credit ") + shortName(c.origin)], [fmtScore(c.mean_score), "mean tone"]].filter(function (t) { return !(t[1] === "mean tone" && c.mean_score == null); }).forEach(function (t) {
       var li = el("li"); li.appendChild(el("b", null, t[0])); li.appendChild(document.createTextNode(" " + t[1])); chips.appendChild(li);
     });
     var box = clear($("claim-sum"));
@@ -603,7 +603,7 @@
       ? nm(c.origin) + ", named by " + (c.credited[0] ? c.credited[0].stories : 0) + " " + ND[1] + " that state the claim" + (c.credited[0] && c.credited[0].first_credits ? ", " + c.credited[0].first_credits + " of them as first" : "") + (c.root === "person0" ? ". Root: Person 0, the unnamed source(s) behind the report" : "")
       : nm(c.origin) + ". No source was credited by two or more " + ND[1] + ", so the seed " + NS[0] + " is shown");
     add("Spread", c.stories + " " + ND[1] + " (" + c.primary + " in headlines) across " + c.outlets + " " + NS[1] + ". The median " + NS[0] + " joined after " + c.lag_median + " " + unitWord(c.lag_median) + "; " + c.outlets_by_day1 + " outlets by day 1");
-    add("Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other " + NS[1] + "' readable " + ND[1] + " cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
+    add(c.origin_basis === "linked" ? "Links" : "Credit", c.pct_credit_of_text == null ? "n/a" : c.pct_credit_of_text + "% of other " + NS[1] + "' readable " + ND[1] + " cite " + shortName(c.origin) + " (" + c.credit_origin + " of " + c.others_with_text + "; " + c.others_no_text + " without text)");
     add("Tone", fmtScore(c.mean_score) + " mean score, " + c.pct_negative + "% negative");
     if (c.root === "person0" && c.anon_sourcing) add("Unnamed sources", c.anon_sourcing + " " + ND[1] + " describe unnamed sources near the claim; " + c.anon_sourcing_no_nyt_credit + " of them do not cite NYT");
     var rel = relianceLines(c.rl);
