@@ -110,6 +110,34 @@ def test_trace_url_usage_errors(env):
     assert "--name" in out["errors"][0]["message"] and calls == []
 
 
+def test_trace_url_relevance_options_and_prefilter_counts(env, monkeypatch):
+    """--keyword and --no-prefilter reach run.toml, the two prefilter flags exclude each other, and the result
+    carries the prefilter skip counts from the completeness record (Requirement 11.8)."""
+    from tracehound.collect.completeness import Completeness, save_records  # noqa: PLC0415
+
+    cli, transport, calls, runs = env
+    transport.replies[SEED] = [response(200, _page("2025-03-10"), url=SEED) for _ in range(2)]
+    code, out = cli(SEED, "--prefilter", "--no-prefilter")
+    assert code == ExitCode.USAGE and "not allowed with" in out["errors"][0]["message"] and calls == []
+
+    def fake_run(args, ctx):
+        calls.append(args)
+        save_records(runs / args.run / "collect", {1: {"a": Completeness(source="a", skipped_prefilter=3),
+                                                       "b": Completeness(source="b", skipped_prefilter=9)}})
+        return CommandResult(result={"stages": []}, exit_code=ExitCode.OK, run=args.run, generation=1, text="")
+
+    monkeypatch.setattr(seedtrace, "run_handler", fake_run)
+    code, out = cli(SEED, "--name", "narrow", "--keyword", "harbour", "--keyword", "council", "--no-prefilter")
+    assert code == ExitCode.OK, out["errors"]
+    relevance = tomllib.loads((runs / "narrow" / "run.toml").read_text(encoding="utf-8"))["relevance"]
+    assert relevance["keywords_any"] == ["harbour", "council"] and relevance["listing_prefilter"] is False
+    assert out["result"]["skipped_prefilter"] == {"total": 12, "per_source": {"b": 9, "a": 3}}
+    code, out = cli(SEED, "--name", "wide")
+    relevance = tomllib.loads((runs / "wide" / "run.toml").read_text(encoding="utf-8"))["relevance"]
+    assert relevance["keywords_any"] == [] and relevance["listing_prefilter"] is True
+    assert out["result"]["listing_prefilter"] is True
+
+
 def test_trace_forms_reject_each_others_options(env):
     """The document form still needs exactly one of --id and --url and refuses seed options."""
     cli, _, _, _ = env

@@ -544,6 +544,11 @@ def init_config_data(args: argparse.Namespace, run: str) -> tuple[dict[str, Any]
         _set(data, "link_list", "path", str((Path.cwd() / args.link_list).resolve()))
     if args.archive_fallback:
         _set(data, "collect", "archive_fallback", True)
+    # Set by trace <url> only (Requirement 11.8); init itself has no such options.
+    if getattr(args, "keywords_any", None):
+        _set(data, "relevance", "keywords_any", list(args.keywords_any))
+    if getattr(args, "listing_prefilter", None) is not None:
+        _set(data, "relevance", "listing_prefilter", bool(args.listing_prefilter))
     sources = data.get("sources")
     if not (isinstance(sources, dict) and "dir" in sources):
         # Requirement 2.16: a [sources] dir in the configuration file wins; otherwise --sources-dir,

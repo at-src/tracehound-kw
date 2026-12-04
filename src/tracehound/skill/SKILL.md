@@ -34,6 +34,8 @@ Adapters connect it to kinds of data: `news` (outlets' own sitemaps and feeds), 
 
 The simplest way to start a news trace is from one link: `tracehound trace <story url> --json`. It reads the story, names the run after its domain and date, takes the headline as the topic and subject (override with `--subject`, `--alias`, `--name`, `--start` and `--end`), sets the window from 7 days before the story to today, uses every outlet in the registry, and then does what `tracehound run` does. `result.subject` shows the subject it used. The other form, `tracehound trace <run> --id <id>`, traces one document in an existing run (see below).
 
+Choose `--subject` and `--alias` the way the headlines of the coverage name the story, not as a summary phrase: listed entries whose title names neither the subject nor an alias are skipped before they are read. After collect, check `result.skipped_prefilter` (`total` and `per_source`). When it is large next to the stories kept, add aliases, or run again with `--no-prefilter`, which is slower because every in-window story is read and judged by its text. To keep a broad alias, such as a person's name, on topic, add `--keyword <word>` (repeatable): a kept story must then also contain one of the keywords.
+
 For full control, create the run yourself:
 
 ```

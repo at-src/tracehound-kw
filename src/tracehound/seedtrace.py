@@ -18,6 +18,11 @@ returned.
 
 The pages read for the seed are copied into the new run's cache, so
 ``collect`` does not request them again.
+
+``--keyword`` (repeatable) sets ``relevance.keywords_any`` and ``--prefilter``
+/ ``--no-prefilter`` (default on) set ``relevance.listing_prefilter``. The
+result carries the listed entries skipped by the headline prefilter, per
+source and in total (Requirement 11.8).
 """
 
 from __future__ import annotations
@@ -45,7 +50,7 @@ _REASONS = {
 
 # Options that belong to one form of ``trace`` only, with their defaults.
 SEED_OPTIONS: dict[str, Any] = {"name": None, "subject": None, "alias": [], "start": None, "end": None,
-                                "offline": False, "approve_model_calls": False}
+                                "offline": False, "approve_model_calls": False, "keyword": [], "prefilter": None}
 
 
 @dataclass(frozen=True)
@@ -132,6 +137,20 @@ def _parse_day(value: str, option: str) -> datetime.date:
                          field=option.lstrip("-")) from None
 
 
+def prefilter_counts(run_dir: Path) -> dict[str, Any]:
+    """Listed entries skipped by the headline prefilter, per source and in total, summed over the run's
+    generations from the completeness record (Requirement 11.8); zero when collect has not run."""
+    from tracehound.collect.completeness import load_records  # noqa: PLC0415
+    from tracehound.collect.run import COLLECT_DIR  # noqa: PLC0415
+
+    per_source: dict[str, int] = {}
+    for by_source in load_records(run_dir / COLLECT_DIR).values():
+        for key, rec in by_source.items():
+            per_source[key] = per_source.get(key, 0) + int(rec.skipped_prefilter)
+    per_source = {k: per_source[k] for k in sorted(per_source, key=lambda k: (-per_source[k], k))}
+    return {"total": sum(per_source.values()), "per_source": per_source}
+
+
 def trace_url(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound trace <url>``: read the seed, create the run as ``init`` does and run it as ``run`` does."""
     from tracehound.collect.run import CACHE_DIR  # noqa: PLC0415
@@ -148,7 +167,8 @@ def trace_url(args: argparse.Namespace, ctx: Context) -> CommandResult:
     end = _parse_day(args.end, "--end") if args.end is not None else today()
     if args.name is not None:
         check_run_name(args.name)
-
+    keywords = [k.strip() for k in (args.keyword or []) if k.strip()]
+    prefilter = args.prefilter is not False
     with tempfile.TemporaryDirectory(prefix="tracehound-seed-") as cache:
         seed = read_seed(url, seed_fetcher(Path(cache)))
         if seed.date is None and start is None:
@@ -165,7 +185,8 @@ def trace_url(args: argparse.Namespace, ctx: Context) -> CommandResult:
         init_args = argparse.Namespace(
             run=name, from_config=None, adapter="news", topic=seed.headline, subject=subject,
             alias=list(args.alias or []), start=start.isoformat(), end=end.isoformat(), event=None, sources=[],
-            seed=[url], link_list=None, archive_fallback=False, sources_dir=ctx.sources_dir)
+            seed=[url], link_list=None, archive_fallback=False, sources_dir=ctx.sources_dir,
+            keywords_any=keywords, listing_prefilter=prefilter)
         init = _init_handler(init_args, ctx)
         args.run = name
         shutil.copytree(cache, run_dir / CACHE_DIR, dirs_exist_ok=True)
@@ -175,13 +196,18 @@ def trace_url(args: argparse.Namespace, ctx: Context) -> CommandResult:
                                   approve_model_calls=bool(args.approve_model_calls), seed=[], link_list=None,
                                   archive_fallback=False)
     outcome = run_handler(run_args, ctx)
+    skipped = prefilter_counts(run_dir)
     info = {"name": name, "topic": seed.headline, "subject": subject, "aliases": list(args.alias or []),
+            "keywords": keywords, "listing_prefilter": prefilter,
             "window": {"start": start.isoformat(), "end": end.isoformat()},
             "seed": {"url": url, "canonical_url": seed.canonical_url, "headline": seed.headline,
                      "date": seed.date.isoformat() if seed.date is not None else None},
-            "init": init.result}
+            "init": init.result, "skipped_prefilter": skipped}
     lines = [f"created run {name} from {url}", f"  topic: {seed.headline}", f"  subject: {subject}",
              f"  window: {start.isoformat()} to {end.isoformat()}"]
+    ctx.log.info("trace: listed entries skipped by the headline prefilter: %d%s", skipped["total"],
+                 f" ({', '.join(f'{k} {n}' for k, n in skipped['per_source'].items())})"
+                 if skipped["per_source"] else "")
     text = "\n".join(lines) + ("\n" + outcome.text if outcome.text else "")
     return CommandResult(result={**info, "run": outcome.result}, exit_code=outcome.exit_code, run=name,
                          generation=outcome.generation if outcome.generation is not None else init.generation,
@@ -198,10 +224,18 @@ def add_seed_options(parser: argparse.ArgumentParser) -> None:
     group.add_argument("--start", default=None, metavar="DATE",
                        help=f"first day of the window (default: the page date minus {WINDOW_DAYS_BEFORE} days)")
     group.add_argument("--end", default=None, metavar="DATE", help="last day of the window (default: today, UTC)")
+    group.add_argument("--keyword", action="append", default=[], metavar="K",
+                       help="a kept story must also contain at least one keyword (repeatable; relevance.keywords_any)")
+    prefilter = group.add_mutually_exclusive_group()
+    prefilter.add_argument("--prefilter", dest="prefilter", action="store_true", default=None,
+                           help="skip listed entries whose title does not name the subject or an alias (default)")
+    prefilter.add_argument("--no-prefilter", dest="prefilter", action="store_false", default=None,
+                           help="read and judge every in-window listed story by its text (slower)")
     group.add_argument("--offline", action="store_true", default=False,
                        help="run's collect and cite read only from the run's cache")
     group.add_argument("--approve-model-calls", action="store_true", default=False,
                        help="approve the planned model calls of claims and tone")
 
 
-__all__ = ["SeedPage", "add_seed_options", "derive_name", "is_seed_url", "read_seed", "trace_url"]
+__all__ = ["SeedPage", "add_seed_options", "derive_name", "is_seed_url", "prefilter_counts", "read_seed",
+           "trace_url"]
