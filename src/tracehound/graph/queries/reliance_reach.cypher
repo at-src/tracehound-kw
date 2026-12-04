@@ -10,7 +10,7 @@ OPTIONAL MATCH (d)<-[k:CITES]-(c:Document {counted: true})
 WHERE any(x IN coalesce(k.purpose, []) WHERE x IN ['methodology', 'result'])
   AND c <> d
 WITH others, d, count(DISTINCT c) AS direct
-OPTIONAL MATCH (d)(()<-[q:CITES WHERE any(x IN coalesce(q.purpose, []) WHERE x IN ['methodology', 'result'])]-()){1,6}(y:Document {counted: true})
+OPTIONAL MATCH ANY SHORTEST (d)(()<-[q:CITES WHERE any(x IN coalesce(q.purpose, []) WHERE x IN ['methodology', 'result'])]-()){1,6}(y:Document {counted: true})
 WHERE y <> d
 WITH others, d, direct, count(DISTINCT y) AS total
 OPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)

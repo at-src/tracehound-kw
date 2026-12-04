@@ -9,7 +9,7 @@ MATCH (d:Document {counted: true})
 OPTIONAL MATCH (d)<-[:CITES]-(c:Document {counted: true})
 WHERE c <> d
 WITH others, d, count(DISTINCT c) AS direct
-OPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})
+OPTIONAL MATCH ANY SHORTEST (d)<-[:CITES]-{1,6}(y:Document {counted: true})
 WHERE y <> d
 WITH others, d, direct, count(DISTINCT y) AS total
 OPTIONAL MATCH (s:Source)-[:PUBLISHED]->(d)

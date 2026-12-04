@@ -6,7 +6,7 @@ WHERE d.date IS NOT NULL
 WITH c, min(d.date) AS first_date
 MATCH (c)<-[:CARRIES]-(d:Document {counted: true})
 WHERE d.date = first_date
-OPTIONAL MATCH (d)-[:CITES]->{1,6}(e)
+OPTIONAL MATCH ANY SHORTEST (d)-[:CITES]->{1,6}(e)
 WHERE NOT EXISTS { (e)-[:CITES]->() }
 WITH c, first_date, d, coalesce(e.id, e.key) AS end_point
 ORDER BY d.id, end_point

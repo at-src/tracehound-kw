@@ -8,7 +8,7 @@ OPTIONAL MATCH (p:Source {key: source})
 OPTIONAL MATCH (d)<-[:CITES]-(c:Document {counted: true})
 WHERE c <> d
 WITH d, source, p, count(DISTINCT c) AS direct
-OPTIONAL MATCH (d)<-[:CITES]-{1,6}(y:Document {counted: true})
+OPTIONAL MATCH ANY SHORTEST (d)<-[:CITES]-{1,6}(y:Document {counted: true})
 WHERE y <> d
 WITH d, source, p, direct, count(DISTINCT y) AS total
 RETURN d.id AS id, d.headline AS headline, d.summary AS summary, source, p.name AS source_name,
