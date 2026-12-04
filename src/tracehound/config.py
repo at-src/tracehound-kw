@@ -202,6 +202,11 @@ class ModelSettings:
 
 
 @dataclass(frozen=True)
+class ClaimsSettings:
+    merge: bool = True   # after naming, ask the model once which claims state the same thing
+
+
+@dataclass(frozen=True)
 class SourcesSettings:
     """The [sources] table: which profiles the run collects, and the folder they are read from."""
 
@@ -228,6 +233,7 @@ class RunConfig:
     link_list: LinkListSettings = field(default_factory=LinkListSettings)
     statements: tuple[StatementSpec, ...] = ()
     report: ReportSettings = field(default_factory=ReportSettings)
+    claims: ClaimsSettings = field(default_factory=ClaimsSettings)
     adapter_settings: Mapping[str, Any] = field(default_factory=dict)
     project_url: str = DEFAULT_PROJECT_URL
 
@@ -489,7 +495,7 @@ def check_link_list(path: Path, field_name: str = "link_list.path") -> None:
 # ---------------------------------------------------------------------------
 
 _TOP_LEVEL = ("run", "subject", "window", "sources", "collect", "seeds", "link_list", "statements",
-              "report", "relevance", "primary", "cited_sources", "language", "model", "adapter")
+              "report", "relevance", "primary", "cited_sources", "language", "model", "claims", "adapter")
 
 _COLLECT_INTS = {
     "max_pages_per_source": 0, "max_listing_pages_per_source": 0, "max_response_bytes": 1,
@@ -676,6 +682,11 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
     # [model] and [model.http]
     model = _model(_table(data, "model", "model"))
 
+    # [claims]
+    clt = _table(data, "claims", "claims")
+    _check_keys(clt, "claims", ("merge",))
+    claims = ClaimsSettings(merge=_bool(clt, "claims", "merge", True))
+
     # [adapter], checked by the named adapter
     adapter_settings = _table(data, "adapter", "adapter")
     problems = list(adapter.check_settings(adapter_settings))
@@ -687,7 +698,7 @@ def parse_run_config(data: Mapping[str, Any], *, base_dir: Path, adapters: Adapt
         name=name, adapter=adapter_name, topic=topic, subject=subject, window=window, sources=sources_settings,
         collect=collect, relevance=relevance, primary=primary, cited_sources=cited,
         language=language, model=model, seeds=seeds, link_list=link_list, statements=statements,
-        report=report, adapter_settings=dict(adapter_settings), project_url=project_url,
+        report=report, claims=claims, adapter_settings=dict(adapter_settings), project_url=project_url,
     )
 
 
@@ -950,6 +961,8 @@ def render_run_config(config: RunConfig) -> str:
         claim_groups_per_call=v(c.model.claim_groups_per_call), samples_per_group=v(c.model.samples_per_group),
     )
     parts = [text]
+    if c.claims != ClaimsSettings():
+        parts.append(f"\n[claims]\nmerge = {v(c.claims.merge)}\n")
     if c.model.http is not None:
         h = c.model.http
         parts.append(

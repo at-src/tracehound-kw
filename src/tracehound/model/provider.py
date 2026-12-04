@@ -406,8 +406,10 @@ def quoted_items(user: str) -> list[dict[str, Any]]:
 
 
 def neutral_answer(request: ModelRequest) -> str:
-    """The default fake answer: score 0 for every tone item, one neutral claim per group."""
+    """The default fake answer: score 0 for every tone item, one neutral claim per group, no claims merged."""
     items = quoted_items(request.user)
+    if request.request_id.startswith("claims-merge-"):
+        return json.dumps({"merge": []})
     if request.stage == "tone":
         return json.dumps({"scores": [{"id": item.get("id"), "score": 0} for item in items]})
     return json.dumps({"claims": [{"group_id": item.get("group_id"), "is_claim": True,

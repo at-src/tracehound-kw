@@ -27,6 +27,14 @@
    and one CARRIES relationship per (document, claim) are merged into the
    graph, then each claim's first date and document count are set from its
    counted carriers. The same answers give the same graph.
+5. With ``[claims] merge`` on (the default), once every group is named and two
+   or more claims exist, one more request lists every claim (key, label,
+   counted documents) and asks which state the same thing (spec
+   more-adapters, Requirement 12). Merged claims' CARRIES move to the kept
+   claim, merged Claim nodes are removed, their groups point at the kept key,
+   and the merges are kept in ``model/claims/merges.json`` with the claim keys
+   already reviewed, so a rerun asks nothing new. A twice-invalid answer
+   leaves the claims unmerged and counts as a failed claims batch.
 """
 
 from __future__ import annotations
@@ -80,6 +88,18 @@ RESPONSE_SCHEMA: dict[str, Any] = {
 
 class ValidationError(ValueError):
     """A model answer that does not meet the claims answer rules."""
+
+
+MERGES_FILE = Path("model") / "claims" / "merges.json"
+MERGE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "required": ["merge"],
+    "properties": {"merge": {"type": "array", "items": {
+        "type": "object",
+        "required": ["keep", "keys"],
+        "properties": {"keep": {"type": "string"}, "keys": {"type": "array", "items": {"type": "string"}}},
+    }}},
+}
 
 
 # ---------------------------------------------------------------------------
@@ -528,6 +548,95 @@ def apply_answers(groups: Iterable[SentenceGroup], answers: Mapping[str, ClaimAn
 
 
 # ---------------------------------------------------------------------------
+# Merging claims that state the same thing
+# ---------------------------------------------------------------------------
+
+
+def build_merge_request(rows: Sequence[Mapping[str, Any]], subject: Subject, generation: int) -> Any:
+    """One request listing every claim (key, label, counted documents), ``claims-merge-g<gen>-h<content hash>``."""
+    from tracehound.model.provider import ModelRequest, content_hash  # noqa: PLC0415
+
+    system = load_prompt("claims_merge.system")
+    template = load_prompt("claims_merge.user").rstrip("\n")
+    items = [{"key": r["key"], "label": r["label"] or "", "documents": str(int(r["documents"] or 0))}
+             for r in sorted(rows, key=lambda r: r["key"])]
+    user = template.format(subject=subject.name, block=delimit(items))
+    return ModelRequest(request_id=f"claims-merge-g{generation:04d}-h{content_hash(user)}", stage=STAGE,
+                        system=system, user=user, response_schema=MERGE_SCHEMA)
+
+
+def validate_merge_response(raw: str, keys: Iterable[str]) -> list[tuple[str, list[str]]]:
+    """Check a merge answer; returns (key to keep, keys merged into it) per set, sets with nothing to merge left out.
+
+    The answer is ``{"merge": [{"keep", "keys"}]}``; ``keys`` may hold ``keep`` or not. Every key must be one
+    of ``keys`` and appear in one set at most. Anything else raises ``ValidationError``.
+    """
+    known = set(keys)
+    try:
+        data = json.loads(raw)
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValidationError(f"answer is not JSON: {exc}") from None
+    items = data.get("merge") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        raise ValidationError('answer has no "merge" list')
+    seen: set[str] = set()
+    out: list[tuple[str, list[str]]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValidationError("a merge entry is not an object")
+        keep, members = item.get("keep"), item.get("keys")
+        if not isinstance(keep, str) or not isinstance(members, list) or not all(isinstance(k, str) for k in members):
+            raise ValidationError('a merge entry needs a "keep" key and a "keys" list of keys')
+        group = {keep, *members}
+        unknown = sorted(group - known)
+        if unknown:
+            raise ValidationError("unknown claim keys " + ", ".join(unknown))
+        twice = sorted(group & seen)
+        if twice:
+            raise ValidationError("claim keys in more than one set " + ", ".join(twice))
+        seen |= group
+        if len(group) > 1:
+            out.append((keep, sorted(group - {keep})))
+    return out
+
+
+def load_merges(run_dir: Path) -> dict[str, Any]:
+    """``model/claims/merges.json``: the merges made so far and the claim keys already reviewed for merging."""
+    path = Path(run_dir) / MERGES_FILE
+    if not path.is_file():
+        return {"merges": [], "reviewed": []}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {"merges": list(data.get("merges") or []), "reviewed": list(data.get("reviewed") or [])}
+
+
+def save_merges(run_dir: Path, data: Mapping[str, Any]) -> None:
+    path = Path(run_dir) / MERGES_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def repoint(groups: Iterable[SentenceGroup], merges: Sequence[Mapping[str, Any]]) -> list[SentenceGroup]:
+    """The groups with every merged claim key replaced by the key kept, and that claim's label, following chains."""
+    target: dict[str, str] = {}
+    label: dict[str, str] = {}
+    for m in merges:
+        label[m["keep"]] = m["keep_label"]
+        for merged in m["merged"]:
+            target[merged["key"]] = m["keep"]
+    out = []
+    for g in groups:
+        key = g.claim_key
+        if key in target:
+            seen = set()
+            while key in target and key not in seen:
+                seen.add(key)
+                key = target[key]
+            g = dataclasses.replace(g, claim_key=key, label=label.get(key, g.label))
+        out.append(g)
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Graph rows
 # ---------------------------------------------------------------------------
 
@@ -672,9 +781,21 @@ def ask(provider: Any, log: Any, request: Any) -> dict[str, ClaimAnswer] | None:
     Every attempt is logged with its prompt and input. ``AwaitingResponse``
     from the agent provider is passed on.
     """
+    group_ids = _group_ids(request)
+    return _ask(provider, log, request, lambda raw: validate_claims_response(raw, group_ids),
+                lambda answers: {"claims": [dataclasses.asdict(answers[g]) for g in sorted(answers)]})
+
+
+def ask_merge(provider: Any, log: Any, request: Any, keys: Iterable[str]) -> list[tuple[str, list[str]]] | None:
+    """The merge request, asked like ``ask``: one retry, ``None`` when both attempts fail."""
+    known = list(keys)
+    return _ask(provider, log, request, lambda raw: validate_merge_response(raw, known),
+                lambda sets: {"merge": [{"keep": k, "keys": m} for k, m in sets]})
+
+
+def _ask(provider: Any, log: Any, request: Any, check: Any, shown: Any) -> Any:
     from tracehound.model.provider import ModelCallError  # noqa: PLC0415
 
-    group_ids = _group_ids(request)
     for attempt in (1, 2):
         current = request if attempt == 1 else dataclasses.replace(request, attempt=2)
         try:
@@ -687,14 +808,14 @@ def ask(provider: Any, log: Any, request: Any) -> dict[str, ClaimAnswer] | None:
             continue
         log.record(current, response)
         try:
-            answers = validate_claims_response(response.raw_text, group_ids)
+            answers = check(response.raw_text)
         except ValidationError as exc:
             if attempt == 2:
                 log.failed(current, str(exc))
                 return None
             log.invalid(current, str(exc))
             continue
-        log.parsed(current, {"claims": [dataclasses.asdict(answers[g]) for g in sorted(answers)]})
+        log.parsed(current, shown(answers))
         return answers
     return None
 
@@ -740,26 +861,66 @@ def find_claims(config: Any, store: GraphStore, run_dir: Path, generation: int, 
                                 "requests": len(prepared.requests), "pending": listed})
 
             groups = apply_answers(prepared.update.groups, answers)
+            merges = load_merges(run_dir)
+            # Groups named into a claim merged earlier follow it, so later generations stay merged.
+            groups = repoint(groups, merges["merges"])
             claims, carries = write_claims(store, groups, generation)
+            merge_asked, merge_failed, merged_away = False, False, 0
+            new_merges: dict[str, Any] | None = None
+            if getattr(getattr(config, "claims", None), "merge", True) and not failed:
+                rows = store.read("claims_for_merge")
+                keys = [r["key"] for r in rows]
+                if len(rows) >= 2 and not set(keys) <= set(merges["reviewed"]):
+                    request = build_merge_request(rows, config.subject, generation)
+                    require_approval(provider, Plan.for_requests([request]), approved=approved, plan_only=False)
+                    merge_asked = True
+                    try:
+                        sets = ask_merge(provider, log, request, keys)
+                    except AwaitingResponse as p:
+                        raise _Pending({"sentences": len(prepared.sentences), "groups": len(prepared.update.groups),
+                                        "requests": len(prepared.requests) + 1,
+                                        "pending": [{"request_id": p.request_id,
+                                                     "prompt": Path(p.prompt_path).as_posix(),
+                                                     "response": Path(p.response_path).as_posix()}]}) from None
+                    if sets is None:
+                        merge_failed = True
+                        failed += 1
+                    else:
+                        labels = {r["key"]: r["label"] for r in rows}
+                        entries = [{"generation": generation, "keep": keep, "keep_label": labels[keep],
+                                    "merged": [{"key": k, "label": labels[k]} for k in gone]} for keep, gone in sets]
+                        gone_keys = sorted(k for _, gone in sets for k in gone)
+                        new_merges = {"merges": merges["merges"] + entries,
+                                      "reviewed": sorted(set(keys) - set(gone_keys))}
+                        if gone_keys:
+                            groups = repoint(groups, new_merges["merges"])
+                            with store.transaction():
+                                store.run("delete_claims", {"keys": gone_keys})
+                            claims, carries = write_claims(store, groups, generation)
+                        merged_away = len(gone_keys)
             # Unnamed: every group with no name, including single-document groups, which are never sent to the model.
             unnamed = sum(1 for g in groups if g.label is None)
             props: dict[str, Any] = {"claims_unnamed_groups": unnamed}
-            if prepared.requests:
+            if prepared.requests or merge_asked:
                 props |= log.usage()
                 props["claims_failed_batches"] = failed
             store.run("upsert_run", {"id": run_id, "props": props})
     except _Pending as waiting:
         return waiting.result, ExitCode.AWAITING_MODEL
     save_groups(run_dir, groups, threshold)
+    if new_merges is not None:
+        save_merges(run_dir, new_merges)
     result = {
         "sentences": len(prepared.sentences),
         "groups": len(groups),
-        "requests": len(prepared.requests),
+        "requests": len(prepared.requests) + int(merge_asked),
         "groups_named": len(answers),
         "claims": claims,
         "carries": carries,
         "unnamed_groups": unnamed,
         "failed_batches": failed,
+        "claims_merged": merged_away,
+        "merge_failed": merge_failed,
     }
     return result, ExitCode.PARTIAL if failed else ExitCode.OK
 
@@ -852,6 +1013,8 @@ def _claims_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
                                    approved=args.approve_model_calls)
         if code == ExitCode.AWAITING_MODEL:
             warnings = [f"{len(result['pending'])} claims model requests await answers from the agent"]
+        elif result.get("merge_failed"):
+            warnings = ["the claims merge request failed twice; claims stay unmerged"]
         elif result["failed_batches"]:
             warnings = [f"{result['failed_batches']} claims model batches failed; their groups stay unnamed"]
         else:
@@ -888,9 +1051,10 @@ register(Command(name="claims", help="group subject sentences and name the claim
 
 
 __all__ = [
-    "BANNED_WORDS", "GROUPS_FILE", "K_ALL", "ClaimAnswer", "ClaimDocument", "GroupUpdate", "SentenceGroup",
-    "SubjectSentence", "ValidationError", "apply_answers", "build_requests", "claim_key", "claim_rows",
+    "BANNED_WORDS", "GROUPS_FILE", "K_ALL", "MERGES_FILE", "ClaimAnswer", "ClaimDocument", "GroupUpdate",
+    "SentenceGroup", "SubjectSentence", "ValidationError", "apply_answers", "build_merge_request",
+    "build_requests", "claim_key", "claim_rows",
     "extend_groups", "extend_groups_indexed", "find_claims", "group_sentences", "group_sentences_indexed",
     "load_groups", "normalise_label", "plan_claims", "sample_for_model", "save_groups", "subject_sentences",
-    "validate_claims_response", "write_claims",
+    "validate_claims_response", "validate_merge_response", "write_claims",
 ]

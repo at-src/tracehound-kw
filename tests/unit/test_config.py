@@ -123,3 +123,18 @@ def test_trailing_newline_does_not_pass_whole_string_patterns(tmp_path):
     with pytest.raises(UsageError) as info:
         load_run_config(_write(tmp_path, text), adapters=ADAPTERS)
     assert info.value.field == "statements[0].key"
+
+
+def test_claims_merge_setting(tmp_path):
+    """[claims] merge defaults to true, false round-trips, and a non-boolean is refused naming the field
+    (spec more-adapters, Requirement 12.5)."""
+    assert load_run_config(_write(tmp_path, VALID_NEWS), adapters=ADAPTERS).claims.merge is True
+    config = load_run_config(_write(tmp_path, VALID_NEWS + "\n[claims]\nmerge = false\n"), adapters=ADAPTERS)
+    assert config.claims.merge is False
+    out = tmp_path / "out" / "run.toml"
+    out.parent.mkdir()
+    write_run_config(config, out)
+    assert load_run_config(out, adapters=ADAPTERS) == config
+    with pytest.raises(UsageError) as info:
+        load_run_config(_write(tmp_path, VALID_NEWS + '\n[claims]\nmerge = "yes"\n'), adapters=ADAPTERS)
+    assert info.value.field == "claims.merge"
