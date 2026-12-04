@@ -127,8 +127,8 @@ tracehound serve <run>                  # or open runs/<run>/report/index.html
 Trace a paper:
 
 ```sh
-tracehound init react --adapter papers --topic "How ReAct drew on earlier work" --subject ReAct --start 2000-01-01 --end 2026-12-05
-# in runs/react/run.toml: [adapter] seeds = ["arxiv:2210.03629"]
+# react.toml: copy examples/react-papers/run.toml; its [adapter] table holds seeds = ["arxiv:2210.03629"]
+tracehound init react --from-config react.toml --json
 tracehound run react --json
 ```
 
