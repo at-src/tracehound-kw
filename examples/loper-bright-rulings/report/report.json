@@ -568,6 +568,10 @@
       "status": "none recorded",
       "tokens_estimated": false
     },
+    "outlet_scope": {
+      "applies": false,
+      "status": "did not apply"
+    },
     "pagerank": {
       "agreement": [
         {
@@ -678,6 +682,1026 @@
       "status": "measured"
     }
   },
+  "related": {
+    "documents": {
+      "d-092a73a7f72df6fc": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-3a674004c73f9ddf",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-093adbac976d4505": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-83a65100bf3cd605",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-10f024158ccd8d09": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-1a585896f54da510",
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-1a585896f54da510",
+              "d-dff942cc8a03fa9c",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-ecd06001dbab0ffb",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-9145688504873310",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-dff942cc8a03fa9c",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-11fa7dc28cb67298": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-6e29ff06d1d0a853",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-8f4a00d65f991842",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-1a585896f54da510": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-ecd06001dbab0ffb",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf"
+            ],
+            "shared": 2
+          }
+        ]
+      },
+      "d-2ab95a12fc8e6c9f": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-83a65100bf3cd605",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-3a674004c73f9ddf": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-1a585896f54da510",
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-1a585896f54da510",
+              "d-4920e6380104f48e",
+              "d-dff942cc8a03fa9c",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-ecd06001dbab0ffb",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-9145688504873310",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-ecd06001dbab0ffb",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-3bbfc594873f5bb8": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-83a65100bf3cd605",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-4920e6380104f48e": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-6e29ff06d1d0a853"
+            ],
+            "id": "d-c830ea1e17422752",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-6e29ff06d1d0a853"
+            ],
+            "id": "d-ecd06001dbab0ffb",
+            "together": 1
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-6e29ff06d1d0a853": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-8f4a00d65f991842",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-83a65100bf3cd605": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-8eb97670c54696fb": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-8f4a00d65f991842": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-6e29ff06d1d0a853",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-9145688504873310": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-a0a2769816cfe587": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-6e29ff06d1d0a853",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-c830ea1e17422752": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-cc25caeb4fd002f8": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-2ab95a12fc8e6c9f",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "id": "d-3bbfc594873f5bb8",
+            "together": 1
+          }
+        ],
+        "shared_references": []
+      },
+      "d-df63a28d38184fed": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-6e29ff06d1d0a853",
+            "items": [
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-dff942cc8a03fa9c": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-ecd06001dbab0ffb",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 1
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-ecd06001dbab0ffb",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-9145688504873310"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          }
+        ]
+      },
+      "d-ecd06001dbab0ffb": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-1a585896f54da510",
+              "d-dff942cc8a03fa9c",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-10f024158ccd8d09",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-1a585896f54da510",
+              "d-4920e6380104f48e",
+              "d-dff942cc8a03fa9c",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-3a674004c73f9ddf",
+            "together": 4
+          },
+          {
+            "citing": [
+              "d-092a73a7f72df6fc",
+              "d-f462d375a5ef6a28"
+            ],
+            "id": "d-dff942cc8a03fa9c",
+            "together": 2
+          },
+          {
+            "citing": [
+              "d-11fa7dc28cb67298"
+            ],
+            "id": "d-093adbac976d4505",
+            "together": 1
+          },
+          {
+            "citing": [
+              "d-6e29ff06d1d0a853"
+            ],
+            "id": "d-4920e6380104f48e",
+            "together": 1
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-9145688504873310"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-f462d375a5ef6a28",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-10f024158ccd8d09"
+            ],
+            "shared": 1
+          },
+          {
+            "id": "d-11fa7dc28cb67298",
+            "items": [
+              "d-093adbac976d4505"
+            ],
+            "shared": 1
+          }
+        ]
+      },
+      "d-f462d375a5ef6a28": {
+        "co_cited": [],
+        "shared_references": [
+          {
+            "id": "d-092a73a7f72df6fc",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-dff942cc8a03fa9c",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-1a585896f54da510",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-dff942cc8a03fa9c",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 3
+          },
+          {
+            "id": "d-4920e6380104f48e",
+            "items": [
+              "d-3a674004c73f9ddf",
+              "d-ecd06001dbab0ffb"
+            ],
+            "shared": 2
+          },
+          {
+            "id": "d-ecd06001dbab0ffb",
+            "items": [
+              "d-10f024158ccd8d09",
+              "d-3a674004c73f9ddf"
+            ],
+            "shared": 2
+          }
+        ]
+      }
+    },
+    "params": {
+      "limit": 5
+    },
+    "queries": [
+      "shared_references",
+      "co_cited"
+    ]
+  },
   "run": {
     "adapter": "courts",
     "aliases": [
@@ -697,7 +1721,7 @@
     "domain": "courts",
     "event_date": null,
     "generation": 1,
-    "graph_sha256": "a5fc87702d4f05467474e739a7150963d25b4de0930a061dc3028eb7cabb308e",
+    "graph_sha256": "bacc1211d44f25f5f4dd7d3ae889420104e75ec49a9f6137a50718d5529463af",
     "id": "loper-bright-rulings-g0001",
     "name": "loper-bright-rulings",
     "nouns": {

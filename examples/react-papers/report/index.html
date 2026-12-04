@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>tracehound report</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the sections</a>
+<div class="strip" id="strip">
+  <div class="wrap wide strip-in">
+    <nav aria-label="Site" class="strip-nav"><a href="index.html" aria-current="page">Report</a><span class="strip-sep" aria-hidden="true">/</span><a href="#claim">Citation graph</a><span class="strip-sep strip-hide" aria-hidden="true">/</span><a class="strip-hide" href="#network">Network</a><span class="strip-sep strip-hide" aria-hidden="true">/</span><a class="strip-hide" href="#stories">Every <span data-noun="d1">story</span></a><span class="strip-sep strip-hide" aria-hidden="true">/</span><a class="strip-hide" href="summary.html">Full text report</a><span class="strip-sep strip-hide" aria-hidden="true">/</span><a class="strip-hide" href="explorer.html" title="Runs live Cypher on this run's graph. Open it from the address that tracehound serve prints.">Cypher explorer</a></nav>
+    <div class="search" id="search" role="search">
+      <button type="button" class="search-open" id="search-open" aria-label="Search claims, sources and documents" aria-controls="search-box" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg></button>
+      <div class="search-box" id="search-box">
+        <svg class="search-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6 17 17"/></svg>
+        <label for="sq" class="sr-only">Search claims, sources and headlines</label>
+        <input id="sq" type="text" role="combobox" aria-expanded="false" aria-controls="sq-list" aria-autocomplete="list" aria-haspopup="listbox" aria-describedby="sq-hint" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search claims, sources, headlines">
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <button type="button" class="search-close" id="search-close">Close</button>
+        <span id="sq-hint" class="sr-only">Type to search. Use the arrow keys to move through results and Enter to open one. Press slash to jump here.</span>
+      </div>
+      <div class="search-pop" id="sq-pop" hidden>
+        <div id="sq-list" role="listbox" aria-label="Search results"></div>
+        <p class="search-status" id="sq-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <span id="strip-window" class="strip-window"></span>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap wide hero-head">
+    <svg class="hero-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="5" y="9" width="26" height="20" rx="1.5" class="hm-paper"/><path d="M9 14h18M9 18h12M9 22h15" class="hm-line"/><circle cx="27" cy="25" r="10" class="hm-lens"/><path d="M34.2 32.2 42 40" class="hm-handle"/></svg>
+    <div>
+      <h1 id="title">tracehound report</h1>
+      <p class="subtitle" id="subtitle"></p>
+    </div>
+  </div>
+  <section class="hero-graph" id="claim" aria-labelledby="h-claim">
+    <div class="wrap wide">
+      <div class="claim-layout">
+        <div class="cb skel" id="claim-browser">
+          <p class="cb-h" id="h-claim">Follow a claim</p>
+          <p class="cb-cols" aria-hidden="true"><span>Date</span><span>Seed</span><span>Count</span><span>Credit</span><span>Per day</span></p>
+          <div class="cb-list" id="cb-list" role="listbox" aria-labelledby="h-claim">
+            <div class="skel-row" aria-hidden="true"></div><div class="skel-row" aria-hidden="true"></div><div class="skel-row" aria-hidden="true"></div><div class="skel-row" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-head">
+            <h2 class="claim-title" id="claim-title"></h2>
+            <p class="claim-line" id="claim-line"></p>
+            <ul class="claim-chips" id="claim-chips" aria-label="Claim totals"></ul>
+          </div>
+          <div class="stage-bar">
+            <div class="seg" role="group" aria-label="View" id="claim-view"><button type="button" aria-pressed="true">Timeline</button><button type="button" aria-pressed="false">Spread tree</button></div>
+            <div class="tree-tools" id="tree-tools"></div>
+          </div>
+          <div class="stage-grid">
+            <div class="stage-main">
+              <div class="graph-box skel" id="claim-chart" aria-busy="true"><span class="sr-only">Loading the citation graph</span><div class="skel-cols" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+              <ul class="legend" id="claim-legend" aria-label="Key"></ul>
+            </div>
+            <aside class="panel" id="panel-claim" aria-live="polite" aria-label="Details"><div class="skel-panel" aria-hidden="true"></div></aside>
+          </div>
+          <details class="data-table"><summary>More on this claim</summary><div class="claim-sum" id="claim-sum"></div></details>
+          <details class="data-table" id="adopt-details"><summary>Adoption order as a table</summary><div class="table-scroll"><table class="data" id="adopt-table"></table></div></details>
+        </div>
+      </div>
+      <div class="hero-totals">
+        <ul class="totals" id="totals" aria-label="Totals"></ul>
+        <ul class="totals g-totals" id="g-totals" aria-label="Citation totals"></ul>
+      </div>
+    </div>
+  </section>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="block" id="network" aria-labelledby="h-network">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">01</span><h2 id="h-network">The source network</h2><p class="sec-dek">Arrows run from the citing source to the source it cited. Hover or select a source to see its ties.</p></div>
+      <div class="controls net-controls">
+        <div class="ctl"><span class="ctl-l" id="l-net-region">Show</span><div class="seg" role="group" aria-labelledby="l-net-region" id="net-region"></div></div>
+        <div class="ctl"><span class="ctl-l" id="l-net-edges">Arrows</span><div class="seg" role="group" aria-labelledby="l-net-edges" id="net-edges"></div></div>
+      </div>
+      <ul class="legend" aria-label="Key">
+        <li><span class="sw" style="background:var(--fill-1)"></span><span data-region="US">US</span>, in the run</li>
+        <li><span class="sw" style="background:var(--fill-2)"></span><span data-region="Europe">Europe</span>, in the run</li>
+        <li><span class="sw sw-hollow"></span>Source outside the run</li>
+        <li><span class="sw sw-doc"></span>Primary document</li>
+        <li><span class="sw line"></span>Thicker arrow, more citing documents</li>
+      </ul>
+      <div class="explore-grid">
+        <div class="graph-scroll skel" id="net-chart" tabindex="0" role="region" aria-label="Source network. Scrolls sideways on small screens."></div>
+        <aside class="panel" id="panel-net" aria-live="polite" aria-label="Source details"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="findings" aria-labelledby="h-findings">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">02</span><h2 id="h-findings">Headline findings</h2><p class="sec-dek">Each figure comes from a saved query over the run's graph and states its base.</p></div>
+      <ol class="findings" id="findings-list"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="facts" aria-labelledby="h-facts">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">03</span><h2 id="h-facts">Fact or allegation</h2><p class="sec-dek">How headlines and text carried each claim: stated as fact, attributed or hedged, denied, or used as a label.</p></div>
+      <ul class="totals fa-totals" id="fa-totals"></ul>
+      <div class="two-col fa-top">
+        <div>
+          <h3>Headlines, by claim</h3>
+          <p class="chart-sub">Each headline that carries the claim, by how it carries it.</p>
+          <ul class="legend" id="fa-legend" aria-label="Key"></ul>
+          <ul class="stacks" id="fa-claims"></ul>
+        </div>
+        <div>
+          <h3>Caveats next to the claim</h3>
+          <p class="chart-sub" id="fa-cav-sub"></p>
+          <ul class="hbars wide-val" id="fa-caveats"></ul>
+          <p class="note" id="fa-statements"></p>
+        </div>
+      </div>
+      <h3 class="fa-h">Source by source</h3>
+      <p class="chart-sub" id="fa-outlet-sub"></p>
+      <div class="table-scroll"><table class="data" id="fa-outlets"></table></div>
+      <div class="two-col fa-loaded">
+        <div><h3>Loaded words, by source</h3><p class="chart-sub" id="fa-lo-sub"></p><ul class="hbars" id="fa-lex-outlet"></ul></div>
+        <div><h3>Loaded words, by format</h3><p class="chart-sub">Per 1,000 words of text.</p><ul class="hbars" id="fa-lex-format"></ul>
+          <h3 class="fa-h">Unnamed sources</h3><p class="note" id="fa-anon"></p></div>
+      </div>
+      <p class="muted small fa-valid" id="fa-valid"></p>
+    </div>
+  </section>
+
+  <section class="block" id="timeline" aria-labelledby="h-timeline">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">04</span><h2 id="h-timeline">How the story unfolded</h2><p class="sec-dek">Each claim in the order it first appeared, and the sources that carried it first.</p></div>
+      <ol class="timeline" id="timeline-list"></ol>
+    </div>
+  </section>
+
+  <section class="block" id="volume" aria-labelledby="h-volume">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">05</span><h2 id="h-volume">Day by day</h2><p class="sec-dek">Documents each day, and their mean tone toward the subject.</p></div>
+      <div class="charts-2">
+        <div>
+          <p class="chart-title">Documents per day, by region</p>
+          <ul class="legend"><li><span class="sw bar-us-sw" style="background:var(--fill-1)"></span><span data-region="US">US</span></li><li><span class="sw" style="background:var(--fill-2)"></span><span data-region="Europe">Europe</span></li><li><span class="sw dash"></span>Event date</li></ul>
+          <div class="chart-box" id="chart-volume"></div>
+        </div>
+        <div>
+          <p class="chart-title">Mean tone per day</p>
+          <p class="chart-sub">&minus;2 is strongly negative toward the subject, 0 neutral, +2 strongly positive. Days with nothing rated are blank.</p>
+          <div class="chart-box" id="chart-score"></div>
+        </div>
+      </div>
+      <details class="data-table"><summary>Show the daily numbers as a table</summary><div class="table-scroll"><table class="data" id="daily-table"></table></div></details>
+    </div>
+  </section>
+
+  <section class="block" id="outlets" aria-labelledby="h-outlets">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">06</span><h2 id="h-outlets">Source by source</h2><p class="sec-dek">Sort by any column. Completeness says how much of what was found was read.</p></div>
+      <div class="controls"><div class="seg" role="group" aria-label="Region" id="outlet-region"></div></div>
+      <div class="table-scroll cards"><table class="data cards" id="outlet-table"></table></div>
+    </div>
+  </section>
+
+  <section class="block" id="topics" aria-labelledby="h-topics">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">07</span><h2 id="h-topics">Topics and framing</h2></div>
+      <div class="two-col">
+        <div><h3>By topic</h3><ul class="hbars" id="topic-bars"></ul></div>
+        <div id="framing"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="compare" aria-labelledby="h-compare">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">08</span><h2 id="h-compare">Before and after, here and there</h2><p class="sec-dek">Before and after the run's event date, and by region group.</p></div>
+      <div class="compare">
+        <div><h3>Before and after the event date</h3><div class="vs" id="vs-election"></div><p class="note" id="note-election"></p></div>
+        <div><h3>By region</h3><div class="vs" id="vs-region"></div><p class="note" id="note-region"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="ranks" aria-labelledby="h-ranks">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">09</span><h2 id="h-ranks">Rankings</h2><p class="sec-dek">Which sources and documents the rest leaned on most, by PageRank over the citation graph. Source scores add up to 1.</p></div>
+      <div class="two-col">
+        <div>
+          <h3>Sources by PageRank</h3>
+          <div class="controls"><div class="seg" role="group" aria-label="Source type" id="rank-kind"></div></div>
+          <div class="table-scroll"><table class="data" id="rank-outlets"></table></div>
+        </div>
+        <div>
+          <h3>Documents by PageRank</h3>
+          <p class="chart-sub">Top 30. Select one to open it in the graph.</p>
+          <div class="table-scroll"><table class="data" id="rank-stories"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="g-method" aria-labelledby="h-g-method">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">10</span><h2 id="h-g-method">How the graph was built</h2></div>
+      <div class="method" id="g-method-text"></div>
+      <h3>Limits</h3>
+      <ul class="limits" id="g-limits"></ul>
+    </div>
+  </section>
+
+  <section class="block" id="stories" aria-labelledby="h-stories">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">11</span><h2 id="h-stories">Every <span data-noun="d1">story</span></h2><p class="sec-dek">Each headline links to the original. The score is the median of three independent raters.</p></div>
+      <div class="controls" id="story-controls">
+        <label class="wide">Filter headlines<input type="search" id="q" placeholder="Headline, summary or source" autocomplete="off"></label>
+        <label>Source<select id="f-outlet"></select></label>
+        <label>Region<select id="f-region"></select></label>
+        <label>Claim<select id="f-topic"></select></label>
+        <label>Type<select id="f-type"></select></label>
+        <label>Score<select id="f-score"></select></label>
+        <label>Sort<select id="f-sort"></select></label>
+      </div>
+      <p class="scale-key" id="story-count" aria-live="polite"></p>
+      <ol class="stories" id="story-list"></ol>
+      <div class="pager"><button type="button" id="prev">Previous</button><span id="page-info" class="mono"></span><button type="button" id="next">Next</button></div>
+    </div>
+  </section>
+
+  <section class="block" id="method" aria-labelledby="h-method">
+    <div class="wrap">
+      <div class="sec-head"><span class="sec-no">12</span><h2 id="h-method">Method and limits</h2></div>
+      <div class="method" id="method-text"></div>
+      <h3>Limits</h3>
+      <ul class="limits" id="limits"></ul>
+      <p class="muted" id="generated"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p>Made with tracehound. Headlines, summaries and figures from the run's graph; every figure comes from a saved query. The <a href="summary.html">full text report</a> lists every finding with its base.</p>
+  </div>
+</footer>
+<div class="tooltip" id="tip" role="tooltip"></div>
+<script src="site-data.js"></script>
+<script src="site.js" defer></script>
+<script src="language.js" defer></script>
+<script src="explore.js" defer></script>
+<script src="search.js" defer></script>
+</body>
+</html>

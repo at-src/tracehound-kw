@@ -1628,7 +1628,7 @@
         "id": "wikipedia_en",
         "kind": "in_corpus",
         "label": "English Wikipedia",
-        "pagerank": 0.05807577426042158,
+        "pagerank": 0.058075774260421584,
         "region": "global",
         "x": 578.1,
         "y": 351.8
@@ -1762,6 +1762,10 @@
       "status": "none recorded",
       "tokens_estimated": false
     },
+    "outlet_scope": {
+      "applies": false,
+      "status": "did not apply"
+    },
     "pagerank": {
       "agreement": [
         {
@@ -1874,6 +1878,577 @@
       "status": "measured"
     }
   },
+  "related": {
+    "documents": {
+      "d-34c4c8ee90c46400": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-5642ba2e1e7d79b9",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-87513bde3fb61151",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-c90ebf9172b1d56e",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-d4cb8d9a1246b5f7",
+            "together": 3
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-5642ba2e1e7d79b9",
+            "items": [
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_newsroom_cisco_com",
+              "site_newyorker_com",
+              "site_nytimes_com",
+              "site_openaccess_thecvf_com",
+              "site_openai_com",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_research_google",
+              "site_scixplorer_org",
+              "site_searchengineland_com",
+              "site_technologyreview_com",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 20
+          },
+          {
+            "id": "d-d4cb8d9a1246b5f7",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_openai_com",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 13
+          },
+          {
+            "id": "d-87513bde3fb61151",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org"
+            ],
+            "shared": 9
+          },
+          {
+            "id": "d-c90ebf9172b1d56e",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_search_worldcat_org",
+              "site_searchengineland_com",
+              "site_web_archive_org"
+            ],
+            "shared": 9
+          }
+        ]
+      },
+      "d-5642ba2e1e7d79b9": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-34c4c8ee90c46400",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-87513bde3fb61151",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-c90ebf9172b1d56e",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-d4cb8d9a1246b5f7",
+            "together": 3
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-34c4c8ee90c46400",
+            "items": [
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_newsroom_cisco_com",
+              "site_newyorker_com",
+              "site_nytimes_com",
+              "site_openaccess_thecvf_com",
+              "site_openai_com",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_research_google",
+              "site_scixplorer_org",
+              "site_searchengineland_com",
+              "site_technologyreview_com",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 20
+          },
+          {
+            "id": "d-d4cb8d9a1246b5f7",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "site_arxiv_org",
+              "site_crfm_stanford_edu",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_openai_com",
+              "site_papers_neurips_cc",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 15
+          },
+          {
+            "id": "d-c90ebf9172b1d56e",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_aclweb_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_huggingface_co",
+              "site_searchengineland_com",
+              "site_web_archive_org"
+            ],
+            "shared": 11
+          },
+          {
+            "id": "d-87513bde3fb61151",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org"
+            ],
+            "shared": 10
+          }
+        ]
+      },
+      "d-87513bde3fb61151": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-34c4c8ee90c46400",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-5642ba2e1e7d79b9",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-c90ebf9172b1d56e",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-d4cb8d9a1246b5f7",
+            "together": 3
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-d4cb8d9a1246b5f7",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org",
+              "site_unite_ai"
+            ],
+            "shared": 12
+          },
+          {
+            "id": "d-5642ba2e1e7d79b9",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org"
+            ],
+            "shared": 10
+          },
+          {
+            "id": "d-34c4c8ee90c46400",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "d-d4cb8d9a1246b5f7",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org"
+            ],
+            "shared": 9
+          },
+          {
+            "id": "d-c90ebf9172b1d56e",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-d4cb8d9a1246b5f7",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_search_worldcat_org"
+            ],
+            "shared": 8
+          }
+        ]
+      },
+      "d-c90ebf9172b1d56e": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-34c4c8ee90c46400",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-5642ba2e1e7d79b9",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-d4cb8d9a1246b5f7"
+            ],
+            "id": "d-87513bde3fb61151",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151"
+            ],
+            "id": "d-d4cb8d9a1246b5f7",
+            "together": 3
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-5642ba2e1e7d79b9",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_aclweb_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_huggingface_co",
+              "site_searchengineland_com",
+              "site_web_archive_org"
+            ],
+            "shared": 11
+          },
+          {
+            "id": "d-34c4c8ee90c46400",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-d4cb8d9a1246b5f7",
+              "site_aclanthology_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_search_worldcat_org",
+              "site_searchengineland_com",
+              "site_web_archive_org"
+            ],
+            "shared": 9
+          },
+          {
+            "id": "d-87513bde3fb61151",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-d4cb8d9a1246b5f7",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_github_com",
+              "site_search_worldcat_org"
+            ],
+            "shared": 8
+          },
+          {
+            "id": "d-d4cb8d9a1246b5f7",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_search_worldcat_org",
+              "site_web_archive_org"
+            ],
+            "shared": 8
+          }
+        ]
+      },
+      "d-d4cb8d9a1246b5f7": {
+        "co_cited": [
+          {
+            "citing": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-34c4c8ee90c46400",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-5642ba2e1e7d79b9",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e"
+            ],
+            "id": "d-87513bde3fb61151",
+            "together": 3
+          },
+          {
+            "citing": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151"
+            ],
+            "id": "d-c90ebf9172b1d56e",
+            "together": 3
+          }
+        ],
+        "shared_references": [
+          {
+            "id": "d-5642ba2e1e7d79b9",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "site_arxiv_org",
+              "site_crfm_stanford_edu",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_openai_com",
+              "site_papers_neurips_cc",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 15
+          },
+          {
+            "id": "d-34c4c8ee90c46400",
+            "items": [
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "d-c90ebf9172b1d56e",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_ncbi_nlm_nih_gov",
+              "site_openai_com",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org",
+              "site_web_archive_org",
+              "site_wired_com"
+            ],
+            "shared": 13
+          },
+          {
+            "id": "d-87513bde3fb61151",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-c90ebf9172b1d56e",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_proceedings_mlr_press",
+              "site_proceedings_neurips_cc",
+              "site_pubmed_ncbi_nlm_nih_gov",
+              "site_scixplorer_org",
+              "site_search_worldcat_org",
+              "site_unite_ai"
+            ],
+            "shared": 12
+          },
+          {
+            "id": "d-c90ebf9172b1d56e",
+            "items": [
+              "d-34c4c8ee90c46400",
+              "d-5642ba2e1e7d79b9",
+              "d-87513bde3fb61151",
+              "site_api_semanticscholar_org",
+              "site_arxiv_org",
+              "site_doi_org",
+              "site_search_worldcat_org",
+              "site_web_archive_org"
+            ],
+            "shared": 8
+          }
+        ]
+      }
+    },
+    "params": {
+      "limit": 5
+    },
+    "queries": [
+      "shared_references",
+      "co_cited"
+    ]
+  },
   "run": {
     "adapter": "wiki",
     "aliases": [
@@ -1893,7 +2468,7 @@
     "domain": "wiki",
     "event_date": null,
     "generation": 1,
-    "graph_sha256": "48a754613a4c188b726d5f2fd13d8c5920180c1262fa65d726010ef9f2a53539",
+    "graph_sha256": "cf0f59094955092e10597824650eede65cb7227fb33f5ce7bcdfaae31d2d70ce",
     "id": "transformer-wiki-g0001",
     "name": "transformer-wiki",
     "nouns": {
