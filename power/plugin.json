@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tracehound",
+  "version": "0.1.0",
+  "description": "Traces a claim through dated documents that cite each other: from one link it finds where the claim came from, who carried it first, how far it spread and which sources the coverage leans on, and writes a graph and an offline report.",
+  "author": { "name": "tracehound" },
+  "keywords": ["trace a claim", "where did this story come from", "who reported it first", "citation graph", "news coverage", "arxiv citations", "pagerank", "relate", "provenance"],
+  "license": "MIT"
+}

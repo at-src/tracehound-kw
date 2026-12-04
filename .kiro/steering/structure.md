@@ -78,6 +78,7 @@ tracehound/
 │   └── skill/              # agent skill files shipped in the package
 ├── sources/                # one profile file per source (default profiles folder; `--sources-dir` names another)
 ├── examples/               # finished example reports with their .rl graphs
+├── power/                  # the agent workflow packaged as a Kiro Power
 ├── tests/
 │   ├── conftest.py         # blocks sockets to any host other than 127.0.0.1
 │   ├── unit/               # mirrors the package layout
