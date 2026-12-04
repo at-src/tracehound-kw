@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | `collect` | Reads each source's own news sitemaps, sitemaps, feeds and archive pages, or a public API. Follows robots.txt and AI-use opt-outs, rate-limits per host, and records every page it could not read and why. Removes wire copies and duplicates. |
 | `cite` | Finds citations without a model: links inside the article body, and attribution phrases such as "according to" matched against source names. App, share, shortener and search links are dropped. For papers, it reads reference lists and asks Semantic Scholar why each reference is cited: background, methodology or result. |
-| `claims` | Groups the sentences that mention the subject by meaning, using Relate's vector index, and asks the agent's model to name each group. A second short request merges groups that state the same thing. |
+| `claims` | Groups the sentences that mention the subject with local hashed embeddings in Relate's vector index (no model, no network), and asks the agent's model to name each group. A second short request merges groups that state the same thing. |
 | `resolve` | Turns "according to Outlet X" into a citation of Outlet X's earliest story that carries the same claim. |
 | `tone` | Three independent raters score each headline and summary from −2 to +2. The median and the raters' agreement are published. |
 | `language` | Rules, checked against hand labels, find whether a claim is stated as fact or attributed, loaded words and unnamed sources. |
@@ -96,6 +96,65 @@ tracehound reads the page, takes the topic from its headline, sets the window fr
 
 Every page works on a phone and in dark mode.
 
+## The code
+
+### The graph (`src/tracehound/graph/`)
+
+- `interface.py`: the store interface, the only way any module touches the database. Callers name a query; they never pass Cypher text.
+- `relate_store.py`: the Relate implementation and the only module that imports `relate`. Writes go in batches of 500 rows, each in its own transaction.
+- `queries/`: 112 saved queries, one `.cypher` file each, with a header naming what it returns, its parameters and whether it reads or writes. Reach and upstream use quantified path patterns (`-[:CITES]->{1,6}`), shortest paths use `SHORTEST`, related documents and co-citation are single pattern matches, and PageRank runs as iterative `SET` updates.
+
+### Collection (`src/tracehound/collect/`)
+
+- `fetch.py`: the polite fetcher. One honest user agent, robots.txt, per-host rate limits, back-off on 429 and 503 bounded by the user's `max_wait_seconds`, size and redirect caps, and a disk cache per run. A response cut off mid-body is a failed read, not a crash.
+- `listings.py`: readers for news sitemaps, sitemap indexes, RSS and Atom feeds and HTML listing pages.
+- `autoprofile.py`: builds a source profile for an unknown outlet from robots.txt, `Sitemap:` lines, feed links and the standard news sitemap paths. It refuses an outlet whose robots.txt disallows the homepage or that reserves AI use in a robots.txt comment, `ai.txt` or `tdmrep.json`.
+- `extract_html.py`: trafilatura for text, links and metadata; only links inside the article body are kept.
+- `dedup.py`, `relevance.py`: canonical URLs, wire copies and re-posts collapsed into one document; word-bounded subject mentions, aliases and keywords.
+- `primary.py`: filings, statements and official pages that coverage cites, kept as primary documents and never crawled.
+- `completeness.py`: the per-source record of what was listed, read in full, read in part, skipped and why.
+- `wayback.py`: the opt-in archive fallback, for pages that robots.txt allows but that could not be read directly.
+
+### Adapters (`src/tracehound/adapters/`)
+
+Everything domain-specific sits behind `base.py`: discovery, extraction, citations, document types and which analyses apply. The core never imports an adapter. Adapters register under the `tracehound.adapters` entry-point group.
+
+- `news.py`, `news_seeds.py`: outlets and their own listings; links and "according to" credits; the seed's upstream walk.
+- `papers.py`: OpenAlex works and reference lists; co-citation ranking with a recency weight; citation purpose from Semantic Scholar.
+- `courts.py`: CourtListener opinions and the opinions they cite, with the user's token.
+- `wiki.py`: Wikipedia articles, dated by page creation, and their references.
+- `files.py`: any dated documents that cite each other, from `documents.jsonl` and `sources.jsonl`, with optional imported claims and tone.
+
+### Analysis (`src/tracehound/analyse/`)
+
+- `citations.py`, `cite_stage.py`: citations into `CITES` relationships, one per citing document, target and kind, with a flag when the cited document is dated later.
+- `claims.py`, `embed.py`: sentence grouping with BLAKE2b-hashed word and bigram vectors, the naming requests, and the merge request for claims that state the same thing.
+- `resolve.py`: a credit becomes a citation of the credited source's earliest document carrying the same claim, dated no later than the citing one.
+- `tone.py`: three raters per batch, items shuffled per rater, median and exact and within-one agreement.
+- `language.py`, `review.py`: framing and loaded-word rules from short shipped word lists, and their scoring against hand labels.
+- `rank.py`: PageRank by Cypher iteration, four variants (damping 0.85, 0.5, 0.95 and unweighted) compared by Spearman rank correlation.
+- `trace.py`, `search.py`: one document's upstream, downstream, reach and shortest path; full-text and vector search through Relate's indexes.
+
+### Model steps (`src/tracehound/model/`)
+
+- `provider.py`: three providers. `agent` writes each request as `prompt.txt` and `input.json` and exits with code 3 until the user's agent writes `response.txt`; an OpenAI-compatible HTTP provider for direct use, only after the user approves the planned calls; and a fake for tests.
+- `delimit.py`: fetched text is wrapped once in quoted-data markers before it enters a prompt.
+- `log.py`: every call's prompt, input, raw answer, parsed result and usage, kept in the run folder.
+
+### The report (`src/tracehound/report/`)
+
+- `export.py`, `findings.py`: `report.json` and `graph.json` from saved queries only, byte-identical for the same graph, with the graph file's SHA-256; headline findings chosen by rules, each stating its base.
+- `site_data.py`, `layout.py`: the interactive page's data; a seeded force layout for the source network.
+- `build.py`, `site/`: the static site in plain HTML, CSS and JavaScript, with text inserted only through `textContent`.
+- `explorer.py`, `wasm.py`, `serve.py`: the browser Cypher explorer on Relate's WebAssembly build, and a local server for it.
+- `diff.py`: what changed between generations.
+
+### Runs (`src/tracehound/`)
+
+- `cli.py`: every subcommand, `--json` output and fixed exit codes.
+- `runs.py`, `update.py`: generations and snapshots; `update` collects only what is new.
+- `seedtrace.py`: `trace <url>`.
+- `compare.py`: runs side by side, with figures marked when their rubrics differ.
 ## Examples
 
 Each folder in `examples/` holds the run's `.rl` graph, its configuration and the finished report. Open `report/index.html`.
