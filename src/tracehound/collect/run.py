@@ -37,8 +37,8 @@ from typing import Any
 from tracehound.adapters.base import Unreadable
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.collect import link_list as ll
-from tracehound.collect.autoprofile import AUTO_KIND, AutoProfileResult, build_profile, linked_domains, \
-    profile_key, profile_toml
+from tracehound.collect.autoprofile import AUTO_DOMAIN, AUTO_KIND, AutoProfileResult, build_profile, \
+    linked_domains, profile_key, profile_toml
 from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_rows, load_records, merge_records, \
     method_dict, save_records
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
@@ -66,7 +66,7 @@ LINK_LIST_SCOPE = "link_list"
 SeedReader = Callable[..., "tuple[list[Any], list[dict[str, Any]], bool]"]
 SEEDS_PROFILE_KEY = "seeds"
 SITE_KIND = "site"
-DOMAIN_NEWS = "news"   # automatic profiles are built only for runs of the adapter with this domain
+DOMAIN_NEWS = AUTO_DOMAIN
 
 
 @dataclass(frozen=True)

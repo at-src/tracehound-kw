@@ -42,6 +42,7 @@ REFUSE_ROBOTS = "robots"
 REFUSE_AI = "ai_reservation"
 REFUSE_NO_LISTING = "no_listing"
 AUTO_KIND = "newspaper"
+AUTO_DOMAIN = "news"   # automatic profiles are built only for runs of the adapter with this domain
 NEWS_SITEMAP_PATHS = ("/news-sitemap.xml", "/sitemap_news.xml")
 FEED_TYPES = ("application/rss+xml", "application/atom+xml")
 KEY_MAX = 32
@@ -434,6 +435,6 @@ def linked_domains(documents: Iterable[tuple[str, Sequence[str]]], profile_domai
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
 
 
-__all__ = ["AutoProfileResult", "CDN_LABELS", "DENYLIST", "REFUSE_AI", "REFUSE_NO_LISTING", "REFUSE_ROBOTS",
+__all__ = ["AUTO_DOMAIN", "AutoProfileResult", "CDN_LABELS", "DENYLIST", "REFUSE_AI", "REFUSE_NO_LISTING", "REFUSE_ROBOTS",
            "build_profile", "covered", "denied", "linked_domains", "normal_domain", "profile_key", "profile_toml",
            "reserves_ai_use", "same_site", "site_name"]
