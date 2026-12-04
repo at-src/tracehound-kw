@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import re
+import http.client
 import socket
 import threading
 import time
@@ -186,7 +187,7 @@ class UrllibTransport:
         except urllib.error.HTTPError as exc:
             try:
                 body, truncated = _read_capped(exc, max_bytes)
-            except (OSError, socket.timeout):
+            except (OSError, socket.timeout, http.client.HTTPException):
                 body, truncated = b"", False
             finally:
                 exc.close()
@@ -201,8 +202,9 @@ class UrllibTransport:
             if isinstance(exc.reason, (socket.timeout, TimeoutError)):
                 raise TransportTimeout(str(exc.reason) or "timed out") from None
             raise TransportError(str(exc.reason)) from None
-        except (OSError, ValueError) as exc:
-            raise TransportError(str(exc)) from None
+        except (OSError, ValueError, http.client.HTTPException) as exc:
+            # A connection cut mid-body (IncompleteRead) or a malformed response is a failed read, not a crash.
+            raise TransportError(f"{type(exc).__name__}: {exc}") from None
 
 
 def _lower_headers(headers: Mapping[str, str]) -> dict[str, str]:
