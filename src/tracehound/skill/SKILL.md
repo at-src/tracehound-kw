@@ -32,6 +32,10 @@ Adapters connect it to kinds of data: `news` (outlets' own sitemaps and feeds), 
 
 ## Start a run
 
+The simplest way to start a news trace is from one link: `tracehound trace <story url> --json`. It reads the story, names the run after its domain and date, takes the headline as the topic and subject (override with `--subject`, `--alias`, `--name`, `--start` and `--end`), sets the window from 7 days before the story to today, uses every outlet in the registry, and then does what `tracehound run` does. `result.subject` shows the subject it used. The other form, `tracehound trace <run> --id <id>`, traces one document in an existing run (see below).
+
+For full control, create the run yourself:
+
 ```
 tracehound adapters --json                     # news, papers, courts, wiki, files
 tracehound sources --check --json              # profiles in ./sources

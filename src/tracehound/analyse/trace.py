@@ -20,6 +20,9 @@ looked up by canonical URL or as a collapsed copy's URL (as given or
 canonical), so seed URLs and copy URLs find their document. An unknown id or
 URL exits USAGE naming it, and the graph is never written. A graph held by
 another process exits LOCKED.
+
+When the first argument is an http(s) URL, ``trace`` instead starts a news
+trace from that link: see ``tracehound.seedtrace``.
 """
 
 from __future__ import annotations
@@ -124,10 +127,30 @@ def trace_text(result: Mapping[str, Any]) -> str:
 
 
 def _trace_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
-    """``tracehound trace <run>`` (Requirements 1.10, 1.16, 12.5, 18.1-18.11, 46.7)."""
+    """``tracehound trace <url>`` starts a news trace from one link (``tracehound.seedtrace``); ``tracehound trace
+    <run>`` traces one document of an existing run (Requirements 1.10, 1.16, 11.1, 11.7, 12.5, 18.1-18.11, 46.7)."""
+    from tracehound import seedtrace  # noqa: PLC0415
+
+    if seedtrace.is_seed_url(args.run):
+        return seedtrace.trace_url(args, ctx)
+    return _trace_document_handler(args, ctx)
+
+
+def _trace_document_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
+    """``tracehound trace <run> (--id ID | --url URL)``."""
     from tracehound.graph.interface import open_store  # noqa: PLC0415
     from tracehound.runs import check_run_name, graph_path, read_manifest  # noqa: PLC0415
+    from tracehound.seedtrace import SEED_OPTIONS  # noqa: PLC0415
 
+    for option, default in SEED_OPTIONS.items():
+        if getattr(args, option, default) != default:
+            flag = "--" + option.replace("_", "-")
+            raise UsageError(f"tracehound trace: {flag} is for trace <url>, not for tracing a document in a run",
+                             code="usage.arguments", field=option)
+    if args.id is None and args.url is None:
+        raise UsageError("tracehound trace: one of the arguments --id --url is required", code="usage.arguments")
+    if args.id is not None and args.url is not None:
+        raise UsageError("tracehound trace: argument --url: not allowed with argument --id", code="usage.arguments")
     if args.limit < 0:
         raise UsageError("--limit must be a whole number of at least 0", code="usage.arguments", field="limit")
     run_dir = Path(ctx.runs_dir) / check_run_name(args.run)
@@ -153,17 +176,22 @@ def _trace_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
 
 
 def _configure_trace(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("run", help="run name")
-    which = parser.add_mutually_exclusive_group(required=True)
+    from tracehound.seedtrace import add_seed_options  # noqa: PLC0415
+
+    parser.add_argument("run", metavar="RUN_OR_URL",
+                        help="run name (trace a document in that run) or a story URL (start a news trace from it)")
+    which = parser.add_argument_group("trace <run> (one document in an existing run; give --id or --url)")
     which.add_argument("--id", default=None, help="id of the document to trace")
     which.add_argument("--url", default=None, help="URL of the document to trace (canonical, copy or seed URL)")
-    parser.add_argument("--to", default=None, metavar="ID_OR_KEY",
-                        help="also find a shortest citation path to this document id or source key")
-    parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT, metavar="N",
-                        help=f"list at most N upstream and N downstream rows (default {DEFAULT_LIMIT})")
+    which.add_argument("--to", default=None, metavar="ID_OR_KEY",
+                       help="also find a shortest citation path to this document id or source key")
+    which.add_argument("--limit", type=int, default=DEFAULT_LIMIT, metavar="N",
+                       help=f"list at most N upstream and N downstream rows (default {DEFAULT_LIMIT})")
+    add_seed_options(parser)
 
 
-register(Command(name="trace", help="show a document's upstream and downstream citations, its reach and a shortest path",
+register(Command(name="trace", help="start a news trace from a story URL, or show a document's upstream and "
+                                    "downstream citations, its reach and a shortest path",
                  configure=_configure_trace, handler=_trace_handler))
 
 
