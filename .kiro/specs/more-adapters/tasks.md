@@ -103,8 +103,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     - _Requirements: 11.3_
   - [x] 13.2 Repair the registry profiles that list nothing (USA Today, the Washington Post, ABC News)
     - _Requirements: 11.6_
-- [ ] 14. Relevance options on trace
-  - [ ] 14.1 Add `--keyword` and `--prefilter` / `--no-prefilter` to `trace`, report prefilter skips, and add subject and alias guidance to the agent skill
+- [x] 14. Relevance options on trace
+  - [x] 14.1 Add `--keyword` and `--prefilter` / `--no-prefilter` to `trace`, report prefilter skips, and add subject and alias guidance to the agent skill
     - _Requirements: 11.1, 11.8_
 ## Notes
 
