@@ -1,0 +1,15 @@
+key = "cnbc_com"
+name = "CNBC"
+adapter = "news"
+kind = "broadcaster"
+region = "US"
+domains = ["cnbc.com", "www.cnbc.com"]
+aliases = ["CNBC"]
+
+[discovery]
+news_sitemap = ["https://www.cnbc.com/sitemap_news.xml", "https://cnbc.com/sitemap_news.xml"]
+sitemap_index = ["https://www.cnbc.com/sitemapAll.xml", "https://www.cnbc.com/sitemapvideoAll.xml", "https://www.cnbc.com/SitemapQuotes.xml", "https://www.cnbc.com/sitemapSelectAll.xml", "https://www.cnbc.com/sitemapproAll.xml", "https://www.cnbc.com/sitemapprovideoAll.xml", "https://www.cnbc.com/sitemapinvestingclubAll.xml", "https://www.cnbc.com/sitemapicvideoprodAll.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

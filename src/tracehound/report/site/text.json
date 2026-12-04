@@ -115,7 +115,8 @@
       "archived": "{Documents} read from an Internet Archive copy",
       "skipped_analyses": "Analyses that did not run",
       "model_usage": "Model use",
-      "budget_notes": "Caps and budgets reached"
+      "budget_notes": "Caps and budgets reached",
+      "outlet_scope": "Outlets searched"
     },
     "sentences": {
       "topic": "Topic, in the user's wording: {topic}",
@@ -206,7 +207,8 @@
       "model_usage": "{requests} through the {provider} provider used {input_tokens} input tokens and {output_tokens} output tokens",
       "model_estimated": "Token counts are estimated",
       "budget_note": "{source}: {note}",
-      "budget_hits": "{source}: {count} not read because a cap or budget was reached"
+      "budget_hits": "{source}: {count} not read because a cap or budget was reached",
+      "outlet_scope": "Outlets that are neither in the outlet registry nor linked from the collected {documents} were not searched"
     },
     "limit_labels": {
       "completeness": "Completeness per {source}",
@@ -220,7 +222,8 @@
       "archived": "Archive fallback",
       "skipped_analyses": "Analyses that did not run",
       "model_usage": "Model use",
-      "budget_notes": "Caps and budgets reached"
+      "budget_notes": "Caps and budgets reached",
+      "outlet_scope": "Outlets searched"
     },
     "samples": {"main": "main", "holdout": "held-out"},
     "levels": {"sources": "{sources}", "documents": "{documents}"},

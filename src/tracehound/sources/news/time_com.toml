@@ -1,0 +1,15 @@
+key = "time_com"
+name = "TIME"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["time.com", "www.time.com"]
+aliases = ["TIME", "Time magazine"]
+
+[discovery]
+news_sitemap = ["https://time.com/news-sitemap.xml"]
+sitemap_index = ["https://time.com/sitemap.xml", "https://time.com/branded-content-sitemap.xml", "https://time.com/video-sitemap.xml", "https://time.com/video-landing-sitemap.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

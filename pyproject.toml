@@ -50,6 +50,8 @@ tracehound = [
     "analyse/lexicons/*.toml",
     "adapters/lexicons/*.toml",
     "report/findings.toml",
+    "sources/news/*.toml",
+    "sources/news/REFUSED.md",
     "report/site/**",
     "skill/**",
 ]

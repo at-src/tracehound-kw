@@ -300,6 +300,7 @@ def check_run_sources(config: RunConfig, *, adapters: AdapterLookup | None = Non
 
     folder = check_sources_dir(config.sources.dir)
     checks = profiles.check_profiles(folder, adapters=adapters)
+    checks = {**profiles.registry_checks(adapters=adapters), **checks}   # registry keys may be named too
     profiles.check_included(config.sources.include, config.adapter, checks, directory=folder)
 
 

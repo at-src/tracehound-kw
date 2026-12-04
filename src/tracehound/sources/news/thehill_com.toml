@@ -1,0 +1,15 @@
+key = "thehill_com"
+name = "The Hill"
+adapter = "news"
+kind = "newspaper"
+region = "US"
+domains = ["thehill.com", "www.thehill.com"]
+aliases = ["The Hill"]
+
+[discovery]
+news_sitemap = ["https://thehill.com/news-sitemap.xml"]
+sitemap_index = ["https://thehill.com/sitemap.xml", "https://thehill.com/video-sitemap.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

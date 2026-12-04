@@ -1,0 +1,16 @@
+key = "newsweek_com"
+name = "Newsweek"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["newsweek.com", "www.newsweek.com"]
+aliases = ["Newsweek"]
+
+[discovery]
+news_sitemap = ["https://www.newsweek.com/googlenews.xml"]
+sitemap_index = ["https://www.newsweek.com/sitemap.xml", "https://www.newsweek.com/sitemap-2026.xml", "https://www.newsweek.com/sitemap-2025.xml", "https://www.newsweek.com/sitemap-2024.xml", "https://www.newsweek.com/sitemap-2023.xml", "https://www.newsweek.com/sitemap-2022.xml", "https://www.newsweek.com/sitemap-2021.xml", "https://www.newsweek.com/sitemap-2020.xml", "https://www.newsweek.com/sitemap-2019.xml", "https://www.newsweek.com/sitemap-2018.xml", "https://www.newsweek.com/sitemap-2017.xml", "https://www.newsweek.com/sitemap-2016.xml", "https://www.newsweek.com/sitemap-2015.xml", "https://www.newsweek.com/sitemap-2014.xml", "https://www.newsweek.com/sitemap-2013.xml", "https://www.newsweek.com/sitemap-2012.xml", "https://www.newsweek.com/sitemap-2011.xml", "https://www.newsweek.com/sitemap-2010.xml", "https://www.newsweek.com/sitemap-2009.xml", "https://www.newsweek.com/sitemap-2008.xml", "https://www.newsweek.com/sitemap-2007.xml", "https://www.newsweek.com/sitemap-2006.xml", "https://www.newsweek.com/sitemap-2005.xml", "https://www.newsweek.com/sitemap-2004.xml", "https://www.newsweek.com/sitemap-2003.xml", "https://www.newsweek.com/sitemap-2002.xml", "https://www.newsweek.com/sitemap-2001.xml", "https://www.newsweek.com/sitemap-2000.xml", "https://www.newsweek.com/sitemap-1999.xml", "https://www.newsweek.com/sitemap-1998.xml", "https://www.newsweek.com/sitemap-1997.xml", "https://www.newsweek.com/sitemap-1996.xml", "https://www.newsweek.com/sitemap-1995.xml", "https://www.newsweek.com/sitemap-1994.xml", "https://www.newsweek.com/sitemap-1993.xml", "https://www.newsweek.com/sitemap-1992.xml", "https://www.newsweek.com/sitemap-1991.xml", "https://www.newsweek.com/sitemap-1990.xml", "https://www.newsweek.com/sitemap-1988.xml", "https://www.newsweek.com/sitemap-1987.xml", "https://www.newsweek.com/sitemap-1986.xml", "https://www.newsweek.com/sitemap-1985.xml", "https://www.newsweek.com/sitemap-1984.xml", "https://www.newsweek.com/sitemap-1983.xml", "https://www.newsweek.com/sitemap-1982.xml", "https://www.newsweek.com/sitemap-1981.xml", "https://www.newsweek.com/sitemap-1980.xml", "https://www.newsweek.com/sitemap-1979.xml", "https://www.newsweek.com/sitemap-1975.xml", "https://www.newsweek.com/sitemap-1970.xml", "https://www.newsweek.com/sitemap-1969.xml", "https://www.newsweek.com/sitemap-1968.xml", "https://www.newsweek.com/sitemap-1964.xml", "https://www.newsweek.com/sitemap-1961.xml"]
+rss = ["https://www.newsweek.com/rss"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

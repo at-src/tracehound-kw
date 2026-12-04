@@ -319,23 +319,55 @@ def load_profiles(directory: Path = DEFAULT_SOURCES_DIR, *,
 
 
 AUTO_PROFILES_DIR = "sources"   # automatic news profiles, inside the run folder
+# The outlet registry: news profiles shipped with the package (Requirement 11.2).
+REGISTRY_DIR = Path(__file__).resolve().parent / "sources" / "news"
+REGISTRY_ADAPTER = "news"
+
+
+def _merge(out: dict[str, SourceProfile], extra: Mapping[str, SourceProfile]) -> None:
+    """Add the profiles in ``extra`` whose key and domains no profile in ``out`` uses yet."""
+    taken = {_normal_domain(d) for p in out.values() for d in p.domains}
+    for key, profile in extra.items():
+        domains = {_normal_domain(d) for d in profile.domains}
+        if key not in out and not domains & taken:
+            out[key] = profile
+            taken |= domains
+
+
+def registry_checks(*, adapters: AdapterLookup | None = None) -> dict[str, ProfileCheck]:
+    """The checked profiles of the outlet registry, by key."""
+    return check_profiles(REGISTRY_DIR, adapters=adapters)
+
+
+def registry_keys(profiles: Mapping[str, SourceProfile]) -> list[str]:
+    """Keys of the profiles in ``profiles`` read from the outlet registry, in name order."""
+    folder = REGISTRY_DIR.resolve()
+    return sorted(k for k, p in profiles.items()
+                  if p.path is not None and Path(p.path).resolve().parent == folder)
 
 
 def load_run_profiles(directory: Path, run_dir: Path | None, *,
                       adapters: AdapterLookup | None = None) -> dict[str, SourceProfile]:
-    """The valid profiles in ``directory``, plus the run's automatic profiles in ``<run_dir>/sources/``.
+    """The valid profiles in ``directory``, then the outlet registry's, then the run's automatic profiles in
+    ``<run_dir>/sources/``.
 
-    An automatic profile whose key or one of whose domains a profile in
-    ``directory`` already uses is left out.
+    A registry or automatic profile whose key or one of whose domains an
+    earlier profile already uses is left out.
     """
     out = dict(load_profiles(directory, adapters=adapters))
-    if run_dir is None:
-        return out
-    taken = {_normal_domain(d) for p in out.values() for d in p.domains}
-    for key, profile in load_profiles(Path(run_dir) / AUTO_PROFILES_DIR, adapters=adapters).items():
-        if key not in out and not {_normal_domain(d) for d in profile.domains} & taken:
-            out[key] = profile
+    if Path(directory).resolve() != REGISTRY_DIR:
+        _merge(out, load_profiles(REGISTRY_DIR, adapters=adapters))
+    if run_dir is not None:
+        _merge(out, load_profiles(Path(run_dir) / AUTO_PROFILES_DIR, adapters=adapters))
     return out
+
+
+def run_include(include: Sequence[str], run_adapter: str, profiles: Mapping[str, SourceProfile]) -> tuple[str, ...]:
+    """The run's included keys: ``include`` as given, or, for a news run whose ``sources.include`` is empty,
+    every outlet registry profile in ``profiles`` (Requirement 11.2)."""
+    if include or run_adapter != REGISTRY_ADAPTER:
+        return tuple(include)
+    return tuple(k for k in registry_keys(profiles) if profiles[k].adapter == run_adapter)
 
 
 def auto_profile_keys(profiles: Mapping[str, SourceProfile], run_dir: Path) -> list[str]:
@@ -414,6 +446,9 @@ def sources_command(directory: Path | None = None, *,
         folder = Path(directory if directory is not None else ctx.sources_dir)
         check_sources_dir(folder, "--sources-dir", code="usage.sources_dir")
         checks = check_profiles(folder, adapters=adapters)
+        if args.check is not None and directory is None and folder.resolve() != REGISTRY_DIR:
+            # --check also checks the outlet registry; the listing shows the profiles folder only (Req 14.8)
+            checks = dict(sorted({**registry_checks(adapters=adapters), **checks}.items()))
         warnings: list[str] = []
         selected = [c for c in checks.values() if args.adapter is None or c.adapter == args.adapter]
 

@@ -1,0 +1,15 @@
+key = "engadget_com"
+name = "Engadget"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["engadget.com", "www.engadget.com"]
+aliases = ["Engadget"]
+
+[discovery]
+sitemap_index = ["https://www.engadget.com/sitemap_index.xml", "https://www.engadget.com/?getfeed=google"]
+rss = ["https://www.engadget.com/category/news/feed/", "https://www.engadget.com/feed/"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

@@ -1,0 +1,16 @@
+key = "latimes_com"
+name = "Los Angeles Times"
+adapter = "news"
+kind = "newspaper"
+region = "US"
+domains = ["latimes.com", "www.latimes.com"]
+aliases = ["Los Angeles Times", "LA Times"]
+
+[discovery]
+news_sitemap = ["https://www.latimes.com/news-sitemap.xml", "https://latimes.com/news-sitemap.xml"]
+sitemap_index = ["https://www.latimes.com/sitemaps/sitemap.xml"]
+rss = ["https://www.latimes.com/index.rss"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

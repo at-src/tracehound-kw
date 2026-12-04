@@ -1,0 +1,15 @@
+key = "fortune_com"
+name = "Fortune"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["fortune.com", "www.fortune.com"]
+aliases = ["Fortune"]
+
+[discovery]
+news_sitemap = ["https://fortune.com/feed/googlenews/articles.xml", "https://fortune.com/news-sitemap.xml"]
+sitemap_index = ["https://fortune.com/sitemap_index.xml", "https://fortune.com/education/sitemap_index.xml", "https://fortune.com/company/sitemap_index.xml", "https://fortune.com/ranking/sitemap.xml", "https://fortune.com/ranking/items/sitemap.xml", "https://fortune.com/author/sitemap_index.xml", "https://fortune.com/about.xml", "https://fortune.com/videos/sitemap.xml", "https://fortune.com/press-releases/sitemap_index.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

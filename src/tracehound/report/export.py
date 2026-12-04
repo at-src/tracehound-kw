@@ -494,6 +494,9 @@ def build_limits(store: GraphStore, run: Mapping[str, Any], ran: Sequence[str], 
                             "requests_total", "input_tokens_total", "output_tokens_total", "failed_batches",
                             "failed_batches_total")}},
         "budget_notes": {"status": m["measured"] if budget_notes else m["none_recorded"], "notes": budget_notes},
+        # News runs search only registry and included outlets, outlets they link to and seed outlets (Req 11.6).
+        "outlet_scope": {"status": m["measured"] if run.get("domain") == "news" else m["did_not_apply"],
+                         "applies": run.get("domain") == "news"},
     }
 
 

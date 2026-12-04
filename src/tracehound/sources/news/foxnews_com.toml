@@ -1,0 +1,15 @@
+key = "foxnews_com"
+name = "Fox News"
+adapter = "news"
+kind = "broadcaster"
+region = "US"
+domains = ["foxnews.com", "www.foxnews.com"]
+aliases = ["Fox News"]
+
+[discovery]
+sitemap_index = ["https://www.foxnews.com/sitemap.xml", "https://www.foxnews.com/sitemap.xml?type=news"]
+rss = ["https://moxie.foxnews.com/google-publisher/latest.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

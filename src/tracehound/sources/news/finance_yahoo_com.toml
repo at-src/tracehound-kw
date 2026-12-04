@@ -1,0 +1,15 @@
+key = "finance_yahoo_com"
+name = "Yahoo Finance"
+adapter = "news"
+kind = "newspaper"
+region = "US"
+domains = ["finance.yahoo.com", "www.finance.yahoo.com"]
+aliases = ["Yahoo Finance"]
+
+[discovery]
+news_sitemap = ["https://finance.yahoo.com/news-sitemap.xml"]
+sitemap_index = ["https://finance.yahoo.com/sitemap_en-us_quotes_index.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

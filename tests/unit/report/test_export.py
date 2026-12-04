@@ -138,7 +138,7 @@ def test_limits_list_every_entry(store):
     limits = report_of(store)["limits"]
     assert set(limits) == {"completeness", "partial_text", "estimated_dates", "failed_batches", "rater_agreement",
                            "language_rules", "credit_resolution", "pagerank", "link_list", "archived",
-                           "skipped_analyses", "model_usage", "budget_notes"}
+                           "skipped_analyses", "model_usage", "budget_notes", "outlet_scope"}
     assert all("status" in v for k, v in limits.items() if k != "failed_batches")
     assert (limits["partial_text"]["count"], limits["partial_text"]["base"]) == (1, 4)
     assert limits["archived"]["status"] == "did not apply" and limits["link_list"]["status"] == "did not apply"

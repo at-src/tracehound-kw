@@ -1,0 +1,16 @@
+key = "businessinsider_com"
+name = "Business Insider"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["businessinsider.com", "www.businessinsider.com"]
+aliases = ["Business Insider"]
+
+[discovery]
+news_sitemap = ["https://www.businessinsider.com/sitemap/google-news.xml"]
+sitemap_index = ["https://www.businessinsider.com/sitemap/latest.xml", "https://www.businessinsider.com/sitemap/index.xml", "https://www.businessinsider.com/sitemap/landing-pages.xml"]
+rss = ["https://feeds.businessinsider.com/custom/all"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

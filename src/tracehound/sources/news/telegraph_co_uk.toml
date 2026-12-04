@@ -1,0 +1,15 @@
+key = "telegraph_co_uk"
+name = "The Telegraph"
+adapter = "news"
+kind = "newspaper"
+region = "Europe"
+domains = ["telegraph.co.uk", "www.telegraph.co.uk"]
+aliases = ["The Telegraph", "The Daily Telegraph"]
+
+[discovery]
+news_sitemap = ["https://www.telegraph.co.uk/custom/daily-news/sitemap.xml"]
+sitemap_index = ["https://www.telegraph.co.uk/sitemap.xml", "https://www.telegraph.co.uk/custom/authors/sitemap.xml", "https://www.telegraph.co.uk/custom/main-pages/sitemap.xml", "https://www.telegraph.co.uk/custom/author-pages/sitemap.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

@@ -1,0 +1,15 @@
+key = "apnews_com"
+name = "Associated Press"
+adapter = "news"
+kind = "news service"
+region = "US"
+domains = ["apnews.com", "www.apnews.com"]
+aliases = ["Associated Press", "AP", "The Associated Press"]
+
+[discovery]
+news_sitemap = ["https://apnews.com/news-sitemap-content.xml"]
+sitemap_index = ["https://apnews.com/ap-sitemap.xml", "https://apnews.com/hubs-sitemap-content.xml", "https://apnews.com/video-sitemap.xml", "https://apnews.com/author-sitemap-content.xml", "https://apnews.com/projects/elections-2026/sitemap-index.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

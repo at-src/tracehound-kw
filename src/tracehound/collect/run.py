@@ -249,7 +249,7 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     with the reason. Automatic profiles in ``profiles`` from earlier calls are
     collected as included sources.
     """
-    from tracehound.profiles import auto_profile_keys  # noqa: PLC0415  (profiles imports the CLI)
+    from tracehound.profiles import auto_profile_keys, run_include  # noqa: PLC0415  (profiles imports the CLI)
     run_dir = Path(run_dir)
     collect_dir = run_dir / COLLECT_DIR
     fetcher.archive_budgets = BudgetBook()   # archive budgets belong to this collect call alone (Req 48.9)
@@ -257,7 +257,8 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     known = known or KnownDocuments()
     profiles = dict(profiles)
     news = getattr(adapter, "domain", None) == DOMAIN_NEWS
-    include = tuple(config.sources.include)
+    # an empty sources.include in a news run means every outlet registry profile (Requirement 11.2)
+    include = run_include(config.sources.include, config.adapter, profiles)
     if news:   # automatic profiles from earlier collect calls belong to the run's sources (Requirement 11.4)
         include += tuple(k for k in auto_profile_keys(profiles, run_dir)
                          if k not in include and profiles[k].adapter == config.adapter)
@@ -916,7 +917,8 @@ def known_from_graph(store: Any) -> KnownDocuments:
 def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     """``tracehound collect <run>`` (Requirements 8.1-8.10, 12.1-12.8, 43.1-43.7)."""
     from tracehound.adapters.base import get_adapter  # noqa: PLC0415
-    from tracehound.profiles import AUTO_PROFILES_DIR, load_run_profiles  # noqa: PLC0415
+    from tracehound.profiles import AUTO_PROFILES_DIR, REGISTRY_ADAPTER, REGISTRY_DIR, load_run_profiles, \
+        run_include  # noqa: PLC0415
     from tracehound.runs import CONFIG_NAME, StageOutcome, check_run_name, generation_entry, read_manifest, \
         run_stage, write_manifest  # noqa: PLC0415
 
@@ -928,7 +930,9 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
         raise UsageError("--max-pages must be a whole number of at least 0", code="usage.arguments",
                          field="max_pages")
     for key in args.source:
-        if key not in config.sources.include and not (run_dir / AUTO_PROFILES_DIR / f"{key}.toml").is_file():
+        if key not in config.sources.include and not (run_dir / AUTO_PROFILES_DIR / f"{key}.toml").is_file() \
+                and not (not config.sources.include and config.adapter == REGISTRY_ADAPTER
+                         and (REGISTRY_DIR / f"{key}.toml").is_file()):
             raise UsageError(f"--source: {key!r} is not in sources.include", code="usage.source", field="source")
     path = Path(args.link_list).resolve() if args.link_list is not None else config.link_list.path
     add_missing = bool(args.add_missing or config.link_list.add_missing)
@@ -941,7 +945,8 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
     def body(sctx: Any) -> Any:
         nonlocal config
         profiles = load_run_profiles(sctx.sources_dir, run_dir)
-        included = {k: profiles[k] for k in config.sources.include if k in profiles}
+        included = {k: profiles[k] for k in run_include(config.sources.include, config.adapter, profiles)
+                    if k in profiles}
         entries = (ll.read_link_list(path, included, config.window, max_bytes=config.collect.max_listing_bytes)
                    if path is not None else None)
         if args.archive_fallback and not config.collect.archive_fallback:

@@ -794,6 +794,10 @@ def _limits(report: Mapping[str, Any], w: Words) -> list[Row]:
         out.append(block(w.heading("budget_notes"), [], items=items))
     else:
         out.append(block(w.heading("budget_notes"), [_status_line(w, "budget_notes", budget.get("status"))]))
+
+    scope = limits.get("outlet_scope") or {}
+    if scope.get("applies"):
+        out.append(block(w.heading("outlet_scope"), [w.say("outlet_scope")]))
     return out
 
 

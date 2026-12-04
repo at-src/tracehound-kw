@@ -1,0 +1,15 @@
+key = "usatoday_com"
+name = "USA Today"
+adapter = "news"
+kind = "newspaper"
+region = "US"
+domains = ["usatoday.com", "www.usatoday.com"]
+aliases = ["USA Today"]
+
+[discovery]
+news_sitemap = ["https://www.usatoday.com/news-sitemap.xml", "https://www.usatoday.com/money/blueprint/sitemap-news.xml", "https://www.usatoday.com/online-betting/news-sitemap.xml"]
+sitemap_index = ["https://www.usatoday.com/web-sitemap-index.xml", "https://www.usatoday.com/video-sitemap-index.xml", "https://www.usatoday.com/money/blueprint/sitemap.xml", "https://www.usatoday.com/online-betting/sitemap.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

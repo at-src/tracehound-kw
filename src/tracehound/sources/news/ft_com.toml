@@ -1,0 +1,14 @@
+key = "ft_com"
+name = "Financial Times"
+adapter = "news"
+kind = "newspaper"
+region = "Europe"
+domains = ["ft.com", "www.ft.com"]
+aliases = ["Financial Times", "FT"]
+
+[discovery]
+sitemap_index = ["https://www.ft.com/sitemaps/index.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

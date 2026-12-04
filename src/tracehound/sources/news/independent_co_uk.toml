@@ -1,0 +1,14 @@
+key = "independent_co_uk"
+name = "The Independent"
+adapter = "news"
+kind = "newspaper"
+region = "Europe"
+domains = ["independent.co.uk", "www.independent.co.uk"]
+aliases = ["The Independent"]
+
+[discovery]
+rss = ["https://www.independent.co.uk/asia/rss"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

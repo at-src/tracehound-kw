@@ -1,0 +1,15 @@
+key = "washingtonpost_com"
+name = "The Washington Post"
+adapter = "news"
+kind = "newspaper"
+region = "US"
+domains = ["washingtonpost.com", "www.washingtonpost.com"]
+aliases = ["The Washington Post", "Washington Post"]
+
+[discovery]
+news_sitemap = ["https://www.washingtonpost.com/sitemaps/news-sitemap.xml.gz"]
+sitemap_index = ["https://www.washingtonpost.com/sitemaps/sitemap.xml.gz", "https://www.washingtonpost.com/sitemaps/author-sitemap.xml.gz", "https://www.washingtonpost.com/sitemaps/section-sitemap.xml.gz", "https://www.washingtonpost.com/elections/results/sitemap.xml", "https://www.washingtonpost.com/arcio/sitemap/video/index/", "https://www.washingtonpost.com/creativegroup/sitemaps/sitemap.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

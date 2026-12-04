@@ -1,0 +1,16 @@
+key = "techcrunch_com"
+name = "TechCrunch"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["techcrunch.com", "www.techcrunch.com"]
+aliases = ["TechCrunch"]
+
+[discovery]
+news_sitemap = ["https://techcrunch.com/news-sitemap.xml"]
+sitemap_index = ["https://techcrunch.com/sitemap.xml"]
+rss = ["https://techcrunch.com/feed/"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

@@ -1,0 +1,15 @@
+key = "cbsnews_com"
+name = "CBS News"
+adapter = "news"
+kind = "broadcaster"
+region = "US"
+domains = ["cbsnews.com", "www.cbsnews.com"]
+aliases = ["CBS News"]
+
+[discovery]
+sitemap_index = ["https://www.cbsnews.com/xml-sitemap/index.xml"]
+rss = ["https://www.cbsnews.com/latest/rss/main/"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

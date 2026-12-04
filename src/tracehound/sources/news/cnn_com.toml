@@ -1,0 +1,15 @@
+key = "cnn_com"
+name = "CNN"
+adapter = "news"
+kind = "broadcaster"
+region = "US"
+domains = ["cnn.com", "www.cnn.com", "edition.cnn.com"]
+aliases = ["CNN"]
+
+[discovery]
+news_sitemap = ["https://www.cnn.com/sitemap/news.xml"]
+sitemap_index = ["https://www.cnn.com/sitemap/article/cnn-underscored.xml", "https://www.cnn.com/sitemap/section/cnn-underscored.xml", "https://www.cnn.com/sitemap/section/politics.xml", "https://www.cnn.com/sitemap/article/opinions.xml", "https://www.cnn.com/sitemap/article.xml", "https://www.cnn.com/sitemap/section.xml", "https://www.cnn.com/sitemap/video.xml", "https://www.cnn.com/sitemap/gallery.xml", "https://www.cnn.com/sitemap/markets/stocks.xml", "https://www.cnn.com/sitemap/live-story.xml", "https://www.cnn.com/sitemap/election-center/politics.xml", "https://www.cnn.com/sitemap/tve.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

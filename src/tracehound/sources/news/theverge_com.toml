@@ -1,0 +1,16 @@
+key = "theverge_com"
+name = "The Verge"
+adapter = "news"
+kind = "magazine"
+region = "US"
+domains = ["theverge.com", "www.theverge.com"]
+aliases = ["The Verge"]
+
+[discovery]
+news_sitemap = ["https://theverge.com/sitemaps/google_news"]
+sitemap_index = ["https://theverge.com/sitemaps"]
+rss = ["https://www.theverge.com/rss/index.xml"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."

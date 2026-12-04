@@ -1,0 +1,14 @@
+key = "abcnews_go_com"
+name = "ABC News"
+adapter = "news"
+kind = "broadcaster"
+region = "US"
+domains = ["abcnews.go.com", "www.abcnews.go.com"]
+aliases = ["ABC News"]
+
+[discovery]
+sitemap_index = ["https://abcnews.go.com/xmap", "https://abcnews.go.com/xmlLatestStories", "https://abcnews.go.com/xmlLatestVideos"]
+
+[access]
+status = "open"
+note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."
