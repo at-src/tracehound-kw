@@ -106,8 +106,8 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 14. Relevance options on trace
   - [x] 14.1 Add `--keyword` and `--prefilter` / `--no-prefilter` to `trace`, report prefilter skips, and add subject and alias guidance to the agent skill
     - _Requirements: 11.1, 11.8_
-- [ ] 15. Link citations from the article body only
-  - [ ] 15.1 Take news link citations only from links in the extracted article body, and drop app, share, shortener and search links
+- [x] 15. Link citations from the article body only
+  - [x] 15.1 Take news link citations only from links in the extracted article body, and drop app, share, shortener and search links
     - _Requirements: 11.3_
 ## Notes
 
