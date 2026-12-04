@@ -134,6 +134,17 @@ This document is an outline. Each adapter will be specified in detail, with its 
 6. THE Outlet_Registry SHALL hold at least 20 profiles, each passing `tracehound sources --check`, and THE Completeness_Record SHALL state that outlets neither in the Outlet_Registry nor linked from collected documents are not searched.
 7. IF the page at `<url>` cannot be read or has no date, THEN THE Trace_Command SHALL exit with USAGE naming the reason, unless `--start` is given, in which case an undated seed is accepted.
 8. THE Trace_Command SHALL accept `--keyword` (repeatable), written to `relevance.keywords_any`, and `--prefilter` / `--no-prefilter`, written to `relevance.listing_prefilter` (default on), and SHALL print in its `--json` result how many listed entries the headline prefilter skipped per source.
+### Requirement 12: Merging claims that state the same thing
+
+**User Story:** As a reader, I want one claim for one statement, even when outlets word it differently, so that the claim timeline shows the whole spread of what was said instead of several thin fragments.
+
+#### Acceptance Criteria
+
+1. WHEN the claims stage has named every group of a generation and the run has at least two claims, THE claims stage SHALL write one merge request holding every claim key with its label and its count of carrying documents, and SHALL exit with AWAITING_MODEL until the request has an answer.
+2. THE merge prompt SHALL ask the model to list sets of claims that state the same thing about the subject, each set with the key of the claim whose label is kept, and SHALL tell the model to leave apart claims that differ in who said it, what was said, a number or a date.
+3. WHEN the merge answer is valid, THE claims stage SHALL move every CARRIES relationship of a merged claim to the kept claim, keeping one CARRIES per document and claim with the union of sentence indexes, SHALL delete the merged Claim nodes, and SHALL record each merge in the run folder with the keys and labels involved.
+4. IF the merge answer is not valid JSON, names an unknown key, or puts a key in two sets, THEN THE claims stage SHALL ask once more and, on a second failure, leave the claims unmerged and record the failure in the limits block.
+5. WHERE `[claims] merge` is false, THE claims stage SHALL send no merge request.
 ### Requirement 4: Further domains
 
 **User Story:** As a maintainer, I want a list of further domains to assess, so that each can be specified when its data access is settled.

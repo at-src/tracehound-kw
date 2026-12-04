@@ -109,6 +109,9 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 15. Link citations from the article body only
   - [x] 15.1 Take news link citations only from links in the extracted article body, and drop app, share, shortener and search links
     - _Requirements: 11.3_
+- [ ] 16. Merging claims that state the same thing
+  - [ ] 16.1 Add the merge request, its prompt and answer check, and the merge of CARRIES into the kept claim
+    - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -135,7 +138,8 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 13, "tasks": ["12"] },
     { "id": 14, "tasks": ["13.1", "13.2"] },
     { "id": 15, "tasks": ["14.1"] },
-    { "id": 16, "tasks": ["15.1"] }
+    { "id": 16, "tasks": ["15.1"] },
+    { "id": 17, "tasks": ["16.1"] }
   ]
 }
 ```
