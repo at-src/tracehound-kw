@@ -20,5 +20,6 @@ The automatic profile builder refused a profile for these outlets. Each reason i
 | forbes.com | no sitemap, feed or news sitemap allowed by robots.txt was found |
 | news.yahoo.com | no sitemap, feed or news sitemap allowed by robots.txt was found |
 | arstechnica.com | no sitemap, feed or news sitemap allowed by robots.txt was found |
+| usatoday.com | every page and sitemap answers HTTP 402 (payment required) to tracehound's user agent; only robots.txt can be read |
 
 theguardian.com is not in the registry: a comment in its robots.txt states that uses for large language models, machine learning or artificial intelligence are not permitted.

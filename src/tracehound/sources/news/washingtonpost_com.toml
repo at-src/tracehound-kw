@@ -7,9 +7,8 @@ domains = ["washingtonpost.com", "www.washingtonpost.com"]
 aliases = ["The Washington Post", "Washington Post"]
 
 [discovery]
-news_sitemap = ["https://www.washingtonpost.com/sitemaps/news-sitemap.xml.gz"]
-sitemap_index = ["https://www.washingtonpost.com/sitemaps/sitemap.xml.gz", "https://www.washingtonpost.com/sitemaps/author-sitemap.xml.gz", "https://www.washingtonpost.com/sitemaps/section-sitemap.xml.gz", "https://www.washingtonpost.com/elections/results/sitemap.xml", "https://www.washingtonpost.com/arcio/sitemap/video/index/", "https://www.washingtonpost.com/creativegroup/sitemaps/sitemap.xml"]
+rss = ["https://feeds.washingtonpost.com/rss/politics", "https://feeds.washingtonpost.com/rss/national", "https://feeds.washingtonpost.com/rss/world", "https://feeds.washingtonpost.com/rss/business", "https://feeds.washingtonpost.com/rss/national/health-science", "https://feeds.washingtonpost.com/rss/opinions", "https://feeds.washingtonpost.com/rss/local", "https://feeds.washingtonpost.com/rss/lifestyle", "https://feeds.washingtonpost.com/rss/sports"]
 
 [access]
-status = "open"
-note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."
+status = "partial"
+note = "www.washingtonpost.com answers robots.txt but times out or closes the connection on sitemaps, the homepage and story pages for tracehound's user agent, so stories are listed from the section RSS feeds on feeds.washingtonpost.com and story pages may not be readable."

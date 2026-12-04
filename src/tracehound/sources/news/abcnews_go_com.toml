@@ -3,12 +3,12 @@ name = "ABC News"
 adapter = "news"
 kind = "broadcaster"
 region = "US"
-domains = ["abcnews.go.com", "www.abcnews.go.com"]
+domains = ["abcnews.com", "www.abcnews.com", "abcnews.go.com", "www.abcnews.go.com"]
 aliases = ["ABC News"]
 
 [discovery]
-sitemap_index = ["https://abcnews.go.com/xmap", "https://abcnews.go.com/xmlLatestStories", "https://abcnews.go.com/xmlLatestVideos"]
+sitemap_index = ["https://abcnews.com/xmap", "https://abcnews.com/xmlLatestStories", "https://abcnews.com/xmlLatestVideos"]
 
 [access]
 status = "open"
-note = "Built from robots.txt and the homepage: listings come from robots.txt Sitemap lines, homepage feed links and the news sitemap paths, each allowed by robots.txt for tracehound. Name, region, kind and domains were set by hand; access has not been checked by hand."
+note = "abcnews.go.com redirects to abcnews.com, and its sitemaps list story URLs on abcnews.com. Listings are the Sitemap lines of https://abcnews.com/robots.txt, which allows them for tracehound."
