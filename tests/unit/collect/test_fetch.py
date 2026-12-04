@@ -25,7 +25,7 @@ def make(tmp_path, replies=None, *, generation=1, offline=False, settings=SETTIN
 def test_user_agent_names_tracehound_and_project(tmp_path):
     """Requirement 7.1: an honest user agent naming tracehound and the project URL; the fetcher takes no other."""
     assert UA.startswith("tracehound/")
-    assert UA.endswith("(+https://github.com/at-src/tracehound)")
+    assert UA.endswith("(+https://github.com/at-src/tracehound-kw)")
     assert make(tmp_path)[0].user_agent == UA
     with pytest.raises(TypeError):
         Fetcher(SETTINGS, tmp_path / "cache", "Mozilla/5.0", 1)  # type: ignore[call-arg]

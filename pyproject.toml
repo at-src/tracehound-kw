@@ -37,8 +37,8 @@ wiki = "tracehound.adapters.wiki:WikiAdapter"
 files = "tracehound.adapters.files:FilesAdapter"
 
 [project.urls]
-Homepage = "https://github.com/at-src/tracehound"
-Repository = "https://github.com/at-src/tracehound"
+Homepage = "https://github.com/at-src/tracehound-kw"
+Repository = "https://github.com/at-src/tracehound-kw"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -26,7 +26,7 @@ from urllib.parse import urlsplit
 
 from tracehound.errors import UsageError
 
-DEFAULT_PROJECT_URL = "https://github.com/at-src/tracehound"
+DEFAULT_PROJECT_URL = "https://github.com/at-src/tracehound-kw"
 DEFAULT_SOURCES_DIR = Path("sources")   # the profiles folder when --sources-dir is not given
 
 # ---------------------------------------------------------------------------

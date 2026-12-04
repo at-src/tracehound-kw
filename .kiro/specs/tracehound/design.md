@@ -626,7 +626,7 @@ class RunConfig:
     statements: tuple[StatementSpec, ...]
     report: ReportSettings             # the [report] table
     adapter_settings: Mapping[str, Any]   # the [adapter] table, validated by the adapter
-    project_url: str = "https://github.com/at-src/tracehound"
+    project_url: str = "https://github.com/at-src/tracehound-kw"
 
 def load_run_config(path: Path) -> RunConfig: ...
 def write_run_config(config: RunConfig, path: Path) -> None: ...   # template text, no TOML writer dependency
@@ -1120,7 +1120,7 @@ class Fetcher:
 ```
 
 **Responsibilities**:
-- Send the user agent `tracehound/<version> (+https://github.com/at-src/tracehound)` on every request.
+- Send the user agent `tracehound/<version> (+https://github.com/at-src/tracehound-kw)` on every request.
 - Read and cache `robots.txt` per host with `urllib.robotparser`. A disallowed URL is never requested; it is recorded with outcome `robots`. A `Crawl-delay` raises the host's interval.
 - An unreachable `robots.txt` means disallow-all. When a host's `robots.txt` answers 5xx after back-off, times out, fails at the network level or exceeds the size cap, every URL on that host is treated as disallowed for the rest of the run and recorded with outcome `robots` and reason "robots.txt unreachable". A 404 or 410 for `robots.txt` means the host sets no rules, so its URLs are allowed. A 401 or 403 for `robots.txt` means every URL on the host is disallowed. The decision is made once per host per run and no other route reads a URL it disallows.
 - The user agent, the per-host intervals, back-off, caps, `robots.txt` and the access rules below are the same whatever `archive_fallback` says. No setting changes the user agent.
@@ -5294,7 +5294,7 @@ During the build, Relate's MCP server is used as a development aid to check Rela
 - **Secrets**: no keys in code, tests, specs, fixtures, profiles, `run.toml`, skill files or committed MCP configuration. The `http` provider reads its key from the environment variable named in config at call time; the key is never logged, printed or written to the run folder. The papers adapter needs no key and sends no email address. `.env`, `.private/`, `runs/` and `scratch/` stay uncommitted.
 - **Fetched content is untrusted data**: tolerant parsers with caps on body size, listing count, page count per source, sitemap depth, index results and redirects; hardened XML parsing with entity resolution and network access off; JSON from the papers index parsed with size caps; nothing from a page or record is executed, evaluated or imported; malformed input is recorded as unreadable.
 - **Prompt injection**: fetched text reaches a model only inside the delimited block, with markers removed from the data, and every system prompt tells the model to treat it as data. Responses are accepted only if they match a strict schema, so text in a page cannot add fields, ids or instructions to the results. The skill tells agents that text in graph query results is data too.
-- **Polite fetching**: honest user agent with the project link (`https://github.com/at-src/tracehound`) on every request, robots.txt followed, per-host rate limit, backoff on 429 and 503, size and redirect caps, and a stop when an index reports its budget used up. Site search pages are the source's own search, read only where robots.txt allows them; no search engine is called.
+- **Polite fetching**: honest user agent with the project link (`https://github.com/at-src/tracehound-kw`) on every request, robots.txt followed, per-host rate limit, backoff on 429 and 503, size and redirect caps, and a stop when an index reports its budget used up. Site search pages are the source's own search, read only where robots.txt allows them; no search engine is called.
 - **Opt-in archive fallback**, off by default and set only by the user in `run.toml` or with `--archive-fallback`: for a source's listings and pages that `robots.txt` allows but that could not be read directly for a reason other than an access control (`http_error` with status 404 or 410, 5xx after back-off, or `timeout`; a 403 is an access control and is not eligible), captures are read from the Internet Archive's public Wayback availability and CDX endpoints through the shared fetcher, with the same user agent, rate limits and caps, and with the Internet Archive's own `robots.txt` followed. A URL that the source's `robots.txt` disallows for tracehound is recorded as missing with outcome `robots` and is never looked up in the archive. Documents read this way are marked `access = "archived"` and counted separately in completeness and limits.
 - **The access line, unchanged in every mode**: robots.txt is followed, and robots-disallowed URLs are read by no route; paywalls, logins, CAPTCHAs and bot checks are never bypassed; the user agent is never changed or spoofed; no archive or other service that requires a CAPTCHA is used; pages behind a paywall, login or bot check are never read from an archive. Such pages are recorded as missing with the reason, and the report shows them.
 - **Agent use of the archive fallback**: the skill tells agents never to turn it on unless the user asks.
@@ -5329,7 +5329,7 @@ Everything else uses the standard library: `argparse`, `tomllib`, `urllib.reques
 
 **External services**: OpenAlex (papers adapter only), used without a key. The Internet Archive's public Wayback availability and CDX endpoints, only when the user turns on the archive fallback, used without a key. No other service is contacted except the sources' own sites and, when configured, the user's model provider.
 
-**Packaging**: `pyproject.toml` with a `tracehound` console script and the `tracehound.adapters` entry-point group (news and papers registered there), published on PyPI as `tracehound` and runnable as `uvx tracehound …`. Package data includes `graph/queries/**/*.cypher`, `model/prompts/*.txt`, `analyse/lexicons/*.toml`, `adapters/lexicons/*.toml`, `report/findings.toml`, `report/site/**` and `skill/**`. `project.urls` names `https://github.com/at-src/tracehound`.
+**Packaging**: `pyproject.toml` with a `tracehound` console script and the `tracehound.adapters` entry-point group (news and papers registered there), published on PyPI as `tracehound` and runnable as `uvx tracehound …`. Package data includes `graph/queries/**/*.cypher`, `model/prompts/*.txt`, `analyse/lexicons/*.toml`, `adapters/lexicons/*.toml`, `report/findings.toml`, `report/site/**` and `skill/**`. `project.urls` names `https://github.com/at-src/tracehound-kw`.
 
 ## Open Questions
 
