@@ -112,8 +112,8 @@ Three adapters on the existing adapter interface, each with its source profile a
 - [x] 16. Merging claims that state the same thing
   - [x] 16.1 Add the merge request, its prompt and answer check, and the merge of CARRIES into the kept claim
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
-- [ ] 17. Property-based tests for the correctness properties
-  - [ ] 17.1 Run every property test with the full example count and fix any failure
+- [x] 17. Property-based tests for the correctness properties
+  - [x] 17.1 Run every property test with the full example count and fix any failure
     - **Property 7: Related-document counts match the graph**
     - **Property 8: Ranking is deterministic and complete**
     - **Property 9: Reliance is a subset of all citations**
