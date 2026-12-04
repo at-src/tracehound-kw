@@ -19,6 +19,9 @@ This document is an outline. Each adapter will be specified in detail, with its 
 - **Citation_Purpose**: The reasons a citing paper gives for a reference, as labelled by the Semantic Scholar Academic Graph API: `background`, `methodology` or `result`, possibly several, possibly none.
 - **Reliance_Citation**: A `CITES` relationship whose Citation_Purpose includes `methodology` or `result`.
 - **Purpose_Lookup**: The papers adapter step that reads Citation_Purpose and the citing sentences from the Semantic Scholar Academic Graph API.
+- **Outlet_Registry**: The source profiles shipped inside the tracehound package under `tracehound/sources/news/`, each tested, used by a news run when the run names no sources.
+- **Auto_Profile**: A source profile that tracehound builds itself for an outlet from the outlet's robots.txt, its `Sitemap:` lines, the feed links on its homepage and the standard news sitemap paths.
+- **Trace_Command**: The `tracehound trace <url>` subcommand.
 
 ## Requirements
 
@@ -117,6 +120,19 @@ This document is an outline. Each adapter will be specified in detail, with its 
 4. THE tracehound package SHALL provide Saved_Queries `reliance_upstream` and `reliance_reach` that follow only Reliance_Citations, and THE Report_Site SHALL show, next to each upstream and reach figure of a papers run with purpose data, the same figure over Reliance_Citations and the count of citations with purpose unknown.
 5. WHEN the Exporter writes the limits block of a papers run, THE Exporter SHALL record the count of reference citations with a purpose, with purpose unknown, and the base they are taken of.
 6. THE Purpose_Lookup SHALL treat citing sentences as quoted data from published papers, insert them into report pages through `textContent` only, and pass them to no model.
+### Requirement 11: Trace from one link
+
+**User Story:** As a user, I want to give tracehound one article link and have it find where the story came from and who carried it, so that I do not have to choose outlets or write configuration first.
+
+#### Acceptance Criteria
+
+1. WHEN `tracehound trace <url>` is invoked, THE Trace_Command SHALL read the page at `<url>` through the shared fetcher, create a run named from the page's domain and date unless `--name` is given, use the page's headline as the topic and the subject from `--subject` or, when it is not given, from the headline, set the Window from 7 days before the page's date to the day of the call unless `--start` or `--end` is given, make the page the run's seed, and run every Stage as `tracehound run` does.
+2. WHERE a news run's configuration names no sources, THE Run_Configuration SHALL use every profile of the Outlet_Registry, together with an Auto_Profile for the seed's outlet when the seed's domain belongs to no registry profile.
+3. WHEN the citations of collected documents link to an outlet's domain that belongs to no profile of the run, THE news adapter SHALL build an Auto_Profile for that outlet, add it to the run's sources for discovery in the same generation, and record it in the run folder under `sources/`.
+4. WHEN THE news adapter builds an Auto_Profile, IT SHALL read the outlet's robots.txt, take the `Sitemap:` lines it lists, the RSS and Atom feed links of the homepage and the paths `/news-sitemap.xml` and `/sitemap_news.xml` where robots.txt allows them, and record the outlet's display name from the homepage's site name, its domain and the methods found.
+5. IF an outlet's robots.txt disallows the homepage, the outlet states that its content may not be used for AI or machine learning in a `robots.txt` comment or an `ai.txt` or `tdmrep.json` file, or no listing is found, THEN THE news adapter SHALL record the outlet as missing with that reason in the Completeness_Record and SHALL fetch nothing else from it.
+6. THE Outlet_Registry SHALL hold at least 20 profiles, each passing `tracehound sources --check`, and THE Completeness_Record SHALL state that outlets neither in the Outlet_Registry nor linked from collected documents are not searched.
+7. IF the page at `<url>` cannot be read or has no date, THEN THE Trace_Command SHALL exit with USAGE naming the reason, unless `--start` is given, in which case an undated seed is accepted.
 ### Requirement 4: Further domains
 
 **User Story:** As a maintainer, I want a list of further domains to assess, so that each can be specified when its data access is settled.

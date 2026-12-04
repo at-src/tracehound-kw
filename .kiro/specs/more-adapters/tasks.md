@@ -85,6 +85,19 @@ Three adapters on the existing adapter interface, each with its source profile a
 
 - [x] 10. Checkpoint
   - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
+- [ ] 11. Trace from one link
+  - [~] 11.1 Implement `collect/autoprofile.py` with the access checks, and automatic profiles for linked outlets during `collect`
+    - _Requirements: 11.3, 11.4, 11.5_
+  - [~] 11.2 Build the Outlet_Registry with at least 20 checked profiles and load it when a news run names no sources
+    - _Requirements: 11.2, 11.6_
+  - [~] 11.3 Add the `trace` subcommand
+    - _Requirements: 11.1, 11.7_
+  - [~] 11.4 Write the trace tests
+    - **Property 10: Automatic profiles respect access rules**
+    - **Validates: Requirements 11.1, 11.3, 11.4, 11.5, 11.7**
+
+- [~] 12. Checkpoint
+  - Run the full suite with `.venv/Scripts/python -m pytest -q` and make it pass
 ## Notes
 
 - The courts adapter needs the user's own CourtListener token in the environment; the live check runs only when it is set.
@@ -104,7 +117,11 @@ Three adapters on the existing adapter interface, each with its source profile a
     { "id": 6, "tasks": ["7.1", "8.1", "9.1"] },
     { "id": 7, "tasks": ["7.2", "8.2", "9.2"] },
     { "id": 8, "tasks": ["9.3"] },
-    { "id": 9, "tasks": ["10"] }
+    { "id": 9, "tasks": ["10"] },
+    { "id": 10, "tasks": ["11.1"] },
+    { "id": 11, "tasks": ["11.2", "11.3"] },
+    { "id": 12, "tasks": ["11.4"] },
+    { "id": 13, "tasks": ["12"] }
   ]
 }
 ```

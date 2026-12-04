@@ -91,6 +91,13 @@ New settings `rank` (`cocitation` default, `cited_by`) and `max_rank_queries` (d
 The papers adapter gains an optional hook `citation_details(documents, fetcher, settings) -> list[CitationDetail]`, called by the `cite` stage after reference citations are written, only when the adapter defines it. For each counted paper with a DOI (or an arXiv id, read as `ARXIV:<id>`) it requests `/graph/v1/paper/DOI:<doi>/references?fields=contexts,intents,isInfluential,externalIds&limit=1000` once (cached per generation like other `api` responses), and matches each returned `citedPaper.externalIds` DOI or ArXiv against the paper's reference citations (DOIs lowercased; arXiv ids also as `10.48550/arxiv.<id>`). `CitationDetail(from_id, to_id, purpose, influential, contexts)` rows are written with a new write query `set_cites_purpose` (keyed on from, to and kind `reference`) setting `purpose`, `influential`, `contexts` and `purpose_from`. Unmatched relationships keep `purpose` null.
 
 `reliance_upstream` and `reliance_reach` are copies of `upstream` and `reach` that follow only `CITES` with `any(p IN r.purpose WHERE p IN ['methodology','result'])`. `purpose_counts` returns counted reference citations with purpose and with purpose null. The exporter adds these to the papers sections and the limits block; the claim panel of `index.html` shows "N of them for method or results" after the reach figures and "purpose unknown for M" when M > 0. Citing sentences are stored and exported as data, shown only through `textContent`, and never sent to a model.
+### Component 9: Trace from one link (`cli.py`, `adapters/news.py`, `collect/autoprofile.py`, `src/tracehound/sources/news/`)
+
+`collect/autoprofile.py` builds a profile dict for a domain: fetch `https://<domain>/robots.txt` and the homepage through the shared fetcher; take `Sitemap:` lines, `<link rel="alternate" type="application/rss+xml|atom+xml">` hrefs on the homepage, and `/news-sitemap.xml` and `/sitemap_news.xml` when they return XML and robots.txt allows them; read the name from `og:site_name` or `<title>`; set `kind = "newspaper"` and `region = null` unless known. A domain is refused when robots.txt disallows `/`, when robots.txt holds a comment naming AI or machine-learning use as not permitted, or when `/ai.txt` or `/.well-known/tdmrep.json` declares a reservation; refusals return a reason instead of a profile. Auto_Profiles are written to `runs/<run>/sources/<key>.toml` and loaded with the run's profiles.
+
+The Outlet_Registry is a package data folder loaded when `sources.include` is empty and `run.adapter = "news"`. Its profiles are generated once with `autoprofile`, checked by `sources --check` and a live smoke test, and reviewed by hand.
+
+During `collect`, after the first discovery and extraction pass, the news adapter collects the domains linked from collected documents that match no profile, builds Auto_Profiles for them (at most `collect.max_auto_profiles`, default 20), and runs discovery for the new profiles in the same generation. `trace` in `cli.py` reads the seed, derives name, topic, subject and window, writes `run.toml` with `run.adapter = "news"`, `sources.include = []` and `[adapter] seeds = [<url>]`, and calls the same code as `run`.
 ## Data Models
 
 No new node or relationship types. Courts and Wikipedia use `Source`, `Document`, `CITES` (kinds `reference` and `link`), `Text` and `Sentence` as in the main design.
@@ -150,6 +157,11 @@ For every set of OpenAlex records, ranking the same candidates twice gives the s
 For every Graph, `reliance_reach` and `reliance_upstream` of a document never exceed `reach` and `upstream`, and equal them when every reference citation has purpose `methodology` or `result`.
 
 **Validates: Requirements 10.4**
+### Property 10: Automatic profiles respect access rules
+
+For every robots.txt, homepage and opt-out file, an Auto_Profile is returned only when robots.txt allows the homepage and no AI-use reservation is declared, and every listing it records is allowed by that robots.txt.
+
+**Validates: Requirements 11.4, 11.5**
 ## Error Handling
 
 - A budget answer (429) stops discovery for the profile, notes it in the method report, and leaves the rest for a later `update`.
