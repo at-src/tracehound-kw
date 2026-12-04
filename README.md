@@ -173,8 +173,7 @@ Each folder in `examples/` holds the run's `.rl` graph, its configuration and th
 Requirements: Python 3.11 or later.
 
 ```sh
-git clone <this repository>
-cd <the cloned folder>
+# from a clone of this repository
 python -m venv .venv
 .venv/bin/pip install -e .[test]        # Windows: .venv\Scripts\pip install -e .[test]
 ```
