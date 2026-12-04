@@ -119,3 +119,72 @@ def test_trace_forms_reject_each_others_options(env):
                        ((SEED, "--id", "a"), "--id")):
         code, out = cli(*argv)
         assert code == ExitCode.USAGE and text in out["errors"][0]["message"], (argv, out)
+
+
+def test_trace_url_end_to_end_builds_outlet_profiles(tmp_path, monkeypatch, capsys):
+    """`trace <url>` on an outlet with no profile: the seed outlet and the outlet it links to get automatic
+    profiles (or a recorded refusal), the seed outlet's feed is collected, and the limits carry the outlet-scope
+    note next to the completeness record (Requirements 11.1, 11.3, 11.7)."""
+    from tests.fakes.wayback import article, rss  # noqa: PLC0415
+    from tracehound import profiles as profiles_module  # noqa: PLC0415
+    from tracehound.collect import fetch as fetch_module  # noqa: PLC0415
+
+    seed = "https://seedpaper.test/news/2025/03/10/harbour"
+    other = "https://seedpaper.test/news/2025/03/11/harbour-vote"
+    linked = "https://linkedpaper.test/news/2025/03/09/harbour-plan"
+    home = (b'<html><head><title>Home | {name}</title>'
+            b'<link rel="alternate" type="application/rss+xml" href="/feed.rss"></head><body>x</body></html>')
+    clock = FakeClock()
+    pages = {
+        seed: article("Harbour Board approves the plan", "2025-03-10",
+                      [linked, "https://refuser.test/news/x", "https://www.youtube.com/watch?v=1"]),
+        "https://seedpaper.test/": home.replace(b"{name}", b"Seed Paper"),
+        "https://seedpaper.test/feed.rss": rss([seed, other], "Mon, 10 Mar 2025 10:00:00 +0000"),
+        other: article("Harbour Board vote follows", "2025-03-11"),
+        "https://linkedpaper.test/": home.replace(b"{name}", b"Linked Paper"),
+        "https://linkedpaper.test/feed.rss": rss([linked], "Sun, 09 Mar 2025 10:00:00 +0000"),
+        linked: article("Harbour Board plan first reported", "2025-03-09"),
+        "https://refuser.test/robots.txt": b"User-agent: *\nDisallow: /\n",
+    }
+    transport = FakeTransport(clock, {u: [response(200, b, url=u)] for u, b in pages.items()})
+    for path in ("/ai.txt", "/.well-known/tdmrep.json", "/news-sitemap.xml", "/sitemap_news.xml"):
+        for host in ("seedpaper.test", "linkedpaper.test"):
+            transport.replies[f"https://{host}{path}"] = [response(404, b"")]
+    monkeypatch.setattr(fetch_module, "UrllibTransport", lambda *a, **k: transport)
+    monkeypatch.setattr(fetch_module, "SystemClock", lambda *a, **k: clock)
+    registry = tmp_path / "registry"
+    registry.mkdir()
+    monkeypatch.setattr(profiles_module, "REGISTRY_DIR", registry.resolve())
+    monkeypatch.setattr(seedtrace, "today", lambda: datetime.date(2025, 3, 20))
+    (tmp_path / "sources").mkdir()
+    monkeypatch.chdir(tmp_path)
+    runs = tmp_path / "runs"
+
+    def cli(*argv):
+        code = main(["--json", "--runs-dir", str(runs), *argv])
+        return code, json.loads(capsys.readouterr().out)
+
+    code, out = cli("trace", seed, "--subject", "Harbour Board")
+    assert code in (ExitCode.OK, ExitCode.PARTIAL, ExitCode.AWAITING_MODEL, ExitCode.NOT_APPROVED), out["errors"]
+    name = out["run"]
+    run_dir = runs / name
+    assert (run_dir / "sources" / "seedpaper_test.toml").is_file()
+    assert (run_dir / "sources" / "linkedpaper_test.toml").is_file()
+    completeness = json.loads((run_dir / "collect" / "completeness.json").read_text(encoding="utf-8"))
+    by_key = completeness["1"]
+    seed_outlet = by_key["seedpaper_test"]
+    assert seed_outlet["found_by"] == {"listing": 1, "seed": 1} and seed_outlet["read_full"] == 2
+    assert [m["method"] for m in seed_outlet["methods"]] == ["rss"]
+    assert by_key["linkedpaper_test"]["read_full"] == 1
+    refused = by_key["refuser_test"]
+    assert refused["access_status"] == "blocked" and "robots" in refused["access_note"]
+    assert "youtube_com" not in by_key
+
+    code, ranked = cli("rank", name)
+    assert code == ExitCode.OK, ranked["errors"]
+    code, exported = cli("export", name)
+    assert code == ExitCode.OK, exported["errors"]
+    report = json.loads((run_dir / "report" / "report.json").read_text(encoding="utf-8"))
+    assert report["limits"]["outlet_scope"]["applies"] is True
+    keys = {r["key"] for r in report["limits"]["completeness"]["rows"]}
+    assert {"seedpaper_test", "linkedpaper_test", "refuser_test"} <= keys

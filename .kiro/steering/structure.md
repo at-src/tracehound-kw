@@ -14,6 +14,9 @@ tracehound/
 │   ├── config.py           # run configuration: topic, window, sources (include and profiles folder)
 │   ├── profiles.py         # source profile loader and checks (shared, adapter, sources.include), `sources` subcommand
 │   ├── runs.py             # run folder state (manifest.json), the stage runner, and the init, status, query and run subcommands
+│   ├── seedtrace.py        # `trace <url>`: a news run started from one link (seed page, derived name, topic and window)
+│   ├── sources/
+│   │   └── news/           # the outlet registry: news profiles shipped with the package, used when sources.include is empty
 │   ├── graph/
 │   │   ├── interface.py    # the store interface every backend implements
 │   │   ├── relate_store.py # Relate implementation
