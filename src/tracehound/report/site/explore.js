@@ -493,7 +493,7 @@
     cbItems = [];
     groups.forEach(function (g, gi) {
       if (!g.claims.length) return;
-      g.claims.sort(function (a, b) { return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
+      g.claims.sort(function (a, b) { if (!!CL[a].seed_doc !== !!CL[b].seed_doc) return CL[a].seed_doc ? -1 : 1; return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
       var grp = el("div", { role: "group", class: "cb-group", "aria-labelledby": "cbg-" + gi });
       grp.style.setProperty("--n", g.claims.length);
       var head = el("div", { class: "cb-phase", id: "cbg-" + gi });
@@ -561,7 +561,8 @@
     setupBrowser();
     segment($("claim-view"), [["timeline", "Timeline"], ["tree", "Spread tree"]], state.view, function (v) { state.view = v; drawClaim(); });
     var q = new URLSearchParams(location.search).get("claim");
-    var key = keyFromHash(location.hash) || (CL[q] ? q : (arr(G.claims)[0] || {}).key);
+    var seedC = arr(G.claims).filter(function (c) { return c.seed_doc; })[0];
+    var key = keyFromHash(location.hash) || (CL[q] ? q : ((seedC || arr(G.claims)[0]) || {}).key);
     var qs = /[?&]story=(\d+)/.exec(location.search || "");
     if (!(qs && ST[+qs[1]] && openStory(+qs[1]))) setClaim(key, null, !!keyFromHash(location.hash), true);
     window.addEventListener("hashchange", function () { var k = keyFromHash(location.hash); if (k && k !== state.claim) setClaim(k, null, true, true); });
@@ -592,7 +593,7 @@
     var others = arr(c.same_day_outlets).filter(function (o) { return o !== c.seed.o; }).map(shortName);
     if (others.length) line.appendChild(el("span", { class: "muted same-day" }, " Same day: " + listMore(others) + "."));
     var chips = clear($("claim-chips"));
-    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", "credit " + shortName(c.root === "person0" ? c.origin : c.origin)], [fmtScore(c.mean_score), "mean tone"]].forEach(function (t) {
+    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", "credit " + shortName(c.root === "person0" ? c.origin : c.origin)], [fmtScore(c.mean_score), "mean tone"]].filter(function (t) { return !(t[1] === "mean tone" && c.mean_score == null); }).forEach(function (t) {
       var li = el("li"); li.appendChild(el("b", null, t[0])); li.appendChild(document.createTextNode(" " + t[1])); chips.appendChild(li);
     });
     var box = clear($("claim-sum"));

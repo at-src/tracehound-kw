@@ -178,6 +178,9 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
         fr = first_rows.get(key) or {}
         firsts = [x["id"] for x in fr.get("first") or [] if x.get("id") in docs]
         seed = firsts[0] if firsts else carriers[0]
+        # A traced entry starts at the document it is traced from, whatever the dates of the documents reaching it.
+        if c.get("traced") and key[len("doc-"):] in docs:
+            seed = key[len("doc-"):]
         first_day = _day(docs[seed].get("date"))
         seed_src = publisher.get(seed)
         same_day = list(dict.fromkeys(publisher.get(d) for d in carriers
@@ -233,6 +236,8 @@ def site_payload(report: Mapping[str, Any], graph: Mapping[str, Any]) -> dict[st
             "credit_origin": len(credit_origin), "credit_origin_on_claim": len(credit_origin),
             "pct_credit_of_text": _pct(len(credit_origin), len(others_text)),
             "mean_score": _mean(tones), "pct_negative": _pct(sum(t < 0 for t in tones), len(tones))})
+        if c.get("seed"):
+            claims_out[-1]["seed_doc"] = True
         root = reliance.get(key[len("doc-"):]) if c.get("traced") else None
         if root:
             claims_out[-1]["rl"] = [root[k] for k in RELIANCE_FIELDS]
@@ -435,15 +440,18 @@ def _trace_documents(docs, cites, carries, nodes, sections) -> None:
             citing[t].add(f)
     reach = sorted((r for r in (sections.get("reach") or {}).get("rows") or [] if r.get("id") in docs
                     and int(r.get("total") or 0) > 0), key=lambda r: (-int(r["total"]), r["id"]))
-    for r in reach[:TRACED]:
-        root = r["id"]
+    # The run's own seeds come first, so the page opens on the document the user asked about.
+    seeds = sorted(d for d in docs if docs[d].get("found_by") == "seed")
+    roots = seeds + [r["id"] for r in reach if r["id"] not in seeds]
+    for root in roots[:max(TRACED, len(seeds))]:
         seen, frontier = {root}, {root}
         for _ in range(6):
             frontier = {f for t in frontier for f in citing.get(t, ())} - seen
             seen |= frontier
         key = "doc-" + root
         label = "Traced from: " + str(docs[root].get("headline") or root)
-        nodes["Claim"][key] = {"key": key, "label": label, "documents": len(seen), "traced": True}
+        nodes["Claim"][key] = {"key": key, "label": label, "documents": len(seen), "traced": True,
+                               "seed": root in seeds}
         for d in seen:
             carries[d].append((key, [0] if d == root else []))
 
