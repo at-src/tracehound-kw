@@ -25,6 +25,9 @@ Profiles hold no rate-limit numbers.
 profile covers, without the hosts in ``DENYLIST`` (social networks, video
 sites, search engines, shared content-delivery hosts) and without subdomains
 of profile domains that start with a CDN-like label (``CDN_LABELS``).
+``is_primary_domain`` marks the domains that are primary sources (government,
+military and investor-relations sites, and ``[primary] domains``): the
+collection driver builds no profile for them.
 """
 
 from __future__ import annotations
@@ -408,6 +411,38 @@ def _asset_host(host: str, owners: Iterable[str]) -> bool:
                                        for o in owners)
 
 
+PRIMARY_SUFFIXES = (".gov", ".mil")
+PRIMARY_SUBDOMAIN_LABELS = frozenset({"ir", "investor", "investors"})
+_GOV_COUNTRY = re.compile(r"(?:^|\.)gov\.[a-z]{2}$")
+
+
+def is_primary_domain(domain: str, primary_domains: Iterable[str] = ()) -> bool:
+    """True when ``domain`` is a primary source rather than a news outlet (Requirement 11.3).
+
+    A domain is primary when, ignoring case, a trailing dot and a leading
+    ``www.``:
+
+    - it ends in ``.gov`` or ``.mil``, or is or ends in ``gov.`` followed by
+      a two-letter country code (``gov.uk``, ``hmrc.gov.uk``);
+    - it is a subdomain whose first label is ``ir``, ``investor`` or
+      ``investors`` (``ir.example.com``; the bare ``ir.com`` is not);
+    - it equals an entry of ``primary_domains`` (the run's ``[primary]
+      domains``) or is a subdomain of one.
+
+    No automatic profile is built for a primary domain and its listings are
+    not read; pages linked on it are primary documents.
+    """
+    host = normal_domain(domain)
+    if not host or "." not in host:
+        return False
+    if host.endswith(PRIMARY_SUFFIXES) or _GOV_COUNTRY.search(host):
+        return True
+    labels = host.split(".")
+    if len(labels) >= 3 and labels[0] in PRIMARY_SUBDOMAIN_LABELS:
+        return True
+    return any(_within(host, normal_domain(d)) for d in primary_domains if d and d.strip())
+
+
 def linked_domains(documents: Iterable[tuple[str, Sequence[str]]], profile_domains: Iterable[str],
                    skip: Iterable[str] = ()) -> list[tuple[str, int]]:
     """``(domain, number of documents linking to it)`` for linked outlets no profile covers, most linked first,
@@ -436,5 +471,5 @@ def linked_domains(documents: Iterable[tuple[str, Sequence[str]]], profile_domai
 
 
 __all__ = ["AUTO_DOMAIN", "AutoProfileResult", "CDN_LABELS", "DENYLIST", "REFUSE_AI", "REFUSE_NO_LISTING", "REFUSE_ROBOTS",
-           "build_profile", "covered", "denied", "linked_domains", "normal_domain", "profile_key", "profile_toml",
+           "build_profile", "covered", "denied", "is_primary_domain", "linked_domains", "normal_domain", "profile_key", "profile_toml",
            "reserves_ai_use", "same_site", "site_name"]

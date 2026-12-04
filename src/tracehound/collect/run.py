@@ -38,7 +38,7 @@ from tracehound.adapters.base import Unreadable
 from tracehound.cli import Command, CommandResult, Context, register
 from tracehound.collect import link_list as ll
 from tracehound.collect.autoprofile import AUTO_DOMAIN, AUTO_KIND, AutoProfileResult, build_profile, \
-    linked_domains, profile_key, profile_toml
+    is_primary_domain, linked_domains, profile_key, profile_toml
 from tracehound.collect.completeness import COUNT_FIELDS, Completeness, graph_rows, load_records, merge_records, \
     method_dict, save_records
 from tracehound.collect.dedup import MAX_COPY_URLS, StoredSignature, collapse, signature_of
@@ -84,6 +84,7 @@ class ChangeSet:
     primary: tuple[str, ...] = ()
     auto_profiles: tuple[str, ...] = ()               # keys of automatic profiles built in this call
     refused_profiles: Mapping[str, str] = field(default_factory=dict)   # key -> refusal reason
+    primary_domains: tuple[str, ...] = ()             # linked domains left out as primary sources (Req 11.3)
 
 
 # ---------------------------------------------------------------------------
@@ -564,7 +565,8 @@ def collect(config: RunConfig, adapter: Any, store: GraphStore, run_dir: Path, f
     return ChangeSet(generation=generation, new_ids=new_ids, upgraded_ids=upgraded, copy_updates=copy_updates,
                      partial=partial, completeness=completeness, recall=tuple(recall_rows), seed_counts=seed_counts,
                      primary=tuple(p.id for p in primary_docs), auto_profiles=tuple(auto.built),
-                     refused_profiles={k: str(r.reason) for k, r in sorted(auto.refused.items())})
+                     refused_profiles={k: str(r.reason) for k, r in sorted(auto.refused.items())},
+                     primary_domains=tuple(sorted(auto.primary)))
 
 
 def _hrefs(doc: Any) -> list[str]:
@@ -602,6 +604,7 @@ class _AutoProfiles:
         self.left = max(0, int(limit))
         self.skip = tuple(skip)
         self.built: list[str] = []
+        self.primary: list[str] = []     # linked domains left out as primary sources
         self.refused: dict[str, AutoProfileResult] = {}
 
     def build(self, documents: Sequence[tuple[str, Sequence[str]]]) -> list[str]:
@@ -613,6 +616,10 @@ class _AutoProfiles:
             return new
         domains = [d for p in self.profiles.values() for d in p.domains]
         for domain, _ in linked_domains(documents, domains, self.skip):
+            if is_primary_domain(domain, self.skip):   # primary sources get no profile (Requirement 11.3)
+                if domain not in self.primary:
+                    self.primary.append(domain)
+                continue
             if self.left <= 0:
                 break
             key = profile_key(domain)
@@ -969,6 +976,7 @@ def _collect_handler(args: argparse.Namespace, ctx: Context) -> CommandResult:
             "new_documents": len(change.new_ids), "primary_documents": len(change.primary),
             "partial": change.partial, "archive_fallback": config.collect.archive_fallback,
             "auto_profiles": list(change.auto_profiles), "refused_profiles": dict(change.refused_profiles),
+            "primary_domains": list(change.primary_domains),
             **change.seed_counts,
         }
         if entries is not None:

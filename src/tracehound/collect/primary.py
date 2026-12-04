@@ -20,6 +20,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
+from tracehound.collect.autoprofile import is_primary_domain
 from tracehound.collect.dedup import canonicalise_url
 from tracehound.collect.fetch import FetchResult
 from tracehound.collect.records import doc_id
@@ -67,12 +68,13 @@ def _on_domain(host: str, domains: Iterable[str]) -> bool:
 
 
 def is_primary_host(host: str, primary_settings: PrimarySettings) -> bool:
-    """True when ``host`` is a ``[primary] domains`` entry or below one, or the host of a ``[primary] urls``
-    entry (Requirement 11.1)."""
+    """True when ``host`` is a primary domain by ``autoprofile.is_primary_domain`` (``.gov``, ``.mil``,
+    ``.gov.<cc>``, ``ir.``/``investor.``/``investors.`` subdomains, or a ``[primary] domains`` entry or below
+    one), or the host of a ``[primary] urls`` entry (Requirements 11.1, 11.3)."""
     host = host_of(host)
     if not host:
         return False
-    return _on_domain(host, primary_settings.domains) or host in {host_of(u) for u in primary_settings.urls}
+    return is_primary_domain(host, primary_settings.domains) or host in {host_of(u) for u in primary_settings.urls}
 
 
 def site_key(host: str) -> str:

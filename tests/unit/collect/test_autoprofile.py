@@ -10,7 +10,8 @@ import pytest
 from tests.fakes.transport import FakeClock, FakeTransport, response
 from tests.fakes.wayback import article, rss
 from tracehound.adapters.news import NewsAdapter
-from tracehound.collect.autoprofile import build_profile, linked_domains, profile_toml, reserves_ai_use, site_name
+from tracehound.collect.autoprofile import build_profile, is_primary_domain, linked_domains, profile_toml, \
+    reserves_ai_use, site_name
 from tracehound.collect.fetch import Fetcher
 from tracehound.collect.run import collect
 from tracehound.config import CollectSettings, RunConfig, SourcesSettings, Subject, Window
@@ -115,7 +116,7 @@ rss = ["https://alpha.test/feed.rss"]
 WINDOW = Window(datetime.date(2025, 3, 1), datetime.date(2025, 3, 7))
 
 
-def run_collect(tmp_path, max_auto_profiles=20):
+def run_collect(tmp_path, max_auto_profiles=20, extra_links=(), cite_after=False):
     sources = tmp_path / "sources"
     sources.mkdir()
     (sources / "alpha.toml").write_text(PROFILE, encoding="utf-8")
@@ -128,8 +129,9 @@ def run_collect(tmp_path, max_auto_profiles=20):
     store = open_store(graph_path(run_dir))
     store.ensure_schema()
     store.run("upsert_run", {"id": "demo-g0001", "props": {"name": "demo", "generation": 1}})
-    links = ["https://other.test/news/b", "https://refuser.test/x", "https://www.youtube.com/watch?v=1"]
-    fetcher, _ = fetcher_for(run_dir, {
+    links = ["https://other.test/news/b", "https://refuser.test/x", "https://www.youtube.com/watch?v=1",
+             *extra_links]
+    fetcher, transport = fetcher_for(run_dir, {
         "https://alpha.test/feed.rss": response(200, rss(["https://alpha.test/news/a"])),
         "https://alpha.test/news/a": response(200, article("Harbour Board story", "2025-03-02", links)),
         "https://other.test/": response(200, HOME.replace(b"Example Daily", b"Other News")),
@@ -139,9 +141,15 @@ def run_collect(tmp_path, max_auto_profiles=20):
     })
     try:
         change = collect(config, NewsAdapter(), store, run_dir, fetcher, profiles=profiles)
+        if cite_after:
+            from tracehound.analyse.cite_stage import cite  # noqa: PLC0415
+            cite(config, NewsAdapter(), store, run_dir, load_run_profiles(sources, run_dir), 1)
         nodes = store.read("graph_nodes")
+        rels = store.read("graph_relationships")
     finally:
         store.close()
+    if cite_after:
+        return change, nodes, rels, transport
     return change, {n["key"]: dict(n["properties"]) for n in nodes if n["label"] == "Source"}, run_dir, sources
 
 
@@ -197,3 +205,48 @@ def test_seed_outlet_without_a_profile_gets_one(tmp_path):
         store.close()
     assert change.auto_profiles == ("seedpaper_test",)
     assert change.completeness["seedpaper_test"].found_by.get("seed") == 1
+
+
+@pytest.mark.parametrize(("domain", "expected"), [
+    ("irs.gov", True), ("www.whitehouse.gov", True), ("home.treasury.gov", True), ("army.mil", True),
+    ("www.gov.uk", True), ("hmrc.gov.uk", True), ("health.gov.au", True), ("IRS.GOV.", True),
+    ("ir.spacex.com", True), ("investor.example.com", True), ("investors.example.co.uk", True),
+    ("press.office.test", True), ("news.press.office.test", True),
+    ("gov.example.com", False), ("governing.com", False), ("investopedia.com", False), ("ir.com", False),
+    ("example.gov.company", False), ("myir.example.com", False), ("office.test", False), ("gov", False),
+])
+def test_is_primary_domain(domain, expected):
+    """Government, military and investor-relations domains and [primary] domains are primary sources
+    (Requirement 11.3)."""
+    assert is_primary_domain(domain, ["press.office.test"]) is expected
+
+
+def test_linked_primary_domains_get_no_profile_and_cite_as_primary(tmp_path):
+    """Links to irs.gov and ir.example.com build no automatic profile, request nothing from those hosts, add no
+    completeness record, and the cite stage writes CITES to uncounted primary documents (Requirement 11.3)."""
+    change, nodes, rels, transport = run_collect(
+        tmp_path, extra_links=["https://www.irs.gov/newsroom/notice", "https://ir.example.com/news/results"],
+        cite_after=True)
+    assert change.auto_profiles == ("other_test",)
+    assert change.primary_domains == ("ir.example.com", "irs.gov")
+    assert dict(change.refused_profiles) == {"refuser_test": "robots"}
+    assert not {"irs_gov", "ir_example_com"} & set(change.completeness)
+    assert not [u for u in transport.urls() if "irs.gov" in u or "ir.example.com" in u]
+    docs = {n["key"]: dict(n["properties"]) for n in nodes if n["label"] == "Document"}
+    primary = {k: p for k, p in docs.items() if p.get("type") == "primary"}
+    assert {p["canonical_url"].split("/")[2].removeprefix("www.") for p in primary.values()} == {"irs.gov",
+                                                                                               "ir.example.com"}
+    assert all(p["counted"] is False for p in primary.values())
+    cited = {r["to_key"] for r in rels if r["type"] == "CITES"}
+    assert set(primary) <= cited
+
+
+def test_seed_on_a_primary_domain_gets_no_profile(tmp_path):
+    """A seed outlet on a primary domain is not given an automatic profile (Requirement 11.3)."""
+    from tracehound.collect.run import _AutoProfiles  # noqa: PLC0415
+
+    fetcher, transport = fetcher_for(tmp_path, {})
+    auto = _AutoProfiles({}, tmp_path, fetcher, 5)
+    assert auto.build([("", ["https://www.irs.gov/newsroom/s", "https://ir.example.com/s"])]) == []
+    assert auto.primary == ["ir.example.com", "irs.gov"] and not auto.refused and auto.left == 5
+    assert transport.urls() == []
