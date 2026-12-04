@@ -127,9 +127,9 @@ tracehound serve <run>                  # or open runs/<run>/report/index.html
 Trace a paper:
 
 ```sh
-# react.toml: copy examples/react-papers/run.toml; its [adapter] table holds seeds = ["arxiv:2210.03629"]
-tracehound init react --from-config react.toml --json
-tracehound run react --json
+# examples/react-papers/run.toml holds the seed: [adapter] seeds = ["arxiv:2210.03629"]
+tracehound init react-papers --from-config examples/react-papers/run.toml --json
+tracehound run react-papers --json
 ```
 
 The test suite needs no network:
