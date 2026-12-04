@@ -176,7 +176,7 @@
   function buildTree(key) {
     var c = CL[key], inc = {}, depth = {}, parent = {}, pedge = {}, levels = [], frontier;
     CS[key].forEach(function (s) { inc[s.id] = 1; });
-    var o = c.origin, kind = c.root === "person0" ? "p0" : (SRC[o] && SRC[o].kind === "document") ? "doc" : "outlet";
+    var o = c.origin, kind = c.root === "person0" ? "p0" : (SRC[o] && (SRC[o].kind === "document" || c.origin_basis === "linked")) ? "doc" : "outlet";
     if (kind === "p0") {
       var pe = arr(OUT.person0)[0];
       depth.person0 = 0; levels.push(["person0"]);
@@ -487,13 +487,13 @@
     var list = clear($("cb-list"));
     var known = {}, groups = PHASES.map(function (ph) { return { label: ph.label, claims: ph.claims.filter(function (k) { if (CL[k]) { known[k] = 1; return true; } return false; }) }; });
     var rest = arr(G.claims).map(function (c) { return c.key; }).filter(function (k) { return !known[k]; });
-    if (rest.length) groups.push({ label: groups.length ? "Other" : "Claims, most carried first", claims: rest });
+    if (rest.length) groups.push({ label: groups.length ? "Other" : "Claims, most carried first", claims: rest, byCount: !groups.length });
     var max = 1, counts = {};
     arr(G.claims).forEach(function (c) { counts[c.key] = perDay(c.key); counts[c.key].forEach(function (n) { if (n > max) max = n; }); });
     cbItems = [];
     groups.forEach(function (g, gi) {
       if (!g.claims.length) return;
-      g.claims.sort(function (a, b) { return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
+      g.claims.sort(function (a, b) { if (!!CL[a].seed_doc !== !!CL[b].seed_doc) return CL[a].seed_doc ? -1 : 1; if (g.byCount && CL[b].stories !== CL[a].stories) return CL[b].stories - CL[a].stories; return CL[a].first_date < CL[b].first_date ? -1 : CL[a].first_date > CL[b].first_date ? 1 : CL[b].stories - CL[a].stories; });
       var grp = el("div", { role: "group", class: "cb-group", "aria-labelledby": "cbg-" + gi });
       grp.style.setProperty("--n", g.claims.length);
       var head = el("div", { class: "cb-phase", id: "cbg-" + gi });
@@ -561,7 +561,8 @@
     setupBrowser();
     segment($("claim-view"), [["timeline", "Timeline"], ["tree", "Spread tree"]], state.view, function (v) { state.view = v; drawClaim(); });
     var q = new URLSearchParams(location.search).get("claim");
-    var key = keyFromHash(location.hash) || (CL[q] ? q : (arr(G.claims)[0] || {}).key);
+    var seedC = arr(G.claims).filter(function (c) { return c.seed_doc; })[0];
+    var key = keyFromHash(location.hash) || (CL[q] ? q : ((seedC || arr(G.claims)[0]) || {}).key);
     var qs = /[?&]story=(\d+)/.exec(location.search || "");
     if (!(qs && ST[+qs[1]] && openStory(+qs[1]))) setClaim(key, null, !!keyFromHash(location.hash), true);
     window.addEventListener("hashchange", function () { var k = keyFromHash(location.hash); if (k && k !== state.claim) setClaim(k, null, true, true); });
@@ -592,7 +593,7 @@
     var others = arr(c.same_day_outlets).filter(function (o) { return o !== c.seed.o; }).map(shortName);
     if (others.length) line.appendChild(el("span", { class: "muted same-day" }, " Same day: " + listMore(others) + "."));
     var chips = clear($("claim-chips"));
-    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", "credit " + shortName(c.root === "person0" ? c.origin : c.origin)], [fmtScore(c.mean_score), "mean tone"]].forEach(function (t) {
+    [[fmtInt(c.stories), ND[1]], [fmtInt(c.outlets), NS[1]], [c.pct_credit_of_text == null ? "–" : c.pct_credit_of_text + "%", "credit " + shortName(c.root === "person0" ? c.origin : c.origin)], [fmtScore(c.mean_score), "mean tone"]].filter(function (t) { return !(t[1] === "mean tone" && c.mean_score == null); }).forEach(function (t) {
       var li = el("li"); li.appendChild(el("b", null, t[0])); li.appendChild(document.createTextNode(" " + t[1])); chips.appendChild(li);
     });
     var box = clear($("claim-sum"));
@@ -1431,7 +1432,7 @@
       G = json;
       if (G.nouns) { ND = G.nouns.document || ND; NS = G.nouns.source || NS; }
       var ds = arr(G.stories).map(function (s) { return s.d; }).filter(Boolean).sort();
-      if (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366) UNIT = "year";
+      var mu = ((window.TRACEHOUND_SITE || {}).data || {}).meta || {}; if (mu.window && mu.window.from && mu.window.to) { BEGIN = String(mu.window.from).slice(0, 10); END = String(mu.window.to).slice(0, 10); } if (mu.unit ? mu.unit === "year" : (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366)) UNIT = "year";
       if (arr(G.stories).length <= 200 || !arr(G.outlet_edges).some(function (x) { return x.w >= 3; })) state.net = "all";
       if (arr(G.stories).length <= 200) state.lines = "all";
       index(); renderTotals(); setupTreeTools(); setupClaim(); setupNet(); setupRanks();

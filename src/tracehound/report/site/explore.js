@@ -1432,7 +1432,7 @@
       G = json;
       if (G.nouns) { ND = G.nouns.document || ND; NS = G.nouns.source || NS; }
       var ds = arr(G.stories).map(function (s) { return s.d; }).filter(Boolean).sort();
-      var mu = ((window.TRACEHOUND_SITE || {}).data || {}).meta || {}; if (mu.unit ? mu.unit === "year" : (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366)) UNIT = "year";
+      var mu = ((window.TRACEHOUND_SITE || {}).data || {}).meta || {}; if (mu.window && mu.window.from && mu.window.to) { BEGIN = String(mu.window.from).slice(0, 10); END = String(mu.window.to).slice(0, 10); } if (mu.unit ? mu.unit === "year" : (ds.length && dayIndex(ds[0], ds[ds.length - 1]) > 366)) UNIT = "year";
       if (arr(G.stories).length <= 200 || !arr(G.outlet_edges).some(function (x) { return x.w >= 3; })) state.net = "all";
       if (arr(G.stories).length <= 200) state.lines = "all";
       index(); renderTotals(); setupTreeTools(); setupClaim(); setupNet(); setupRanks();
